@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write   # nécessaire pour publier les journaux sur les branches ci-logs*
 
+defaults:
+  run:
+    shell: bash   # active -eo pipefail : sans cela, `| tee` masque les échecs
+
 concurrency:
   group: novara-build
   cancel-in-progress: true

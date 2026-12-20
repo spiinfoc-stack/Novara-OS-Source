@@ -26,10 +26,10 @@ if [[ "${LAYOUT}" == "layered" ]]; then
     | xargs -r sed -i -E 's/[[:space:]]layerfs-path=[^[:space:]]+//g'
 fi
 
-if ls "${ROOTFS}"/boot/initrd.img-* >/dev/null 2>&1; then
-  newest="$(ls -1 "${ROOTFS}"/boot/initrd.img-* | sort -V | tail -1)"
-  log "Initrd régénéré trouvé (${newest##*/}) : utilisé pour le démarrage live"
-  cp -f "${newest}" "${ISO_TREE}/casper/initrd"
+if [[ -s "${ROOTFS}/initrd.novara" ]]; then
+  log "Initrd Novara (splash Plymouth) généré : utilisé pour le démarrage live"
+  cp -f "${ISO_TREE}/casper/initrd" "${WORK}/initrd.kubuntu.orig"
+  mv -f "${ROOTFS}/initrd.novara" "${ISO_TREE}/casper/initrd"
 else
   warn "pas d'initrd régénéré : le démarrage live garde le splash de Kubuntu"
 fi
@@ -39,8 +39,12 @@ rm -f "${ISO_TREE}/casper/filesystem.squashfs"
 mksquashfs "${ROOTFS}" "${ISO_TREE}/casper/filesystem.squashfs" -comp zstd -Xcompression-level 15 -b 1M -noappend -no-progress 2>&1 | tail -2
 
 log "Marque Novara dans les menus de démarrage"
-find "${ISO_TREE}/boot/grub" "${ISO_TREE}/isolinux" -type f \( -name '*.cfg' -o -name '*.txt' \) 2>/dev/null \
-  | xargs -r sed -i 's/Kubuntu/Novara OS/g'
+menu_dirs=()
+for d in boot/grub isolinux; do [[ -d "${ISO_TREE}/${d}" ]] && menu_dirs+=("${ISO_TREE}/${d}"); done
+if (( ${#menu_dirs[@]} > 0 )); then
+  find "${menu_dirs[@]}" -type f \( -name '*.cfg' -o -name '*.txt' \) -print0 \
+    | xargs -0 -r sed -i 's/Kubuntu/Novara OS/g'
+fi
 echo "Novara OS ${NOVARA_VERSION} \"Novara\" - Release amd64 ($(date +%Y%m%d))" > "${ISO_TREE}/.disk/info"
 
 log "Somme md5 du contenu"

@@ -34,10 +34,13 @@ echo "== Plymouth =="
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
   /usr/share/plymouth/themes/novara/novara.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/novara/novara.plymouth
-if ls /boot/vmlinuz-* >/dev/null 2>&1; then
-  update-initramfs -u -k all || echo "ATTENTION : update-initramfs a échoué (le splash live restera celui de Kubuntu)"
+# Le squashfs live n'a pas de noyau dans /boot : on fabrique l'initrd directement depuis les modules.
+kver="$(ls -1 /lib/modules 2>/dev/null | sort -V | tail -1)"
+if [[ -n "${kver}" ]] && mkinitramfs -o /initrd.novara "${kver}"; then
+  echo "initrd Novara généré pour le noyau ${kver} ($(du -h /initrd.novara | cut -f1))"
 else
-  echo "Aucun noyau dans /boot : initramfs non régénéré (le splash Novara ne sera actif que sur le système installé)"
+  rm -f /initrd.novara
+  echo "ATTENTION : mkinitramfs a échoué : le splash live restera celui de Kubuntu"
 fi
 
 echo "== SDDM =="
