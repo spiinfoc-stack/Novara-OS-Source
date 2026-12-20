@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Inspection de l'ISO de base (rootfs extrait dans work/rootfs, arbre ISO dans work/iso).
+# Exécuté par .github/workflows/inspect.yml ; la sortie est publiée sur la branche ci-inspect.
+set -u
+R=work/rootfs; I=work/iso
+sec() { echo; echo "################ $*"; }
+sec "casper"; ls -la $I/casper | head -30
+sec "grub.cfg"; sed -n '1,80p' $I/boot/grub/grub.cfg
+sec "loopback.cfg"; cat $I/boot/grub/loopback.cfg 2>/dev/null | head -20
+sec "paquets utiles"; chroot $R dpkg -l 2>/dev/null | awk '{print $2" "$3}' | grep -iE 'calamares|kubuntu|xdotool|ubiquity|installer|casper|sddm|plymouth|wmctrl|ydotool|kwin|plasma-desktop |grub|os-prober|cryptsetup|lvm2|parted' | head -60
+sec "calamares /etc"; find $R/etc/calamares -maxdepth 2 | sort
+sec "settings.conf"; cat $R/etc/calamares/settings.conf
+sec "modules (liste)"; ls $R/etc/calamares/modules $R/usr/lib/calamares/modules 2>/dev/null
+sec "branding"; find $R/etc/calamares/branding $R/usr/share/calamares/branding -maxdepth 2 2>/dev/null | head -40
+sec "branding.desc kubuntu"; cat $R/etc/calamares/branding/*/branding.desc 2>/dev/null | head -60
+for m in welcome partition users unpackfs bootloader finished packages locale keyboard netinstall shellprocess displaymanager initcpio mount removeuser umount; do
+  f=$R/etc/calamares/modules/$m.conf; [[ -f $f ]] && { sec "modules/$m.conf"; grep -vE '^\s*(#|$)' $f | head -60; }
+done
+sec "autostart"; ls -la $R/etc/xdg/autostart | head -80
+sec "chaînes 'Try Kubuntu'"; grep -rIl "Try Kubuntu" $R/usr $R/etc $R/opt 2>/dev/null | head
+sec "binaire de bienvenue"; grep -rIl "Install Kubuntu" $R/usr/bin $R/usr/share/applications $R/usr/lib 2>/dev/null | head
+sec "applications installeur"; ls $R/usr/share/applications | grep -iE 'calam|install|ubiquity|kubuntu'; ls $R/usr/share/applications | wc -l
+sec "SDDM"; cat $R/etc/sddm.conf 2>/dev/null; ls $R/etc/sddm.conf.d 2>/dev/null; cat $R/etc/sddm.conf.d/* 2>/dev/null | head -30
+sec "casper.conf"; cat $R/etc/casper.conf 2>/dev/null
+sec "skel"; find $R/etc/skel -maxdepth 3 | head -30
+sec "Desktop live"; find $R/home -maxdepth 3 2>/dev/null | head
+sec "initramfs conf"; cat $R/etc/initramfs-tools/initramfs.conf | grep -vE '^\s*(#|$)'
+sec "locales"; ls $R/usr/share/locale | head -5; ls $R/usr/share/locale | wc -l
+sec "dpkg langpacks"; chroot $R dpkg -l 2>/dev/null | grep -iE 'language-pack|hunspell|kde-l10n|plasma-.*l10n' | head
+sec "taille rootfs"; du -sh $R
+sec "kernel cmdline grub (extrait)"; grep -n "linux\s" $I/boot/grub/grub.cfg | head

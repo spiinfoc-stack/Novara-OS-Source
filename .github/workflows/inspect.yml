@@ -1,0 +1,40 @@
+name: Inspect base ISO
+
+on:
+  push:
+    paths: ['ci/inspect.sh', '.github/workflows/inspect.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Dependencies
+        run: sudo ./build/00-install-host-deps.sh
+      - name: Fetch and extract base
+        run: |
+          sudo ./build/10-fetch-base.sh
+          sudo ./build/20-extract.sh
+      - name: Inspect
+        run: sudo ./ci/inspect.sh > inspect.log 2>&1 || true
+      - name: Publish to branch ci-inspect
+        if: always()
+        run: |
+          mkdir -p out && cp -f inspect.log out/ 2>/dev/null || true
+          cd out
+          git init -q -b ci-inspect
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA}" > STATUS.txt
+          git add -A; git commit -q -m "Inspection ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-inspect
