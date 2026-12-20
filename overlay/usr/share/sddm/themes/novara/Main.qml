@@ -1,6 +1,5 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.12
-import SddmComponents 2.0
 
 Rectangle {
     id: root
@@ -10,11 +9,9 @@ Rectangle {
 
     property color accent: config.accent ? config.accent : "#e0245e"
 
-    TextConstants { id: textConstants }
-
     Connections {
         target: sddm
-        onLoginFailed: { message.text = textConstants.loginFailed; password.text = "" }
+        onLoginFailed: { message.text = "Échec de la connexion"; password.text = "" }
     }
 
     Image {

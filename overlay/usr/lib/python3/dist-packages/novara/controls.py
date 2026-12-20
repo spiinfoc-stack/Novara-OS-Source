@@ -42,11 +42,20 @@ ACTIONS: dict[str, list[str]] = {
 GUI_ACTIONS = {a for a in ACTIONS if a.startswith("open_")}
 
 
+def resolve(cmd: list[str], which: Callable[[str], str | None] | None = None) -> list[str]:
+    """Remplace `qdbus` par `qdbus-qt5` si seul ce dernier est installé (cas de Kubuntu)."""
+    import shutil
+    which = which or shutil.which
+    if cmd and cmd[0] == "qdbus" and not which("qdbus") and which("qdbus-qt5"):
+        return ["qdbus-qt5"] + cmd[1:]
+    return cmd
+
+
 def run_action(name: str) -> Result:
     if name not in ACTIONS:
         return Result(False, 2, "", f"action inconnue : {name}")
     # Les modules KCM restent ouverts : on laisse un délai long, sans bloquer l'interface appelante.
-    return run(ACTIONS[name], timeout=3600 if name in GUI_ACTIONS else 15)
+    return run(resolve(ACTIONS[name]), timeout=3600 if name in GUI_ACTIONS else 15)
 
 
 def dock_conf_path() -> str:
@@ -92,4 +101,4 @@ def read_dock_conf(path: str | None = None) -> dict[str, str]:
 def available(name: str, which: Callable[[str], str | None] | None = None) -> bool:
     import shutil
     which = which or shutil.which
-    return name in ACTIONS and which(ACTIONS[name][0]) is not None
+    return name in ACTIONS and which(resolve(ACTIONS[name], which)[0]) is not None

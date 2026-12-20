@@ -26,6 +26,14 @@ if [[ "${LAYOUT}" == "layered" ]]; then
     | xargs -r sed -i -E 's/[[:space:]]layerfs-path=[^[:space:]]+//g'
 fi
 
+if ls "${ROOTFS}"/boot/initrd.img-* >/dev/null 2>&1; then
+  newest="$(ls -1 "${ROOTFS}"/boot/initrd.img-* | sort -V | tail -1)"
+  log "Initrd régénéré trouvé (${newest##*/}) : utilisé pour le démarrage live"
+  cp -f "${newest}" "${ISO_TREE}/casper/initrd"
+else
+  warn "pas d'initrd régénéré : le démarrage live garde le splash de Kubuntu"
+fi
+
 log "Compression du système (zstd) : plusieurs minutes"
 rm -f "${ISO_TREE}/casper/filesystem.squashfs"
 mksquashfs "${ROOTFS}" "${ISO_TREE}/casper/filesystem.squashfs" -comp zstd -Xcompression-level 15 -b 1M -noappend -no-progress 2>&1 | tail -2

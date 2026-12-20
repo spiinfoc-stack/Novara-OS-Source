@@ -105,7 +105,14 @@ class Updater(Base):
     def _refreshed(self, res):
         if isinstance(res, Exception) or not res.ok:
             self.log.appendPlainText(f"Erreur d'actualisation : {res if isinstance(res, Exception) else res.error}")
-        updates, err = updater_core.check_updates()
+        self.status.setText("Lecture de la liste des mises à jour…")
+        self.background(updater_core.check_updates, self._listed)
+
+    def _listed(self, res):
+        if isinstance(res, Exception):
+            updates, err = [], str(res)
+        else:
+            updates, err = res
         self.list.clear()
         for u in updates:
             tag = " [sécurité]" if u.is_security else ""

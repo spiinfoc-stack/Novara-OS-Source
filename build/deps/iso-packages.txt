@@ -20,7 +20,8 @@ konsole
 plymouth
 plymouth-theme-spinner
 sddm
-calamares
-calamares-settings-ubuntu
+qml-module-qtquick-controls2
+pciutils
+rfkill
 unattended-upgrades
 apt-listchanges

@@ -34,7 +34,11 @@ echo "== Plymouth =="
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
   /usr/share/plymouth/themes/novara/novara.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/novara/novara.plymouth
-update-initramfs -u
+if ls /boot/vmlinuz-* >/dev/null 2>&1; then
+  update-initramfs -u -k all || echo "ATTENTION : update-initramfs a échoué (le splash live restera celui de Kubuntu)"
+else
+  echo "Aucun noyau dans /boot : initramfs non régénéré (le splash Novara ne sera actif que sur le système installé)"
+fi
 
 echo "== SDDM =="
 mkdir -p /etc/sddm.conf.d
@@ -49,6 +53,11 @@ if [[ -f /etc/calamares/settings.conf ]]; then
   # Le logo/welcome du branding sont générés à partir du logo officiel.
   cp /usr/share/icons/hicolor/256x256/apps/novara-logo.png /etc/calamares/branding/novara/logo.png
   cp /usr/share/icons/hicolor/512x512/apps/novara-logo.png /etc/calamares/branding/novara/welcome.png
+  # L'ISO est refabriquée avec un unique casper/filesystem.squashfs : l'installateur doit lire celui-là.
+  if [[ -f /etc/calamares/modules/unpackfs.conf ]]; then
+    sed -i -E 's#^([[:space:]]*-?[[:space:]]*source:[[:space:]]*).*squashfs.*#\1"/run/live/medium/casper/filesystem.squashfs"#' /etc/calamares/modules/unpackfs.conf
+    grep -n 'source' /etc/calamares/modules/unpackfs.conf || true
+  fi
 else
   echo "ERREUR : /etc/calamares/settings.conf absent, la base n'est pas celle attendue" >&2; exit 1
 fi

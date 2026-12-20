@@ -23,7 +23,7 @@ need_cmd() {
 
 need_root() { [[ $EUID -eq 0 ]] || die "ce script doit être lancé avec sudo/root (chroot et squashfs)"; }
 
-free_gb() { df -P --output=avail -BG "$1" | tail -1 | tr -dc '0-9'; }
+free_gb() { df --output=avail -BG "$1" | tail -1 | tr -dc '0-9'; }
 free_ram_mb() { awk '/MemAvailable/ {printf "%d", $2/1024}' /proc/meminfo; }
 
 # Lit une liste de paquets en ignorant commentaires et lignes vides.

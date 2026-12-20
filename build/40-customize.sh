@@ -13,7 +13,10 @@ cleanup() {
   for m in dev/pts dev proc sys run; do
     mountpoint -q "${ROOTFS}/${m}" && umount -lf "${ROOTFS}/${m}" || true
   done
-  [[ -f "${ROOTFS}/etc/resolv.conf.novara-bak" ]] && mv -f "${ROOTFS}/etc/resolv.conf.novara-bak" "${ROOTFS}/etc/resolv.conf" || true
+  if [[ -e "${ROOTFS}/etc/resolv.conf.novara-bak" || -L "${ROOTFS}/etc/resolv.conf.novara-bak" ]]; then
+    rm -f "${ROOTFS}/etc/resolv.conf"
+    mv -f "${ROOTFS}/etc/resolv.conf.novara-bak" "${ROOTFS}/etc/resolv.conf"
+  fi
 }
 trap cleanup EXIT
 
@@ -37,8 +40,17 @@ install -d "${ROOTFS}/etc/calamares"
 rsync -a "${REPO_ROOT}/installer/calamares/" "${ROOTFS}/etc/calamares/"
 
 log "Préparation du chroot"
-[[ -f "${ROOTFS}/etc/resolv.conf" ]] && cp -a "${ROOTFS}/etc/resolv.conf" "${ROOTFS}/etc/resolv.conf.novara-bak"
-cp -L /etc/resolv.conf "${ROOTFS}/etc/resolv.conf"
+# resolv.conf du rootfs est un lien vers /run/... : on le met de côté et on écrit un vrai fichier.
+if [[ -e "${ROOTFS}/etc/resolv.conf" || -L "${ROOTFS}/etc/resolv.conf" ]]; then
+  mv -f "${ROOTFS}/etc/resolv.conf" "${ROOTFS}/etc/resolv.conf.novara-bak"
+fi
+# Le résolveur local 127.0.0.53 n'est pas joignable depuis le chroot : on prend les vrais serveurs.
+if [[ -s /run/systemd/resolve/resolv.conf ]]; then
+  cp -L /run/systemd/resolve/resolv.conf "${ROOTFS}/etc/resolv.conf"
+else
+  cp -L /etc/resolv.conf "${ROOTFS}/etc/resolv.conf"
+fi
+grep -q '^nameserver' "${ROOTFS}/etc/resolv.conf" || printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\n' > "${ROOTFS}/etc/resolv.conf"
 mount --bind /dev "${ROOTFS}/dev"
 mount --bind /dev/pts "${ROOTFS}/dev/pts"
 mount -t proc proc "${ROOTFS}/proc"

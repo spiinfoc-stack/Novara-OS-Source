@@ -110,6 +110,16 @@ class ControlsTests(unittest.TestCase):
         self.assertFalse(controls.available("wifi_on", which=lambda c: None))
 
 
+class ResolveTests(unittest.TestCase):
+    def test_qdbus_falls_back_to_qt5(self):
+        which = lambda c: "/usr/bin/" + c if c == "qdbus-qt5" else None
+        self.assertEqual(controls.resolve(["qdbus", "x"], which)[0], "qdbus-qt5")
+        self.assertTrue(controls.available("logout", which=which))
+
+    def test_other_commands_untouched(self):
+        self.assertEqual(controls.resolve(["nmcli", "radio"], lambda c: None), ["nmcli", "radio"])
+
+
 class RunnerTests(unittest.TestCase):
     def test_missing_command(self):
         r = runner.run(["definitely-not-a-command-xyz"])

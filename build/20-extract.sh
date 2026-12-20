@@ -36,8 +36,13 @@ if [[ -f "${CASPER}/filesystem.squashfs" ]]; then
 else
   # ISO en couches (minimal, minimal.standard, ...) : on les fusionne dans l'ordre.
   log "Système en couches détecté : fusion dans l'ordre minimal -> live"
-  mapfile -t layers < <(cd "${CASPER}" && ls -1 minimal*.squashfs 2>/dev/null | awk '{print length($0), $0}' | sort -n | cut -d' ' -f2-)
-  (( ${#layers[@]} > 0 )) || die "aucun squashfs reconnu dans casper/ : adapter build/20-extract.sh"
+  # Chaîne officielle Ubuntu/Kubuntu : minimal -> minimal.standard -> minimal.standard.live.
+  # Les couches de langue (minimal.*.en, .de, ...) sont ignorées : le français est ajouté par chroot-setup.sh.
+  layers=()
+  for l in minimal.squashfs minimal.standard.squashfs minimal.standard.live.squashfs; do
+    [[ -f "${CASPER}/${l}" ]] && layers+=("${l}")
+  done
+  (( ${#layers[@]} > 0 )) || die "aucune couche squashfs reconnue dans casper/ ($(tr '\n' ' ' < "${WORK}/casper-listing.txt")) : adapter build/20-extract.sh"
   for l in "${layers[@]}"; do
     log "  couche ${l}"
     unsquashfs -f -d "${WORK}/rootfs" "${CASPER}/${l}" >/dev/null

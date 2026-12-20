@@ -24,7 +24,7 @@ log "Inspection du système de fichiers live"
 xorriso -osirrox on -indev "${ISO}" -extract /casper/filesystem.squashfs "${TMP}/fs.squashfs" >/dev/null 2>&1 || true
 if [[ -s "${TMP}/fs.squashfs" ]]; then
   unsquashfs -ll "${TMP}/fs.squashfs" > "${TMP}/fs.list" 2>/dev/null || true
-  check "os-release Novara"           "grep -q 'etc/os-release' '${TMP}/fs.list'"
+  check "os-release Novara"           "unsquashfs -cat '${TMP}/fs.squashfs' etc/os-release 2>/dev/null | grep -q 'Novara OS'"
   check "paquet Python novara"        "grep -q 'dist-packages/novara/__init__.py' '${TMP}/fs.list'"
   check "thème Plymouth novara"       "grep -q 'plymouth/themes/novara/novara.plymouth' '${TMP}/fs.list'"
   check "thème SDDM novara"           "grep -q 'sddm/themes/novara/Main.qml' '${TMP}/fs.list'"
