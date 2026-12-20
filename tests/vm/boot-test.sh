@@ -22,43 +22,64 @@ ACCEL=()
 if [[ -w /dev/kvm ]]; then ACCEL=(-enable-kvm -cpu host); else echo "KVM indisponible : test lent (émulation)"; fi
 
 COMMON=(-m 4096 -smp 2 "${ACCEL[@]}" -machine q35 -drive "if=pflash,format=raw,readonly=on,file=${OVMF}"
-        -cdrom "$ISO" -boot d -netdev user,id=n0 -device virtio-net-pci,netdev=n0 -device virtio-vga)
+        -cdrom "$ISO" -boot d -netdev user,id=n0 -device virtio-net-pci,netdev=n0 -device virtio-vga -device qemu-xhci -device usb-tablet)
 
 if [[ "$MODE" == "--gui" ]]; then
   exec qemu-system-x86_64 "${COMMON[@]}"
 fi
 
 SOCK="$(mktemp -u /tmp/novara-qmon.XXXXXX)"
-qemu-system-x86_64 "${COMMON[@]}" -display none -monitor "unix:${SOCK},server,nowait" -no-reboot \
+qemu-system-x86_64 "${COMMON[@]}" -display none -monitor "unix:${SOCK},server,nowait" -qmp "unix:${SOCK}.qmp,server,nowait" -no-reboot \
   -serial "file:${LOGS}/boot-serial-${STAMP}.log" &
 QPID=$!
-trap 'kill "$QPID" 2>/dev/null || true; rm -f "$SOCK"' EXIT
+trap 'kill "$QPID" 2>/dev/null || true; rm -f "$SOCK" "$SOCK.qmp"' EXIT
 
 python3 -I - "$SOCK" "$LOGS" "$STAMP" "$QPID" <<'PY'
-import os, socket, sys, time
+import json, os, socket, sys, time
 sock_path, logs, stamp, qpid = sys.argv[1:5]
 for _ in range(60):
-    if os.path.exists(sock_path): break
+    if os.path.exists(sock_path) and os.path.exists(sock_path + ".qmp"): break
     time.sleep(1)
 else:
-    sys.exit("monitor QEMU introuvable")
+    sys.exit("sockets QEMU introuvables")
 s = socket.socket(socket.AF_UNIX); s.connect(sock_path); s.settimeout(5)
-def cmd(c):
+q = socket.socket(socket.AF_UNIX); q.connect(sock_path + ".qmp"); q.settimeout(5)
+def hmp(c):
     s.sendall((c + "\n").encode()); time.sleep(1)
     try: s.recv(65536)
     except Exception: pass
+def qmp(obj):
+    q.sendall((json.dumps(obj) + "\n").encode()); time.sleep(0.3)
+    try: q.recv(65536)
+    except Exception: pass
+try: q.recv(65536)
+except Exception: pass
+qmp({"execute": "qmp_capabilities"})
+def click(px, py, w=1280, h=800):
+    x, y = int(px / w * 32767), int(py / h * 32767)
+    qmp({"execute": "input-send-event", "arguments": {"events": [
+        {"type": "abs", "data": {"axis": "x", "value": x}}, {"type": "abs", "data": {"axis": "y", "value": y}}]}})
+    qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]}})
+    qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]}})
 t0 = time.time()
-for i, at in enumerate((60, 150, 240), start=1):
+plan = [(60, "shot"), (65, "click_try"), (180, "shot"), (300, "shot"), (420, "shot")]
+n = 0
+for at, what in plan:
     while time.time() - t0 < at:
         try: os.kill(int(qpid), 0)
-        except OSError: sys.exit("QEMU s'est arrêté avant la capture %d" % i)
+        except OSError: sys.exit("QEMU s'est arrêté avant l'étape %s" % what)
         time.sleep(2)
-    cmd("screendump %s/boot-%s-%d.ppm" % (logs, stamp, i))
-    print("capture", i, "à", at, "s")
+    if what == "shot":
+        n += 1
+        hmp("screendump %s/boot-%s-%d.ppm" % (logs, stamp, n))
+        print("capture", n, "à", at, "s")
+    else:
+        click(363, 612)   # bouton « Try » de l'écran d'accueil (1280x800)
+        print("clic sur Try à", at, "s")
 PY
 
 fails=0
-for i in 1 2 3; do
+for i in 1 2 3 4; do
   f="${LOGS}/boot-${STAMP}-${i}.ppm"
   [[ -s "$f" ]] || { echo "ECHEC capture $i absente"; fails=$((fails+1)); continue; }
   if python3 -I - "$f" <<'PY'
@@ -76,4 +97,4 @@ PY
   then echo "OK    capture $i non vide"; else echo "ECHEC capture $i vide ou noire"; fails=$((fails+1)); fi
   command -v convert >/dev/null && convert "$f" "${f%.ppm}.png" 2>/dev/null && rm -f "$f"
 done
-(( fails == 0 )) && echo "Démarrage : l'écran affiche du contenu à 60/150/240 s (à confirmer visuellement sur les PNG)." || { echo "${fails} capture(s) en échec"; exit 1; }
+(( fails == 0 )) && echo "Démarrage : l'écran affiche du contenu à 60/180/300/420 s (à confirmer visuellement sur les PNG)." || { echo "${fails} capture(s) en échec"; exit 1; }
