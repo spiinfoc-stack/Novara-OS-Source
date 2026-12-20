@@ -3,8 +3,9 @@
 Distribution Linux (x86_64) basée sur **Kubuntu 24.04 LTS** (Plasma 5.27, SDDM, Plymouth, Calamares),
 personnalisée avec l'identité visuelle Novara : bordeaux, cramoisi, magenta, violet, style verre dépoli.
 
-> **État honnête** : ce dépôt contient le code source, les scripts de build et les tests.
-> **Aucun ISO n'a encore été construit ni testé.** Voir `docs/FEATURE_STATUS.md`.
+> **État honnête** : l'ISO est construite et démarre en UEFI dans QEMU (voir `docs/FEATURE_STATUS.md`).
+> **L'installation sur disque et le premier démarrage après installation ne sont pas encore testés.**
+> Feuille de route de la phase 2 : `docs/ROADMAP.md`.
 
 ## Principe
 
