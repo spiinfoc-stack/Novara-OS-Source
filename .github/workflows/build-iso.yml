@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # nécessaire pour publier les journaux sur la branche ci-logs
+  contents: write   # nécessaire pour publier les journaux sur les branches ci-logs*
+
+concurrency:
+  group: novara-build
+  cancel-in-progress: true
 
 jobs:
   tests:
@@ -30,12 +34,19 @@ jobs:
           mkdir -p work
           ./build/30-render-branding.sh 2>&1 | tee tests-branding.log
           ls -la work/branding-out/*/ | tee -a tests-branding.log
-      - name: Publish logs
+      - name: Publish test logs to branch ci-logs-tests
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tests-logs
-          path: tests-*.log
+        run: |
+          set -e
+          mkdir -p tres && cp -f tests-*.log tres/ 2>/dev/null || true
+          cd tres
+          git init -q -b ci-logs-tests
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA}" > STATUS.txt
+          git add -A
+          git commit -q -m "Test results for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs-tests
 
   build-iso:
     runs-on: ubuntu-24.04
