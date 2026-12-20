@@ -15,7 +15,7 @@ Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ;
 | SHA-256 généré | ✅ | `Novara-OS-1.0-amd64.iso.sha256` (change à chaque build : l'ISO n'est pas bit-à-bit reproductible) |
 | Démarrage UEFI dans QEMU (GRUB, noyau, écran d'accueil) | ✅ | `docs/test-results/qemu-uefi-welcome-screen.png` |
 | Bouton « Try » -> session Plasma live | ✅ | `docs/test-results/qemu-live-desktop.png` |
-| Thème Novara dans la session live : fond bordeaux/violet, schéma de couleurs, icônes N | ✅ | capture du bureau |
+| Thème Novara dans la session live : fond bordeaux/violet, schéma de couleurs, icônes N, lanceur « Installer Novara OS » | ✅ | capture du bureau |
 | Barre du haut + dock appliqués par `novara-first-login` | ✅ | capture du bureau (dock pleine largeur, pas flottant) |
 | Logique des applications (sysinfo, updater, store, controls) | ✅ | 22 tests unitaires |
 | Les 5 fenêtres Qt s'ouvrent (hors écran) | ✅ | `tests/ui-smoke.py` |
@@ -41,6 +41,11 @@ Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ;
 
 ## Bugs connus
 
-- L'icône « Installer Kubuntu » du bureau live : correction envoyée (renommage des lanceurs), à confirmer au prochain run.
 - L'application d'accueil KDE s'ouvre en plus de « Bienvenue dans Novara ».
 - Le dock est pleine largeur (l'option `floating` n'existe pas dans l'API de script de Plasma 5.27).
+
+## Dernier ISO construit en CI
+
+- Taille : 5 283 561 472 octets (5,3 Go)
+- SHA-256 : `79565046e8ef51d4b6088b2f78e91c9c1ac72dd1639f60356a0c6c9748b6bc96` (run GitHub Actions 50676707580, commit 4962c39)
+- Téléchargement : onglet Actions du dépôt, artefact `Novara-OS-1.0-amd64` (conservé 14 jours)

@@ -5,11 +5,11 @@ capture 3 à 300 s
 capture 4 à 420 s
 couleurs distinctes (échantillon): 1858, pixels non noirs: 99%
 OK    capture 1 non vide
-couleurs distinctes (échantillon): 4725, pixels non noirs: 69%
+couleurs distinctes (échantillon): 4726, pixels non noirs: 69%
 OK    capture 2 non vide
-couleurs distinctes (échantillon): 4723, pixels non noirs: 69%
+couleurs distinctes (échantillon): 4728, pixels non noirs: 69%
 OK    capture 3 non vide
-couleurs distinctes (échantillon): 4725, pixels non noirs: 69%
+couleurs distinctes (échantillon): 4727, pixels non noirs: 69%
 OK    capture 4 non vide
 Démarrage : l'écran affiche du contenu à 60/180/300/420 s (à confirmer visuellement sur les PNG).
-qemu-system-x86_64: terminating on signal 15 from pid 33650 (bash)
+qemu-system-x86_64: terminating on signal 15 from pid 33894 (bash)
