@@ -59,6 +59,6 @@ rm -f "${OUT}" "${OUT}.sha256"
 rm -f "${ISO_TREE}/boot.catalog" "${ISO_TREE}/isolinux/boot.cat"
 cp -f "${WORK}/boot-params.txt" "${LOGS}/boot-params-used.log"
 # shellcheck disable=SC2294
-eval xorriso -as mkisofs "$(cat "${WORK}/boot-params.txt")" -V "'Novara OS ${NOVARA_VERSION}'" -o "'${OUT}'" "'${ISO_TREE}'" 2>&1 | tail -15
+eval xorriso -as mkisofs "$(tr '\n' ' ' < "${WORK}/boot-params.txt")" -V "'Novara OS ${NOVARA_VERSION}'" -o "'${OUT}'" "'${ISO_TREE}'" 2>&1 | tail -15
 [[ -s "${OUT}" ]] || die "l'ISO n'a pas été produite"
 log "ISO créée : ${OUT} ($(du -h "${OUT}" | cut -f1))"
