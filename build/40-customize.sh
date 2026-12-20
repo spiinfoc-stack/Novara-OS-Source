@@ -61,9 +61,17 @@ install -m 0644 "${REPO_ROOT}/build/deps/iso-packages.txt" "${ROOTFS}/tmp/iso-pa
 install -m 0644 "${REPO_ROOT}/build/deps/iso-remove-packages.txt" "${ROOTFS}/tmp/iso-remove-packages.txt"
 install -m 0755 "${REPO_ROOT}/build/lib/chroot-setup.sh" "${ROOTFS}/tmp/chroot-setup.sh"
 
+# Version du noyau réellement utilisé au démarrage live (celui de casper/vmlinuz).
+KVER="$(file -b "${WORK}/iso/casper/vmlinuz" 2>/dev/null | grep -oE 'version [^ ,]+' | head -1 | cut -d' ' -f2 || true)"
+if [[ -z "${KVER}" ]]; then
+  KVER="$(grep -aoE 'Linux version [0-9][^ ]+' "${WORK}/iso/casper/vmlinuz" 2>/dev/null | head -1 | cut -d' ' -f3 || true)"
+fi
+log "Noyau de casper/vmlinuz : ${KVER:-inconnu}"
+log "Modules présents dans le rootfs : $(ls "${ROOTFS}/lib/modules" 2>/dev/null | tr '\n' ' ')"
+
 log "Exécution de chroot-setup.sh (installation des paquets : nécessite Internet)"
 chroot "${ROOTFS}" /usr/bin/env -i HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin \
-  DEBIAN_FRONTEND=noninteractive NOVARA_VERSION="${NOVARA_VERSION}" /tmp/chroot-setup.sh \
+  DEBIAN_FRONTEND=noninteractive NOVARA_VERSION="${NOVARA_VERSION}" NOVARA_KVER="${KVER:-}" /tmp/chroot-setup.sh \
   2>&1 | tee "${LOGS}/chroot-setup.log"
 [[ ${PIPESTATUS[0]} -eq 0 ]] || die "chroot-setup.sh a échoué (voir ${LOGS}/chroot-setup.log)"
 

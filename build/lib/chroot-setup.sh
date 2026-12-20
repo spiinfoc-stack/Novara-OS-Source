@@ -34,13 +34,27 @@ echo "== Plymouth =="
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
   /usr/share/plymouth/themes/novara/novara.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/novara/novara.plymouth
-# Le squashfs live n'a pas de noyau dans /boot : on fabrique l'initrd directement depuis les modules.
-kver="$(ls -1 /lib/modules 2>/dev/null | sort -V | tail -1)"
+# Le squashfs live n'a pas de noyau dans /boot : on fabrique l'initrd depuis les modules du noyau de casper/vmlinuz.
+echo "Noyaux dans /lib/modules : $(ls -1 /lib/modules | tr '\n' ' ') ; noyau de casper : ${NOVARA_KVER:-inconnu}"
+kver="${NOVARA_KVER:-}"
+if [[ -z "${kver}" || ! -d "/lib/modules/${kver}" ]]; then
+  echo "ATTENTION : modules du noyau '${kver}' introuvables : initrd d'origine conservé (splash live Kubuntu)"
+  kver=""
+fi
 if [[ -n "${kver}" ]] && mkinitramfs -o /initrd.novara "${kver}"; then
-  echo "initrd Novara généré pour le noyau ${kver} ($(du -h /initrd.novara | cut -f1))"
+  echo "initrd Novara généré pour ${kver} ($(du -h /initrd.novara | cut -f1))"
+  lsinitramfs /initrd.novara > /tmp/initrd.list 2>/dev/null || true
+  ok=1
+  for needle in 'scripts/casper' 'isofs' 'squashfs' 'overlay' 'sr_mod' 'usr/share/plymouth/themes/novara'; do
+    if grep -q "${needle}" /tmp/initrd.list; then echo "  initrd contient : ${needle}"; else echo "  initrd MANQUE : ${needle}"; ok=0; fi
+  done
+  if (( ! ok )); then
+    echo "ATTENTION : initrd Novara incomplet : abandonné (l'initrd d'origine sera conservé)"
+    rm -f /initrd.novara
+  fi
 else
   rm -f /initrd.novara
-  echo "ATTENTION : mkinitramfs a échoué : le splash live restera celui de Kubuntu"
+  echo "ATTENTION : pas d'initrd Novara : le splash live restera celui de Kubuntu"
 fi
 
 echo "== SDDM =="
