@@ -12,7 +12,7 @@ Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ;
 | Téléchargement + signature GPG + SHA-256 de la base Kubuntu 24.04.5 | ✅ | `10-fetch-base.log` |
 | Extraction, personnalisation en chroot, installation des paquets | ✅ | `chroot-setup.log` |
 | Reconstruction de l'ISO hybride (BIOS + UEFI) de 5,3 Go | ✅ | contrôles de `60-verify.sh` (10/10) |
-| SHA-256 généré | ✅ | `Novara-OS-1.0-amd64.iso.sha256` (change à chaque build : l'ISO n'est pas bit-à-bit reproductible) |
+| SHA-256 généré | ✅ | `Novara-OS-Belgrade-amd64.iso.sha256` (change à chaque build : l'ISO n'est pas bit-à-bit reproductible) |
 | Démarrage UEFI dans QEMU (GRUB, noyau, écran d'accueil) | ✅ | `docs/test-results/qemu-uefi-welcome-screen.png` |
 | Bouton « Try » -> session Plasma live | ✅ | `docs/test-results/qemu-live-desktop.png` |
 | Thème Novara dans la session live : fond bordeaux/violet, schéma de couleurs, icônes N, lanceur « Installer Novara OS » | ✅ | capture du bureau |
@@ -48,4 +48,4 @@ Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ;
 
 - Taille : 5 283 561 472 octets (5,3 Go)
 - SHA-256 : `79565046e8ef51d4b6088b2f78e91c9c1ac72dd1639f60356a0c6c9748b6bc96` (run GitHub Actions 50676707580, commit 4962c39)
-- Téléchargement : onglet Actions du dépôt, artefact `Novara-OS-1.0-amd64` (conservé 14 jours)
+- Téléchargement : onglet Actions du dépôt, artefact `Novara-OS-Belgrade-amd64` (conservé 14 jours)

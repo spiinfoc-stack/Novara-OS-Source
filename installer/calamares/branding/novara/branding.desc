@@ -5,12 +5,12 @@ welcomeStyleCalamares: true
 welcomeExpandingLogo: true
 
 strings:
-    productName:         Novara OS
+    productName:         Novara OS Belgrade
     shortProductName:    Novara
     version:             1.0
     shortVersion:        1.0
-    versionedName:       Novara OS 1.0
-    shortVersionedName:  Novara 1.0
+    versionedName:       Novara OS Belgrade 1.0
+    shortVersionedName:  Belgrade 1.0
     bootloaderEntryName: Novara
     productUrl:          https://novara.invalid
     supportUrl:          https://novara.invalid/support

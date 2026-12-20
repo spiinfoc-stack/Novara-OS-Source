@@ -41,7 +41,7 @@ git clone <ce dépôt> && cd Novara-OS-Source
 sudo ./build/00-install-host-deps.sh
 ./build/01-check-host.sh
 sudo ./build/build-iso.sh
-./tests/vm/boot-test.sh dist/Novara-OS-1.0-amd64.iso --gui
+./tests/vm/boot-test.sh dist/Novara-OS-Belgrade-amd64.iso --gui
 ```
 
 Pour reprendre après une erreur : `sudo ./build/build-iso.sh --from 40`.

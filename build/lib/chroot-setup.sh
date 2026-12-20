@@ -6,8 +6,8 @@ set -euo pipefail
 
 echo "== Branding système =="
 cat > /etc/os-release <<EOF
-PRETTY_NAME="Novara OS ${NOVARA_VERSION}"
-NAME="Novara OS"
+PRETTY_NAME="Novara OS Belgrade ${NOVARA_VERSION}"
+NAME="Novara OS Belgrade"
 VERSION_ID="${NOVARA_VERSION}"
 VERSION="${NOVARA_VERSION}"
 ID=novara
@@ -17,7 +17,7 @@ SUPPORT_URL="https://novara.invalid/support"
 BUG_REPORT_URL="https://novara.invalid/bugs"
 UBUNTU_CODENAME=noble
 EOF
-printf 'Novara OS %s \\n \\l\n' "${NOVARA_VERSION}" > /etc/issue
+printf 'Novara OS Belgrade %s \\n \\l\n' "${NOVARA_VERSION}" > /etc/issue
 
 echo "== Mise à jour des index et installation des paquets =="
 apt-get update

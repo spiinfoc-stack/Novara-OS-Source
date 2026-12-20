@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Test de démarrage de l'ISO dans QEMU (UEFI), 100 % isolé : aucun disque réel n'est touché.
-# Usage : tests/vm/boot-test.sh dist/Novara-OS-1.0-amd64.iso [--gui]
+# Usage : tests/vm/boot-test.sh dist/Novara-OS-Belgrade-amd64.iso [--gui]
 # Sans --gui : démarre sans écran, prend des captures d'écran (monitor QEMU) à 60 s, 150 s et 240 s,
 # puis vérifie qu'elles ne sont pas vides/noires. Les captures sont gardées dans logs/boot-*.png.
 set -euo pipefail

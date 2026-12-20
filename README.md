@@ -1,4 +1,4 @@
-# Novara OS 1.0
+# Novara OS Belgrade 1.0
 
 Distribution Linux (x86_64) basée sur **Kubuntu 24.04 LTS** (Plasma 5.27, SDDM, Plymouth, Calamares),
 personnalisée avec l'identité visuelle Novara : bordeaux, cramoisi, magenta, violet, style verre dépoli.
@@ -18,8 +18,8 @@ puis l'ISO hybride UEFI/BIOS est reconstruite et vérifiée.
 ```bash
 sudo ./build/00-install-host-deps.sh   # installe les outils de build (voir docs/BUILD_REQUIREMENTS.md)
 ./build/01-check-host.sh               # vérifie RAM, disque, outils
-sudo ./build/build-iso.sh              # construit dist/Novara-OS-1.0-amd64.iso + .sha256
-./tests/vm/boot-test.sh dist/Novara-OS-1.0-amd64.iso   # test live dans QEMU
+sudo ./build/build-iso.sh              # construit dist/Novara-OS-Belgrade-amd64.iso + .sha256
+./tests/vm/boot-test.sh dist/Novara-OS-Belgrade-amd64.iso   # test live dans QEMU
 ```
 
 ## Arborescence

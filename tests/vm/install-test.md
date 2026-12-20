@@ -7,7 +7,7 @@ Ne jamais tester l'installateur sur la machine physique.
    ```bash
    qemu-system-x86_64 -m 4096 -smp 2 -enable-kvm -cpu host -machine q35 \
      -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-     -drive file=/tmp/novara-test.qcow2,format=qcow2 -cdrom dist/Novara-OS-1.0-amd64.iso -boot d \
+     -drive file=/tmp/novara-test.qcow2,format=qcow2 -cdrom dist/Novara-OS-Belgrade-amd64.iso -boot d \
      -netdev user,id=n0 -device virtio-net-pci,netdev=n0 -device virtio-vga
    ```
 3. Lancer « Installer Novara OS » sur le bureau live, choisir le disque virtuel, créer un utilisateur.

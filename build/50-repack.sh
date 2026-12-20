@@ -45,7 +45,7 @@ if (( ${#menu_dirs[@]} > 0 )); then
   find "${menu_dirs[@]}" -type f \( -name '*.cfg' -o -name '*.txt' \) -print0 \
     | xargs -0 -r sed -i 's/Kubuntu/Novara OS/g'
 fi
-echo "Novara OS ${NOVARA_VERSION} \"Novara\" - Release amd64 ($(date +%Y%m%d))" > "${ISO_TREE}/.disk/info"
+echo "Novara OS Belgrade ${NOVARA_VERSION} \"Belgrade\" - Release amd64 ($(date +%Y%m%d))" > "${ISO_TREE}/.disk/info"
 
 log "Somme md5 du contenu"
 ( cd "${ISO_TREE}" && find . -type f ! -name md5sum.txt ! -path './isolinux/boot.cat' ! -path './boot.catalog' -print0 \
@@ -59,6 +59,6 @@ rm -f "${OUT}" "${OUT}.sha256"
 rm -f "${ISO_TREE}/boot.catalog" "${ISO_TREE}/isolinux/boot.cat"
 cp -f "${WORK}/boot-params.txt" "${LOGS}/boot-params-used.log"
 # shellcheck disable=SC2294
-eval xorriso -as mkisofs -iso-level 3 -r "$(tr '\n' ' ' < "${WORK}/boot-params.txt")" -V "'Novara OS ${NOVARA_VERSION}'" -o "'${OUT}'" "'${ISO_TREE}'" 2>&1 | tail -15
+eval xorriso -as mkisofs -iso-level 3 -r "$(tr '\n' ' ' < "${WORK}/boot-params.txt")" -V "'Novara OS Belgrade'" -o "'${OUT}'" "'${ISO_TREE}'" 2>&1 | tail -15
 [[ -s "${OUT}" ]] || die "l'ISO n'a pas été produite"
 log "ISO créée : ${OUT} ($(du -h "${OUT}" | cut -f1))"

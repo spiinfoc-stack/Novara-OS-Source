@@ -1,4 +1,4 @@
-# Architecture de Novara OS 1.0
+# Architecture de Novara OS Belgrade 1.0
 
 ## Base
 

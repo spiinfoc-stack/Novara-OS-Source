@@ -76,7 +76,7 @@ jobs:
           sudo chmod 666 /dev/kvm 2>/dev/null || true
           sudo chown -R "$(id -u):$(id -g)" logs
           sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf imagemagick >/dev/null
-          ./tests/vm/boot-test.sh dist/Novara-OS-1.0-amd64.iso 2>&1 | tee boot-test.log
+          ./tests/vm/boot-test.sh dist/Novara-OS-Belgrade-amd64.iso 2>&1 | tee boot-test.log
       - name: Collect results
         if: always()
         run: |
@@ -102,9 +102,9 @@ jobs:
         if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: Novara-OS-1.0-amd64
+          name: Novara-OS-Belgrade-amd64
           path: |
-            dist/Novara-OS-1.0-amd64.iso
-            dist/Novara-OS-1.0-amd64.iso.sha256
+            dist/Novara-OS-Belgrade-amd64.iso
+            dist/Novara-OS-Belgrade-amd64.iso.sha256
           compression-level: 0
           retention-days: 14
