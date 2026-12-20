@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Novara
+Description=Novara OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/novara
+ScriptFile=/usr/share/plymouth/themes/novara/novara.script

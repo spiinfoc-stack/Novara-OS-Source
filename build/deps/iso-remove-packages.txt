@@ -1,0 +1,2 @@
+# Paquets retirés de l'ISO pour alléger (facultatif). Vérifier les dépendances en VM avant d'en ajouter.
+# Laissé vide volontairement pour la première version : ne rien casser avant d'avoir mesuré.

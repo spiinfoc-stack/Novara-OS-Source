@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Novara Terminal : Konsole (backend éprouvé) avec le profil et le jeu de couleurs Novara.
+# Aucun shell n'est réimplémenté : le shell de l'utilisateur est lancé tel quel.
+exec konsole --profile Novara "$@"

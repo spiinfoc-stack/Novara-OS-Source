@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=Novara
+Description=Écran de connexion Novara OS
+Author=Novara OS
+Type=sddm-theme
+Version=1.0
+Website=
+Screenshot=
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=novara
+Theme-API=2.0
+QTVersion=5

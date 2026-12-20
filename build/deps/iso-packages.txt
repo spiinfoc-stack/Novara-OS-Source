@@ -1,0 +1,26 @@
+# Paquets installés DANS l'ISO (chroot), en plus de ceux de Kubuntu.
+# Format : un paquet par ligne. Les lignes # sont ignorées.
+python3-pyqt5
+python3-pyqt5.qtsvg
+ufw
+gufw
+brightnessctl
+pipewire
+pipewire-pulse
+wireplumber
+network-manager
+plasma-nm
+bluez
+flatpak
+plasma-discover-backend-flatpak
+librsvg2-bin
+fonts-inter
+fonts-noto-color-emoji
+konsole
+plymouth
+plymouth-theme-spinner
+sddm
+calamares
+calamares-settings-ubuntu
+unattended-upgrades
+apt-listchanges

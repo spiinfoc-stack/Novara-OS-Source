@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Appliqué une seule fois à la première ouverture de session : thème, fond d'écran, disposition.
+set -u
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/novara"
+FLAG="${CONF}/first-login-done"
+mkdir -p "${CONF}"
+[[ -f "${FLAG}" ]] && exit 0
+
+# Réglages du dock (modifiables dans le Centre de contrôle Novara)
+[[ -f "${CONF}/dock.conf" ]] || printf 'location=bottom\nhiding=none\n' > "${CONF}/dock.conf"
+# shellcheck disable=SC1091
+source "${CONF}/dock.conf"
+case "${location:-bottom}" in bottom|left|right) ;; *) location=bottom ;; esac
+case "${hiding:-none}" in none|autohide) ;; *) hiding=none ;; esac
+
+command -v plasma-apply-colorscheme >/dev/null && plasma-apply-colorscheme Novara
+command -v plasma-apply-wallpaperimage >/dev/null && \
+  plasma-apply-wallpaperimage /usr/share/wallpapers/Novara/contents/images/1920x1080.png
+
+# Attendre que plasmashell réponde (jusqu'à 30 s)
+for _ in $(seq 1 30); do
+  qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
+  sleep 1
+done
+
+script="$(sed -e "s/@DOCK_LOCATION@/${location}/" -e "s/@DOCK_HIDING@/${hiding}/" /usr/share/novara/layout/novara-layout.js)"
+if qdbus org.kde.plasmashell /PlasmaShell evaluateScript "${script}" >/dev/null 2>&1; then
+  touch "${FLAG}"
+else
+  echo "novara-first-login : application de la disposition impossible, nouvelle tentative à la prochaine session" >&2
+fi

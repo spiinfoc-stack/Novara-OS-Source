@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Novara - Première session
+Exec=/usr/bin/novara-first-login
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true

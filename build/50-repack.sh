@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Recompresse le rootfs, met à jour les menus de démarrage et reconstruit l'ISO hybride UEFI/BIOS.
+source "$(dirname "$0")/lib/common.sh"
+need_root
+need_cmd mksquashfs xorriso md5sum
+
+ROOTFS="${WORK}/rootfs"
+ISO_TREE="${WORK}/iso"
+BASE_ISO="$(cat "${WORK}/base-iso-name.txt")"
+ORIG="${WORK}/download/${BASE_ISO}"
+OUT="${DIST}/${NOVARA_ISO_NAME}"
+LAYOUT="$(cat "${WORK}/layout.txt")"
+
+(( $(free_gb "${WORK}") >= 12 )) || die "moins de 12 Go libres : risque de remplir le disque, arrêt"
+
+log "Manifest et taille"
+mv -f "${ROOTFS}/filesystem.manifest.novara" "${ISO_TREE}/casper/filesystem.manifest"
+du -sx --block-size=1 "${ROOTFS}" | cut -f1 > "${ISO_TREE}/casper/filesystem.size"
+
+if [[ "${LAYOUT}" == "layered" ]]; then
+  log "Suppression des couches d'origine (fusionnées dans filesystem.squashfs)"
+  rm -f "${ISO_TREE}"/casper/minimal*.squashfs "${ISO_TREE}"/casper/minimal*.manifest \
+        "${ISO_TREE}"/casper/minimal*.size "${ISO_TREE}"/casper/minimal*.yaml 2>/dev/null || true
+  # Les menus d'origine pointent vers les couches via layerfs-path= : on retire ce paramètre.
+  grep -rlE 'layerfs-path=' "${ISO_TREE}/boot" "${ISO_TREE}/isolinux" 2>/dev/null \
+    | xargs -r sed -i -E 's/[[:space:]]layerfs-path=[^[:space:]]+//g'
+fi
+
+log "Compression du système (zstd) : plusieurs minutes"
+rm -f "${ISO_TREE}/casper/filesystem.squashfs"
+mksquashfs "${ROOTFS}" "${ISO_TREE}/casper/filesystem.squashfs" -comp zstd -Xcompression-level 15 -b 1M -noappend -no-progress 2>&1 | tail -2
+
+log "Marque Novara dans les menus de démarrage"
+find "${ISO_TREE}/boot/grub" "${ISO_TREE}/isolinux" -type f \( -name '*.cfg' -o -name '*.txt' \) 2>/dev/null \
+  | xargs -r sed -i 's/Kubuntu/Novara OS/g'
+echo "Novara OS ${NOVARA_VERSION} \"Novara\" - Release amd64 ($(date +%Y%m%d))" > "${ISO_TREE}/.disk/info"
+
+log "Somme md5 du contenu"
+( cd "${ISO_TREE}" && find . -type f ! -name md5sum.txt ! -path './isolinux/boot.cat' ! -path './boot.catalog' -print0 \
+  | sort -z | xargs -0 md5sum > md5sum.txt )
+
+log "Reconstruction de l'ISO (réutilise les paramètres de démarrage de l'ISO d'origine)"
+rm -f "${OUT}" "${OUT}.sha256"
+xorriso -indev "${ORIG}" -outdev "${OUT}" \
+  -rm_r /casper -- \
+  -map "${ISO_TREE}" / \
+  -boot_image any replay \
+  -volid "Novara OS ${NOVARA_VERSION}" \
+  -commit 2>&1 | tail -5
+[[ -s "${OUT}" ]] || die "l'ISO n'a pas été produite"
+log "ISO créée : ${OUT} ($(du -h "${OUT}" | cut -f1))"

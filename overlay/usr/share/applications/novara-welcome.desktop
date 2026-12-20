@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenue dans Novara
+Name[en]=Novara Welcome
+Exec=novara-welcome
+Icon=novara-logo
+Categories=System;

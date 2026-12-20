@@ -1,0 +1,8 @@
+work/
+dist/
+logs/
+*.iso
+*.squashfs
+__pycache__/
+*.pyc
+.pytest_cache/

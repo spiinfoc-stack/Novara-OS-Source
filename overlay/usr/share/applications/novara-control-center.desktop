@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Centre de contrôle Novara
+Name[en]=Novara Control Center
+Comment=Réseau, Bluetooth, son, écran, thème, alimentation
+Exec=novara-control-center
+Icon=novara-logo
+Categories=Settings;System;

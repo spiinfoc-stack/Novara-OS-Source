@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Logithèque Novara
+Name[en]=Novara Store
+Comment=Rechercher, installer et désinstaller des applications (apt, Flatpak)
+Exec=novara-store
+Icon=novara-logo
+Categories=System;PackageManager;

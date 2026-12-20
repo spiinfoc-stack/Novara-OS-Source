@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Exécuté À L'INTÉRIEUR du chroot du système live. Ne jamais lancer sur la machine hôte.
+set -euo pipefail
+# Garde-fou : refuse de tourner hors d'un chroot de build (NOVARA_VERSION est fourni par 40-customize.sh).
+: "${NOVARA_VERSION:?ce script ne doit être lancé que par build/40-customize.sh}"
+
+echo "== Branding système =="
+cat > /etc/os-release <<EOF
+PRETTY_NAME="Novara OS ${NOVARA_VERSION}"
+NAME="Novara OS"
+VERSION_ID="${NOVARA_VERSION}"
+VERSION="${NOVARA_VERSION}"
+ID=novara
+ID_LIKE="ubuntu debian"
+HOME_URL="https://novara.invalid"
+SUPPORT_URL="https://novara.invalid/support"
+BUG_REPORT_URL="https://novara.invalid/bugs"
+UBUNTU_CODENAME=noble
+EOF
+printf 'Novara OS %s \\n \\l\n' "${NOVARA_VERSION}" > /etc/issue
+
+echo "== Mise à jour des index et installation des paquets =="
+apt-get update
+mapfile -t add < <(grep -vE '^\s*(#|$)' /tmp/iso-packages.txt)
+apt-get install -y --no-install-recommends "${add[@]}"
+mapfile -t del < <(grep -vE '^\s*(#|$)' /tmp/iso-remove-packages.txt || true)
+if (( ${#del[@]} > 0 )); then apt-get remove -y "${del[@]}"; fi
+
+echo "== Python : compilation du paquet novara =="
+python3 -m compileall -q /usr/lib/python3/dist-packages/novara
+chmod 0755 /usr/bin/novara-* 2>/dev/null || true
+
+echo "== Plymouth =="
+update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
+  /usr/share/plymouth/themes/novara/novara.plymouth 200
+update-alternatives --set default.plymouth /usr/share/plymouth/themes/novara/novara.plymouth
+update-initramfs -u
+
+echo "== SDDM =="
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-novara.conf <<'EOF'
+[Theme]
+Current=novara
+EOF
+
+echo "== Calamares : branding Novara (les autres modules de Kubuntu sont conservés) =="
+if [[ -f /etc/calamares/settings.conf ]]; then
+  sed -i -E 's/^branding:.*/branding: novara/' /etc/calamares/settings.conf
+  # Le logo/welcome du branding sont générés à partir du logo officiel.
+  cp /usr/share/icons/hicolor/256x256/apps/novara-logo.png /etc/calamares/branding/novara/logo.png
+  cp /usr/share/icons/hicolor/512x512/apps/novara-logo.png /etc/calamares/branding/novara/welcome.png
+else
+  echo "ERREUR : /etc/calamares/settings.conf absent, la base n'est pas celle attendue" >&2; exit 1
+fi
+
+echo "== Pare-feu UFW (activé au premier démarrage du système installé, règles par défaut sûres) =="
+ufw --force default deny incoming || true
+ufw --force default allow outgoing || true
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf || true
+systemctl enable ufw || true
+
+echo "== Mises à jour de sécurité automatiques =="
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'EOF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+EOF
+
+echo "== Langue par défaut : français =="
+apt-get install -y --no-install-recommends language-pack-fr language-pack-kde-fr || true
+update-locale LANG=fr_FR.UTF-8 || true
+
+echo "== Manifest des paquets =="
+dpkg-query -W --showformat='${Package}\t${Version}\n' > /filesystem.manifest.novara
+
+echo "== Nettoyage =="
+apt-get clean
+rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /root/.cache 2>/dev/null || true
+: > /etc/machine-id

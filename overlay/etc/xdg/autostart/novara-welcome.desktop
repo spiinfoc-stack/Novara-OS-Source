@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenue dans Novara
+Exec=/usr/bin/novara-welcome --first-run
+Icon=novara-logo
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+X-KDE-autostart-after=panel

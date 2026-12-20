@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal Novara
+Name[en]=Novara Terminal
+Comment=Terminal (Konsole) au style Novara
+Exec=novara-terminal
+Icon=utilities-terminal
+Categories=System;TerminalEmulator;

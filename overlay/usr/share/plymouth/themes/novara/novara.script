@@ -1,0 +1,38 @@
+# Thème Plymouth Novara : fond bordeaux, logo centré, 8 points de chargement animés.
+Window.SetBackgroundTopColor(0.10, 0.02, 0.06);
+Window.SetBackgroundBottomColor(0.12, 0.04, 0.23);
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - 40);
+
+dot_off = Image("dot-off.png");
+dot_on  = Image("dot-on.png");
+DOTS = 8;
+for (i = 0; i < DOTS; i++) {
+  dot[i] = Sprite(dot_off);
+  dot[i].SetX(Window.GetWidth() / 2 - (DOTS * 36) / 2 + i * 36);
+  dot[i].SetY(Window.GetHeight() / 2 + logo.image.GetHeight() / 2 + 10);
+}
+
+frame = 0;
+fun refresh_callback() {
+  frame++;
+  active = Math.Int(frame / 5) % DOTS;
+  for (i = 0; i < DOTS; i++) {
+    if (i == active) dot[i].SetImage(dot_on);
+    else dot[i].SetImage(dot_off);
+  }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# Messages (redémarrage, arrêt, mises à jour hors ligne)
+message_sprite = Sprite();
+fun message_callback(text) {
+  img = Image.Text(text, 1, 1, 1);
+  message_sprite.SetImage(img);
+  message_sprite.SetX(Window.GetWidth() / 2 - img.GetWidth() / 2);
+  message_sprite.SetY(Window.GetHeight() - 80);
+}
+Plymouth.SetMessageFunction(message_callback);

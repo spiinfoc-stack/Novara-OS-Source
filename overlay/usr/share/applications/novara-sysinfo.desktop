@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Informations système
+Name[en]=System Information
+Comment=Version, noyau, processeur, mémoire, stockage, graphique, réseau
+Exec=novara-sysinfo
+Icon=novara-logo
+Categories=System;
