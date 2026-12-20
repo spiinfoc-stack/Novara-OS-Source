@@ -53,11 +53,12 @@ log "Somme md5 du contenu"
 
 log "Reconstruction de l'ISO (réutilise les paramètres de démarrage de l'ISO d'origine)"
 rm -f "${OUT}" "${OUT}.sha256"
-xorriso -indev "${ORIG}" -outdev "${OUT}" \
-  -rm_r /casper -- \
-  -map "${ISO_TREE}" / \
-  -boot_image any replay \
-  -volid "Novara OS ${NOVARA_VERSION}" \
-  -commit 2>&1 | tail -5
+# boot-params.txt (créé par 20-extract.sh) contient les options mkisofs exactes de l'ISO d'origine
+# (zone système MBR/GPT, partition EFI, entrées El Torito). Les intervalles lisent l'ISO d'origine.
+[[ -s "${WORK}/boot-params.txt" ]] || die "boot-params.txt absent : relancez 20-extract.sh"
+rm -f "${ISO_TREE}/boot.catalog" "${ISO_TREE}/isolinux/boot.cat"
+cp -f "${WORK}/boot-params.txt" "${LOGS}/boot-params-used.log"
+# shellcheck disable=SC2294
+eval xorriso -as mkisofs "$(cat "${WORK}/boot-params.txt")" -V "'Novara OS ${NOVARA_VERSION}'" -o "'${OUT}'" "'${ISO_TREE}'" 2>&1 | tail -15
 [[ -s "${OUT}" ]] || die "l'ISO n'a pas été produite"
 log "ISO créée : ${OUT} ($(du -h "${OUT}" | cut -f1))"
