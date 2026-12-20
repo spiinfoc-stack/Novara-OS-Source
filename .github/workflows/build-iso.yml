@@ -74,6 +74,8 @@ jobs:
         if: steps.build.outcome == 'success'
         run: |
           sudo chmod 666 /dev/kvm 2>/dev/null || true
+          sudo chown -R "$(id -u):$(id -g)" logs
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf imagemagick >/dev/null
           ./tests/vm/boot-test.sh dist/Novara-OS-1.0-amd64.iso 2>&1 | tee boot-test.log
       - name: Collect results
         if: always()
