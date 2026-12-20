@@ -79,6 +79,10 @@ else
   echo "ERREUR : /etc/calamares/settings.conf absent, la base n'est pas celle attendue" >&2; exit 1
 fi
 
+echo "== Marque Novara sur les lanceurs d'installation (icône du bureau live) =="
+find /usr/share/applications /etc/skel /usr/share/calamares /etc/calamares -type f -name '*.desktop' 2>/dev/null \
+  | xargs -r grep -l 'Kubuntu' | xargs -r sed -i 's/Kubuntu/Novara OS/g' || true
+
 echo "== Pare-feu UFW (activé au premier démarrage du système installé, règles par défaut sûres) =="
 ufw --force default deny incoming || true
 ufw --force default allow outgoing || true

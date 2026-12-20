@@ -1,40 +1,46 @@
 # État des fonctionnalités
 
-Légende : ✅ vérifié par un test exécuté · 🟡 écrit, non vérifié en conditions réelles · ❌ non implémenté
+Légende : ✅ vérifié par un test exécuté (CI GitHub Actions) · 🟡 écrit, non vérifié en conditions réelles · ❌ non implémenté
 
-**Aucun ISO n'a été construit. Aucun test de démarrage n'a été exécuté.**
+Les builds et tests tournent à chaque push sur GitHub Actions (`.github/workflows/build-iso.yml`).
+Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ; l'ISO est téléversée comme artefact du run.
+
+## Résultats réels (dernier run complet)
+
+| Fonctionnalité | État | Preuve |
+|---|---|---|
+| Téléchargement + signature GPG + SHA-256 de la base Kubuntu 24.04.5 | ✅ | `10-fetch-base.log` |
+| Extraction, personnalisation en chroot, installation des paquets | ✅ | `chroot-setup.log` |
+| Reconstruction de l'ISO hybride (BIOS + UEFI) de 5,3 Go | ✅ | contrôles de `60-verify.sh` (10/10) |
+| SHA-256 généré | ✅ | `Novara-OS-1.0-amd64.iso.sha256` (change à chaque build : l'ISO n'est pas bit-à-bit reproductible) |
+| Démarrage UEFI dans QEMU (GRUB, noyau, écran d'accueil) | ✅ | `docs/test-results/qemu-uefi-welcome-screen.png` |
+| Bouton « Try » -> session Plasma live | ✅ | `docs/test-results/qemu-live-desktop.png` |
+| Thème Novara dans la session live : fond bordeaux/violet, schéma de couleurs, icônes N | ✅ | capture du bureau |
+| Barre du haut + dock appliqués par `novara-first-login` | ✅ | capture du bureau (dock pleine largeur, pas flottant) |
+| Logique des applications (sysinfo, updater, store, controls) | ✅ | 22 tests unitaires |
+| Les 5 fenêtres Qt s'ouvrent (hors écran) | ✅ | `tests/ui-smoke.py` |
+| Contrôles statiques, shellcheck (erreurs) | ✅ | CI |
+
+## Non vérifié ou limité
 
 | Fonctionnalité | État | Détail |
 |---|---|---|
-| Dépôt git, structure, documentation | ✅ | |
-| Logique des applications (sysinfo, updater, store, controls) | ✅ | `tests/unit/test_core.py` |
-| Contrôles statiques (syntaxe, fichiers requis, secrets, télémétrie) | ✅ | `tests/test-repo.sh` |
-| Téléchargement + vérification GPG/SHA-256 de la base | 🟡 | Empreinte de clé à re-vérifier manuellement |
-| Extraction, personnalisation chroot, reconstruction ISO | 🟡 | Jamais exécuté ; ISO en couches (24.04) géré mais non testé |
-| Vérification de l'ISO + SHA-256 | 🟡 | |
-| Thème Plymouth | 🟡 | |
-| Thème SDDM | 🟡 | |
-| Schéma de couleurs, kwinrc (flou), police Inter | 🟡 | |
-| Barre du haut + dock flottant (panneaux Plasma) | 🟡 | Valeurs de l'API de script à valider en VM |
-| Novara Welcome | 🟡 | |
-| Novara Control Center | 🟡 | Identifiants `kcm_*` à valider en VM |
-| Novara Updater | 🟡 | |
-| Novara Store (apt + Flatpak) | 🟡 | Flatpak : remote `flathub` à ajouter si absent |
-| Novara Terminal | 🟡 | Konsole + profil |
-| Novara System Information | 🟡 | |
-| Installateur Calamares (branding) | 🟡 | Modules d'origine Kubuntu conservés |
-| UFW, mises à jour automatiques | 🟡 | |
-| Support UEFI/BIOS | 🟡 | Hérité de l'ISO Kubuntu, à confirmer par test |
-| Dock auto-hide / position | 🟡 | Réglage appliqué à la session suivante |
-| Icônes d'applications personnalisées | ❌ | Seul le logo Novara est fourni ; les autres icônes sont celles de Breeze |
-| Traductions anglaises des applications | ❌ | Interfaces en français uniquement |
-| Mesure de la RAM au repos | ❌ | À mesurer en VM |
+| Écran d'accueil du live (« Try/Install Kubuntu ») | ❌ | Reste aux couleurs de Kubuntu (composant de la base) |
+| Splash Plymouth Novara au démarrage **live** | ❌ | Un initrd régénéré empêchait le démarrage : l'initrd d'origine est conservé. Le thème est installé pour le système **installé** (non testé) |
+| Installation sur disque avec Calamares | 🟡 | Branding écrit ; installation non testée. À faire en VM (`tests/vm/install-test.md`) |
+| Premier démarrage après installation | 🟡 | Non testé |
+| Thème SDDM Novara | 🟡 | Non vu : la session live démarre sans écran de connexion |
+| Démarrage BIOS (legacy) | 🟡 | Entrée El Torito présente, démarrage non testé |
+| Novara Welcome / Control Center / Updater / Store / System Info dans une vraie session | 🟡 | Interfaces testées hors écran ; actions système (Wi-Fi, volume, apt) non testées en session |
+| Identifiants `kcm_*` du Centre de contrôle | 🟡 | À valider en session |
+| Dock flottant / auto-hide | 🟡 | Le dock est appliqué mais pas flottant dans Plasma 5.27 |
+| Pare-feu UFW actif au premier démarrage | 🟡 | Configuré, non vérifié |
+| Mesure de la RAM au repos | ❌ | Non mesurée |
+| Icônes d'applications personnalisées (hors logo) | ❌ | |
+| Traductions anglaises | ❌ | Interfaces en français uniquement |
 
 ## Bugs connus
 
-Aucun test réel n'a encore été exécuté : la liste sera remplie après les phases 7 et 8.
-
-## Résultats de tests réels
-
-- `python3 -m unittest discover tests/unit` : voir le dernier commit / sortie du test.
-- `tests/test-repo.sh` : idem.
+- L'icône « Installer Kubuntu » du bureau live : correction envoyée (renommage des lanceurs), à confirmer au prochain run.
+- L'application d'accueil KDE s'ouvre en plus de « Bienvenue dans Novara ».
+- Le dock est pleine largeur (l'option `floating` n'existe pas dans l'API de script de Plasma 5.27).
