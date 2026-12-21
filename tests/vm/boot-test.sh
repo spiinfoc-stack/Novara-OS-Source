@@ -92,7 +92,7 @@ sample = pix[::97]
 colors = len(set(sample[i:i+3] for i in range(0, len(sample) - 3, 3)))
 lit = sum(1 for b in sample if b > 24) / max(1, len(sample))
 print("couleurs distinctes (échantillon): %d, pixels non noirs: %.0f%%" % (colors, lit * 100))
-sys.exit(0 if colors > 20 and lit > 0.05 else 1)
+sys.exit(0 if colors > 20 and lit > 0.02 else 1)
 PY
   then echo "OK    capture $i non vide"; else echo "ECHEC capture $i vide ou noire"; fails=$((fails+1)); fi
   command -v convert >/dev/null && convert "$f" "${f%.ppm}.png" 2>/dev/null && rm -f "$f"

@@ -19,3 +19,6 @@ QScrollBar:vertical { background: #0f0a0e; width: 10px; }
 QScrollBar::handle:vertical { background: #3a2634; border-radius: 5px; min-height: 24px; }
 QToolTip { background-color: #17101a; color: #ece4e8; border: 1px solid #e0245e; }
 QDialog, QMessageBox { background-color: #0a0709; }
+/* Liste des prérequis (page Bienvenue) : texte clair sur fond sombre */
+QListWidget, QListWidget QLabel, QListView QLabel { color: #f2e8ec; background-color: transparent; }
+QListWidget::item { color: #f2e8ec; }
