@@ -107,6 +107,7 @@ jobs:
           cp -f build-full.log boot-test.log install-test.log results/ 2>/dev/null || true
           cp -f logs/install/*.png logs/install/*.md logs/install/*.json logs/install/*.txt logs/install/*.log results/ 2>/dev/null || true
           cp -f logs/*.log logs/*.png results/ 2>/dev/null || true
+          mkdir -p results/live-logs && cp -rf logs/install/live-logs/. results/live-logs/ 2>/dev/null || true
           ls -la dist 2>/dev/null > results/dist-listing.txt || true
           cp -f dist/*.sha256 results/ 2>/dev/null || true
           tail -n 400 build-full.log > results/build-tail.log 2>/dev/null || true
