@@ -33,7 +33,7 @@ def sh(cmd, check=True, **kw):
 
 class VM:
     def __init__(self, name, args, outdir):
-        self.name, self.outdir, self.shots = name, outdir, 0
+        self.name, self.outdir, self.shots, self.page = name, outdir, 0, None
         self.sock = os.path.join("/tmp", f"novara-{name}-{os.getpid()}.qmp")
         self.proc = subprocess.Popen(
             ["qemu-system-x86_64", *args, "-display", "none", "-no-reboot",
@@ -97,10 +97,11 @@ class VM:
         base = os.path.join(self.outdir, f"{self.name}-{self.shots:02d}-{label}")
         self.cmd("screendump", filename=base + ".ppm")
         time.sleep(1)
+        self.page = sidebar_page(base + ".ppm") if os.path.exists(base + ".ppm") else None
         if os.path.exists(base + ".ppm"):
             subprocess.run(["convert", base + ".ppm", base + ".png"], check=False)
             os.remove(base + ".ppm")
-        print(f"[{self.name}] capture {os.path.basename(base)}.png", flush=True)
+        print(f"[{self.name}] capture {os.path.basename(base)}.png page={PAGES[self.page] if self.page is not None else '?'}", flush=True)
 
     def wait(self, seconds):
         end = time.time() + seconds
@@ -114,6 +115,28 @@ class VM:
                 self.proc.wait(timeout=20)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
+
+
+SIDEBAR_ROWS = [102, 142, 182, 222, 262, 302, 342, 382, 422]
+PAGES = ["Bienvenue", "Emplacement", "Clavier", "Customize", "Partitions", "Utilisateurs", "Résumé", "Installer", "Terminer"]
+
+
+def sidebar_page(ppm_path):
+    """Retourne l'index de la page surlignée dans la barre latérale de Calamares (None si introuvable)."""
+    try:
+        data = open(ppm_path, "rb").read()
+        magic, dims, _maxv, pix = data.split(b"\n", 3)
+        w, h = (int(v) for v in dims.split())
+    except (OSError, ValueError):
+        return None
+    for idx, y in enumerate(SIDEBAR_ROWS):
+        if y >= h:
+            continue
+        o = (y * w + 20) * 3
+        r, g, b = pix[o], pix[o + 1], pix[o + 2]
+        if r > 180 and g < 90 and 50 < b < 140:
+            return idx
+    return None
 
 
 def find_ovmf():
@@ -226,16 +249,29 @@ def main():
         vm.shot("01-demarrage-installateur")
         # Bouton « Suivant » / « Installer » : en bas à droite, même position sur toutes les pages (français, 1280x800)
         NEXT = (1091, 775)
-        for name in ("bienvenue", "emplacement", "clavier", "customize"):
+
+        def expect(page_name, label):
+            ok = vm.page == PAGES.index(page_name)
+            report["steps"].append([f"page « {page_name} » atteinte ({label})", ok, f"page détectée : {PAGES[vm.page] if vm.page is not None else 'inconnue'}"])
+            if not ok:
+                vm.stop()
+                finish(report, a.outdir, [])
+                sys.exit(1)
+
+        expect("Bienvenue", "démarrage direct sur l'installateur Novara")
+        for target in ("Emplacement", "Clavier", "Customize", "Partitions"):
             vm.click(*NEXT)
             vm.wait(8)
-            vm.shot(f"apres-{name}")
-        # page « Partitions » : calcul du disque, laisser le temps
+            vm.shot(f"page-{target.lower()}")
+            expect(target, "navigation")
         vm.wait(6)
-        vm.shot("page-partitions")
+        vm.click(206, 74)       # case « Effacer le disque »
+        vm.wait(4)
+        vm.shot("partitions-effacer-le-disque")
         vm.click(*NEXT)
         vm.wait(10)
         vm.shot("page-utilisateurs-vide")
+        expect("Utilisateurs", "partitionnement accepté")
         vm.type(TEST_FULLNAME.lower())
         vm.shot("utilisateurs-nom-saisi")
         # Calamares dérive l'identifiant (testnovara) et le nom de machine depuis le nom complet.
@@ -252,8 +288,8 @@ def main():
         vm.click(*NEXT)
         vm.wait(8)
         vm.shot("page-resume")
+        expect("Résumé", "compte utilisateur accepté")
         if a.stop_at == "summary":
-            report["steps"].append(["parcours de l'installateur jusqu'au résumé (arrêt demandé, pas d'installation)", True, f"{int(time.time()-t0)} s"])
             vm.stop()
             finish(report, a.outdir, [])
             return 0
@@ -263,6 +299,7 @@ def main():
         vm.key("ret")          # bouton par défaut de la confirmation
         vm.wait(20)
         vm.shot("installation-demarree")
+        expect("Installer", "installation lancée")
         deadline = t0 + a.install_timeout
         tick = 0
         while vm.alive() and time.time() < deadline:
