@@ -23,8 +23,12 @@ import time
 
 TEST_FULLNAME = "Test Novara"
 TEST_PASSWORD = "novaratest26"
-KEYMAP = {c: c for c in "abcdefghijklmnopqrstuvwxyz0123456789"}
-KEYMAP.update({" ": "spc", "-": "minus", ".": "dot"})
+# Le clavier de l'installateur et du système installé est « français (AZERTY) » alors que QEMU envoie des
+# scancodes QWERTY : on traduit chaque caractère voulu vers la combinaison de touches QWERTY correspondante.
+KEYMAP = {c: [c] for c in "bcdefghijklnopqrstuvxy"}
+KEYMAP.update({"a": ["q"], "q": ["a"], "z": ["w"], "w": ["z"], "m": ["semicolon"]})
+KEYMAP.update({d: ["shift", d] for d in "0123456789"})
+KEYMAP.update({" ": ["spc"], "-": ["6"], ".": ["shift", "semicolon"]})
 
 
 def sh(cmd, check=True, **kw):
@@ -90,7 +94,7 @@ class VM:
 
     def type(self, text):
         for ch in text:
-            self.key(KEYMAP[ch])
+            self.key(*KEYMAP[ch])
 
     def shot(self, label):
         self.shots += 1
