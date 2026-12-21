@@ -331,6 +331,10 @@ def main():
                 vm.click(1217, 775)     # bouton « Terminé » (redémarrer maintenant) ; en cas d'échec, ferme Calamares
                 vm.wait(60)
                 if vm.alive():
+                    vm.shot("apres-termine")        # normalement : « retirez le support d'installation, puis Entrée »
+                    vm.key("ret")
+                    vm.wait(45)
+                if vm.alive():
                     # Calamares a quitté sans redémarrage : l'installation a échoué ; ses journaux sont dans live-logs/
                     failed_early = True
                     vm.shot("echec-installation")
