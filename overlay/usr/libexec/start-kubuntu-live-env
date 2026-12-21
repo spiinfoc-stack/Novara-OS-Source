@@ -19,20 +19,28 @@ fi
 # automatisés en machine virtuelle). Ce n'est pas un disque : l'installateur ne le voit pas et ne peut pas l'effacer.
 # Rien n'est écrit ailleurs et rien n'est envoyé sur le réseau.
 novara_collect_logs() {
+    # Canal 1 : port série (uniquement si le noyau est lancé avec un port série réel, ex. QEMU -serial file:...)
+    if [ -w /dev/ttyS0 ] || sudo test -c /dev/ttyS0; then
+        {
+            echo "=====NOVARA-LOGS-BEGIN====="
+            for f in /home/*/.cache/calamares/session.log /root/.cache/calamares/session.log; do
+                [ -f "$f" ] && { echo "=====FILE $f (800 dernières lignes)====="; sudo tail -n 800 "$f"; }
+            done
+            echo "=====lsblk====="; sudo lsblk -f
+            echo "=====sfdisk vda====="; sudo sfdisk -l /dev/vda
+            echo "=====df====="; df -h
+            echo "=====free====="; free -m
+            echo "=====dmesg====="; sudo dmesg | tail -n 120
+            echo "=====NOVARA-LOGS-END====="
+        } 2>&1 | sudo tee /dev/ttyS0 > /dev/null
+    fi
+    # Canal 2 : partage 9p « novlogs » (tests en VM ; invisible pour l'installateur)
     local mnt
     mnt="$(mktemp -d)"
     sudo modprobe 9pnet_virtio 2>/dev/null
     sudo mount -t 9p -o trans=virtio,version=9p2000.L novlogs "${mnt}" 2>/dev/null || return 0
-    {
-        sudo cp /home/*/.cache/calamares/session.log "${mnt}/calamares-session-user.log"
-        sudo cp /root/.cache/calamares/session.log "${mnt}/calamares-session-root.log"
-        sudo lsblk -f > "${mnt}/lsblk.txt"
-        sudo sfdisk -l /dev/vda > "${mnt}/sfdisk-vda.txt"
-        sudo dmesg | tail -n 300 > "${mnt}/dmesg-tail.txt"
-        sudo journalctl -b --no-pager | tail -n 600 > "${mnt}/journal-tail.txt"
-        free -m > "${mnt}/free.txt"
-        df -h > "${mnt}/df.txt"
-    } 2>> "${mnt}/collect-errors.txt"
+    sudo cp /home/*/.cache/calamares/session.log "${mnt}/calamares-session-user.log" 2>/dev/null
+    sudo cp /root/.cache/calamares/session.log "${mnt}/calamares-session-root.log" 2>/dev/null
     sync
     sudo umount "${mnt}"
 }
