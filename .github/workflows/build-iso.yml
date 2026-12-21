@@ -55,7 +55,7 @@ jobs:
   build-iso:
     runs-on: ubuntu-24.04
     needs: tests
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Free disk space
@@ -77,11 +77,22 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" logs
           sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf imagemagick >/dev/null
           ./tests/vm/boot-test.sh dist/Novara-OS-Belgrade-amd64.iso 2>&1 | tee boot-test.log
+      - name: Install test in QEMU (full installation, reboot, first login)
+        id: install
+        if: steps.build.outcome == 'success'
+        timeout-minutes: 80
+        run: |
+          sudo rm -rf work
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+          mkdir -p logs/install
+          python3 tests/vm/install_test.py dist/Novara-OS-Belgrade-amd64.iso logs/install 2>&1 | tee install-test.log
       - name: Collect results
         if: always()
         run: |
           mkdir -p results
-          cp -f build-full.log boot-test.log results/ 2>/dev/null || true
+          cp -f build-full.log boot-test.log install-test.log results/ 2>/dev/null || true
+          cp -f logs/install/*.png logs/install/*.md logs/install/*.json logs/install/*.txt logs/install/*.log results/ 2>/dev/null || true
           cp -f logs/*.log logs/*.png results/ 2>/dev/null || true
           ls -la dist 2>/dev/null > results/dist-listing.txt || true
           cp -f dist/*.sha256 results/ 2>/dev/null || true
@@ -94,7 +105,7 @@ jobs:
           git init -q -b ci-logs
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA} build=${{ steps.build.outcome }} boot=${{ steps.boot.outcome }}" > STATUS.txt
+          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA} build=${{ steps.build.outcome }} boot=${{ steps.boot.outcome }} install=${{ steps.install.outcome }}" > STATUS.txt
           git add -A
           git commit -q -m "CI results for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs

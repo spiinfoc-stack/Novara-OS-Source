@@ -57,12 +57,8 @@ else
   echo "ATTENTION : pas d'initrd Novara : le splash live restera celui de Kubuntu"
 fi
 
-echo "== SDDM =="
-mkdir -p /etc/sddm.conf.d
-cat > /etc/sddm.conf.d/10-novara.conf <<'EOF'
-[Theme]
-Current=novara
-EOF
+echo "== SDDM : thème Novara via /etc/sddm.conf.d/zz-novara.conf (overlay) =="
+rm -f /etc/sddm.conf.d/10-novara.conf
 
 echo "== Calamares : branding Novara (les autres modules de Kubuntu sont conservés) =="
 if [[ -f /etc/calamares/settings.conf ]]; then
@@ -76,6 +72,9 @@ fi
 echo "== Marque Novara sur les lanceurs d'installation (icône du bureau live) =="
 find /usr/share/applications /etc/skel /usr/share/calamares /etc/calamares -type f -name '*.desktop' 2>/dev/null \
   | xargs -r grep -l 'Kubuntu' | xargs -r sed -i 's/Kubuntu/Novara OS/g' || true
+
+echo "== GRUB du système installé : entrée « Novara OS » =="
+sed -i -E 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Novara OS"/' /etc/default/grub
 
 echo "== Pare-feu UFW (activé au premier démarrage du système installé, règles par défaut sûres) =="
 ufw --force default deny incoming || true

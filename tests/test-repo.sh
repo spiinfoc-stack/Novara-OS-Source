@@ -6,13 +6,13 @@ fails=0
 ok()   { echo "OK    $1"; }
 ko()   { echo "ECHEC $1"; fails=$((fails+1)); }
 
-for f in build/*.sh build/lib/*.sh tests/*.sh tests/vm/*.sh overlay/usr/bin/novara-first-login overlay/usr/bin/novara-terminal; do
+for f in build/*.sh build/lib/*.sh tests/*.sh tests/vm/*.sh overlay/usr/bin/novara-first-login overlay/usr/bin/novara-terminal overlay/usr/libexec/start-kubuntu-live-env; do
   if bash -n "$f" 2>/dev/null; then ok "syntaxe bash $f"; else ko "syntaxe bash $f"; fi
 done
 
 for f in overlay/usr/bin/novara-sysinfo overlay/usr/bin/novara-updater overlay/usr/bin/novara-store \
          overlay/usr/bin/novara-control-center overlay/usr/bin/novara-welcome \
-         overlay/usr/lib/python3/dist-packages/novara/*.py; do
+         overlay/usr/lib/python3/dist-packages/novara/*.py tests/vm/install_test.py; do
   if python3 -I -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" "$f"; then ok "syntaxe python $f"; else ko "syntaxe python $f"; fi
 done
 

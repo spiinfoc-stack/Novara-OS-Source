@@ -45,6 +45,52 @@ if (( ${#menu_dirs[@]} > 0 )); then
   find "${menu_dirs[@]}" -type f \( -name '*.cfg' -o -name '*.txt' \) -print0 \
     | xargs -0 -r sed -i 's/Kubuntu/Novara OS/g'
 fi
+log "Menu GRUB Novara"
+write_grub_menu() {
+  cat <<'GRUBEOF'
+set timeout=10
+set default=0
+loadfont unicode
+set menu_color_normal=light-magenta/black
+set menu_color_highlight=white/magenta
+
+menuentry "Installer Novara OS Belgrade / Install Novara OS Belgrade" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz  --- quiet splash
+	initrd	/casper/initrd
+}
+menuentry "Essayer Novara OS (bureau live) / Try Novara OS (live desktop)" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz  novara.live=1 --- quiet splash
+	initrd	/casper/initrd
+}
+menuentry "Novara OS Belgrade (graphismes sûrs / safe graphics)" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz nomodeset  --- quiet splash
+	initrd	/casper/initrd
+}
+menuentry "Dépannage : bureau live en graphismes sûrs / Recovery: live desktop, safe graphics" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz nomodeset novara.live=1 ---
+	initrd	/casper/initrd
+}
+GRUBEOF
+}
+write_grub_menu > "${ISO_TREE}/boot/grub/grub.cfg"
+cat >> "${ISO_TREE}/boot/grub/grub.cfg" <<'GRUBEOF'
+grub_platform
+if [ "$grub_platform" = "efi" ]; then
+menuentry 'UEFI Firmware Settings' {
+	fwsetup
+}
+else
+menuentry 'Test memory' {
+	linux16 /boot/memtest86+x64.bin
+}
+fi
+GRUBEOF
+[[ -f "${ISO_TREE}/boot/grub/loopback.cfg" ]] && write_grub_menu > "${ISO_TREE}/boot/grub/loopback.cfg"
+
 echo "Novara OS Belgrade ${NOVARA_VERSION} \"Belgrade\" - Release amd64 ($(date +%Y%m%d))" > "${ISO_TREE}/.disk/info"
 
 log "Somme md5 du contenu"

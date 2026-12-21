@@ -62,7 +62,7 @@ def click(px, py, w=1280, h=800):
     qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]}})
     qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]}})
 t0 = time.time()
-plan = [(60, "shot"), (65, "click_try"), (180, "shot"), (300, "shot"), (420, "shot")]
+plan = [(90, "shot"), (200, "shot")]
 n = 0
 for at, what in plan:
     while time.time() - t0 < at:
@@ -79,7 +79,7 @@ for at, what in plan:
 PY
 
 fails=0
-for i in 1 2 3 4; do
+for i in 1 2; do
   f="${LOGS}/boot-${STAMP}-${i}.ppm"
   [[ -s "$f" ]] || { echo "ECHEC capture $i absente"; fails=$((fails+1)); continue; }
   if python3 -I - "$f" <<'PY'
@@ -97,4 +97,4 @@ PY
   then echo "OK    capture $i non vide"; else echo "ECHEC capture $i vide ou noire"; fails=$((fails+1)); fi
   command -v convert >/dev/null && convert "$f" "${f%.ppm}.png" 2>/dev/null && rm -f "$f"
 done
-(( fails == 0 )) && echo "Démarrage : l'écran affiche du contenu à 60/180/300/420 s (à confirmer visuellement sur les PNG)." || { echo "${fails} capture(s) en échec"; exit 1; }
+(( fails == 0 )) && echo "Démarrage : l'écran affiche du contenu à 90 et 200 s (à confirmer visuellement sur les PNG)." || { echo "${fails} capture(s) en échec"; exit 1; }

@@ -1,0 +1,26 @@
+#!/bin/bash
+# Session live de Novara OS Belgrade (remplace le script de Kubuntu, même chemin car l'xsession y fait référence).
+# Par défaut : démarre directement l'installateur Novara en plein écran.
+# Paramètre noyau novara.live=1 : bureau live classique (essai, dépannage, récupération).
+# Si l'installateur est fermé sans installer, on retombe sur le bureau live (outils de dépannage disponibles).
+
+export XDG_SESSION_CLASS="user"
+export XDG_SESSION_DESKTOP="KDE"
+export DESKTOP_SESSION="plasma"
+export QT_STYLE_OVERRIDE="breeze"
+
+cmdline="$(cat /proc/cmdline)"
+
+if [[ "${cmdline}" =~ novara\.live=1 ]]; then
+    exec startplasma-x11
+fi
+
+kwin_x11 &
+if [[ "${cmdline}" =~ oem-config/enable=true ]]; then
+    sudo -E /usr/bin/calamares-launch-oem
+else
+    sudo -E /usr/bin/calamares-launch-normal
+fi
+# L'installateur s'est fermé : on ouvre le bureau live.
+killall kwin_x11
+exec startplasma-x11
