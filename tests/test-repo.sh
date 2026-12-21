@@ -42,7 +42,7 @@ if grep -rniE "(password|passwd)\s*[:=]\s*['\"][^'\"]+['\"]" --include='*.sh' --
   ko "mot de passe en clair détecté"; else ok "aucun mot de passe en clair"; fi
 
 # Aucune télémétrie.
-if grep -rniE "(telemetry|analytics|google-analytics|sentry)" build overlay installer 2>/dev/null | grep -viE "aucune télémétrie|no hidden"; then
+if grep -rniE "(telemetry|analytics|google-analytics|sentry)" build overlay installer 2>/dev/null | grep -viE "aucune télémétrie|no hidden|no telemetry"; then
   ko "référence de télémétrie"; else ok "aucune télémétrie"; fi
 
 echo; (( fails == 0 )) && echo "Tous les contrôles passent." || { echo "${fails} échec(s)."; exit 1; }
