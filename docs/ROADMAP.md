@@ -7,7 +7,7 @@ Règle : un jalon n'est « terminé » que lorsque son test passe en CI ou en VM
 |---|---|---|
 | M0 | Base : ISO construite en CI, démarrage UEFI, bureau live thémé (phase 1) | Fait |
 | M1 | Nom « Novara OS Belgrade » (ISO, os-release, installateur, artefacts) | En cours |
-| M2 | **Installation réelle testée en VM** : démarrage direct sur l'installateur, installation sur disque virtuel, redémarrage, première connexion, bureau installé | À faire (priorité 1) |
+| M2 | **Installation réelle testée en VM** : démarrage direct sur l'installateur, installation sur disque virtuel, redémarrage, première connexion, bureau installé | **Fait et vérifié en CI** (run 50802543959, commit 4351f69) : installation complète en VM UEFI, redémarrage, première connexion, 26 contrôles objectifs du disque |
 | M3 | Installateur 100 % Novara (écran d'accueil sans marque Kubuntu, langue/clavier/réseau/disque/compte), UEFI + BIOS | À faire |
 | M4 | Moteur de thèmes (9 thèmes, clair/sombre/auto, accent, transparence, animations, profils Balanced/Performance) appliqué à tout le système | À faire |
 | M5 | Centre de contrôle réel (réseau, Bluetooth, son, écran, pare-feu, mises à jour...) via NetworkManager, PipeWire, UPower, systemd, polkit | Partiel (6 sections) |

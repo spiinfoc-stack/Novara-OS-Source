@@ -1,0 +1,31 @@
+# Rapport du test d'installation
+
+- OK    page « Bienvenue » atteinte (démarrage direct sur l'installateur Novara) page détectée : Bienvenue
+- OK    page « Emplacement » atteinte (navigation) page détectée : Emplacement
+- OK    page « Clavier » atteinte (navigation) page détectée : Clavier
+- OK    page « Customize » atteinte (navigation) page détectée : Customize
+- OK    page « Partitions » atteinte (navigation) page détectée : Partitions
+- OK    page « Utilisateurs » atteinte (partitionnement accepté) page détectée : Utilisateurs
+- OK    page « Résumé » atteinte (compte utilisateur accepté) page détectée : Résumé
+- OK    page « Installer » atteinte (installation lancée) page détectée : Installer
+- OK    installation terminée et redémarrage demandé (QEMU quitte) 586 s
+- OK    disque installé démarre sans l'ISO (captures prises) 264 s
+- OK    partition EFI (vfat) créée (/dev/loop0p1)
+- OK    partition racine Linux créée (/dev/loop0p2)
+- OK    os-release = Novara OS Belgrade (PRETTY_NAME="Novara OS Belgrade 1.0")
+- OK    utilisateur « testnovara » créé 
+- OK    mot de passe haché (jamais en clair) (hash $y$/$6$ attendu)
+- OK    pas de compte root avec mot de passe 
+- OK    « testnovara » dans le groupe sudo 
+- OK    fstab présent 
+- OK    UFW activé 
+- OK    thème SDDM Novara configuré 
+- OK    paquet Python novara installé 
+- OK    installateur retiré du système installé 
+- OK    GRUB_DISTRIBUTOR Novara (GRUB_DISTRIBUTOR='Novara OS')
+- OK    grub.cfg contient l'entrée Novara OS (menuentry 'Novara OS GNU/Linux' --class novara --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple-e3165923-c434-48a8-89c9-5aa65c79d73b' { | menuentry "Memory test (memtest8)
+- OK    noyau installé dans /boot 
+- OK    nom de machine défini (test-standardpc)
+- OK    dossier personnel créé 
+- OK    première session Plasma exécutée (config Novara du premier login) (créé par novara-first-login)
+- OK    chargeur EFI installé (grubx64/shimx64) 

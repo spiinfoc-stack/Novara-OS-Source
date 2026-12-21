@@ -20,6 +20,10 @@ Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ;
 | Logique des applications (sysinfo, updater, store, controls) | ✅ | 22 tests unitaires |
 | Les 5 fenêtres Qt s'ouvrent (hors écran) | ✅ | `tests/ui-smoke.py` |
 | Contrôles statiques, shellcheck (erreurs) | ✅ | CI |
+| **Installation complète en VM (M2)** : l'installateur Novara démarre seul en plein écran, parcours Bienvenue→Résumé piloté par clics, effacement du disque virtuel, création du compte, copie du système (≈ 10 min), redémarrage | ✅ | `docs/test-results/install-report.md`, `install-10-page-resume.png` |
+| Premier démarrage du disque installé SANS l'ISO : écran de connexion Novara (SDDM), connexion avec le compte créé, bureau Novara (barre haute, dock, application Bienvenue) | ✅ | `firstboot-01-01-ecran-de-connexion.png`, `firstboot-03-03-bureau-stabilise.png` |
+| Contrôles du disque installé (monté en lecture seule sur l'hôte) : partitions EFI+ext4, os-release Belgrade, mot de passe haché, pas de mot de passe root, groupe sudo, UFW actif, SDDM Novara, GRUB « Novara OS », chargeur EFI, installateur retiré, première session exécutée | ✅ | `install-report.md` (26/26) |
+| Splash Plymouth Novara à l'arrêt du système live | ✅ | `docs/test-results/install-17-apres-termine.png` |
 
 ## Non vérifié ou limité
 
@@ -49,3 +53,11 @@ Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ;
 - Taille : 5 283 561 472 octets (5,3 Go)
 - SHA-256 : `79565046e8ef51d4b6088b2f78e91c9c1ac72dd1639f60356a0c6c9748b6bc96` (run GitHub Actions 50676707580, commit 4962c39)
 - Téléchargement : onglet Actions du dépôt, artefact `Novara-OS-Belgrade-amd64` (conservé 14 jours)
+
+
+## Limites constatées pendant M2 (honnêteté)
+
+- Le partitionnement automatique utilise **99 %** de l'espace pour la racine : avec 100 %, `sfdisk --append` (kpmcore/Calamares 3.3.5) refuse la partition sur un disque virtio. ~1 % du disque reste non alloué.
+- Chiffrement LUKS automatique désactivé (non testé). Partitionnement manuel, BIOS (non UEFI), installation hors ligne : non testés.
+- L'icône du bureau live s'appelle encore « Installer Novara OS 24.04 LTS » (reste de Kubuntu), la page « Customize » de la barre latérale n'est pas traduite, les boutons Debug/À propos sont visibles.
+- Test de mot de passe : seul un compte jetable `testnovara` existe dans le test, jamais dans le produit.
