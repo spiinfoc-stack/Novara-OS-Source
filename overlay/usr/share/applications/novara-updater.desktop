@@ -4,5 +4,5 @@ Name=Mises à jour Novara
 Name[en]=Novara Updater
 Comment=Rechercher et installer les mises à jour
 Exec=novara-updater
-Icon=novara-logo
+Icon=novara-updater
 Categories=System;

@@ -25,3 +25,5 @@ pciutils
 rfkill
 unattended-upgrades
 apt-listchanges
+zram-config
+libglib2.0-bin

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Novara File Manager
+Name[fr]=Gestionnaire de fichiers Novara
+Comment=Browse and manage your files
+Comment[fr]=Parcourir et gérer vos fichiers
+Exec=novara-files
+Icon=novara-files
+Categories=System;FileManager;
+StartupNotify=true

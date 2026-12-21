@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Recovery
+Name[fr]=Récupération Novara
+Comment=Repair the system
+Comment[fr]=Réparer le système
+Exec=novara-recovery
+Icon=novara-recovery
+Categories=System;
+StartupNotify=true

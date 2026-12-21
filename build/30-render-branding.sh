@@ -15,6 +15,11 @@ for s in 16 22 32 48 64 128 256 512; do
 done
 rsvg-convert -w 150 "${SRC}/novara-logo-white.svg" -o "${OUT}/plymouth/logo.png"
 
+log "Fonds d'écran par thème (9 thèmes, générés depuis la palette)"
+mkdir -p "${OUT}/themes"
+python3 "${REPO_ROOT}/tools/gen_wallpapers.py" "${OUT}/themes-svg"
+for f in "${OUT}"/themes-svg/*.svg; do rsvg-convert -w 1920 -h 1080 "$f" -o "${OUT}/themes/$(basename "${f%.svg}").png"; done
+
 log "Fonds d'écran"
 rsvg-convert -w 1920 -h 1080 "${SRC}/wallpaper-burgundy.svg" -o "${OUT}/wallpapers/novara-1920x1080.png"
 rsvg-convert -w 3840 -h 2160 "${SRC}/wallpaper-burgundy.svg" -o "${OUT}/wallpapers/novara-3840x2160.png"

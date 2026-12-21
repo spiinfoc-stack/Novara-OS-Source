@@ -1,0 +1,10 @@
+#!/usr/bin/python3
+"""novara-notify <urgent|important|normal|info> <titre> [texte] : envoie une notification Novara (D-Bus)."""
+import sys
+from novara import notify_core
+
+if len(sys.argv) < 3:
+    print(__doc__, file=sys.stderr)
+    sys.exit(2)
+ok = notify_core.send(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "", "cli")
+sys.exit(0 if ok else 1)

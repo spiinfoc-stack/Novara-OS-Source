@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Settings
+Name[fr]=Réglages Novara
+Comment=Theme, language, performance profile, dock
+Comment[fr]=Thème, langue, profil de performance, dock
+Exec=novara-settings
+Icon=novara-settings
+Categories=Settings;System;
+StartupNotify=true

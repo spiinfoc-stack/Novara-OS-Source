@@ -1,0 +1,12 @@
+[Unit]
+Description=Novara OS : test fonctionnel automatisé (VM de test uniquement)
+After=graphical.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/novara-vmtest/novara-vmtest.sh testnovara
+TimeoutStartSec=1500
+
+[Install]
+WantedBy=graphical.target

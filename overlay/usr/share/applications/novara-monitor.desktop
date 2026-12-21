@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=System Monitor
+Name[fr]=Moniteur système
+Comment=CPU, memory, processes
+Comment[fr]=Processeur, mémoire, processus
+Exec=novara-monitor
+Icon=novara-monitor
+Categories=System;Monitor;
+StartupNotify=true

@@ -102,3 +102,25 @@ echo "== Nettoyage =="
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /root/.cache 2>/dev/null || true
 : > /etc/machine-id
+
+
+echo "== Performances et vie privée (machines anciennes) =="
+# Services inutiles au quotidien : désactivés (restent installés, réactivables avec systemctl enable).
+for u in cups-browsed.service avahi-daemon.service avahi-daemon.socket whoopsie.service apport.service ModemManager.service; do
+  systemctl disable "${u}" 2>/dev/null || true
+done
+systemctl mask whoopsie.service apport.service 2>/dev/null || true   # pas de rapports d'erreur envoyés
+cat > /etc/sysctl.d/99-novara.conf <<'EOF2'
+# Novara OS : réglages mémoire pour machines à 4-8 Go
+vm.swappiness=20
+vm.vfs_cache_pressure=50
+EOF2
+# Autostarts KDE superflus
+for f in org.kde.kdeconnect.daemon.desktop org.kde.kdeconnect.nonplasma.desktop; do
+  [[ -f /etc/xdg/autostart/${f} ]] && sed -i 's/^Hidden=.*//; $a Hidden=true' /etc/xdg/autostart/${f}
+done
+# Langues : français et anglais disponibles
+sed -i 's/^# *fr_FR.UTF-8/fr_FR.UTF-8/; s/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen 2>/dev/null || true
+locale-gen fr_FR.UTF-8 en_US.UTF-8 2>/dev/null || true
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
+chmod 0755 /usr/libexec/novara-admin-helper /usr/bin/novara-* /usr/bin/calamares-launch-normal

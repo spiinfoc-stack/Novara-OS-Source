@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Notifications
+Exec=novara-notificationd
+Icon=novara-logo
+NoDisplay=true
+X-KDE-autostart-after=panel

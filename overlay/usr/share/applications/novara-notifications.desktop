@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Notifications
+Name[fr]=Notifications Novara
+Comment=Notification history and settings
+Comment[fr]=Historique et réglages des notifications
+Exec=novara-notifications
+Icon=novara-notifications
+Categories=Settings;System;
+StartupNotify=true

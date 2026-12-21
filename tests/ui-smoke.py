@@ -13,14 +13,23 @@ from PyQt5.QtWidgets import QApplication  # noqa: E402
 from novara import ui  # noqa: E402
 
 app = QApplication(sys.argv)
-app.setStyleSheet(ui.STYLE)
+conf = ui.apply_look(app)
 failures = 0
 for name, factory in (
     ("sysinfo", ui.SystemInfo),
     ("updater", ui.Updater),
     ("store", ui.Store),
     ("control-center", ui.ControlCenter),
+    ("settings", ui.Settings),
+    ("security", ui.Security),
+    ("recovery", ui.Recovery),
+    ("monitor", ui.Monitor),
+    ("users", ui.UserManager),
+    ("files", ui.FileManager),
+    ("notifications", ui.NotificationsApp),
+    ("devtools", ui.DevTools),
     ("welcome", lambda: ui.Welcome(False)),
+    ("toast", lambda: ui.Toast("urgent", "Titre", "Texte")),
 ):
     try:
         w = factory()
@@ -31,4 +40,23 @@ for name, factory in (
     except Exception as exc:  # noqa: BLE001
         failures += 1
         print(f"ECHEC {name} : {exc!r}")
+# Service D-Bus de notifications : l'objet doit s'instancier et enregistrer l'historique
+try:
+    from novara import notify_core
+    svc = ui.NotificationService()
+    nid = svc.Send("important", "Test", "corps", "smoke")
+    assert nid >= 1 and any(e["title"] == "Test" for e in notify_core.load_history())
+    print("OK    NotificationService.Send")
+except Exception as exc:  # noqa: BLE001
+    failures += 1
+    print(f"ECHEC NotificationService : {exc!r}")
+# Changement de langue : la même fenêtre doit s'ouvrir en français
+try:
+    from novara import i18n
+    i18n.set_language("fr", ["/tmp/novara-mo"])
+    w = ui.Security()
+    print("OK    langue fr :", i18n.current())
+except Exception as exc:  # noqa: BLE001
+    failures += 1
+    print(f"ECHEC langue : {exc!r}")
 sys.exit(1 if failures else 0)

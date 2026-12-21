@@ -13,9 +13,12 @@ source "${CONF}/dock.conf"
 case "${location:-bottom}" in bottom|left|right) ;; *) location=bottom ;; esac
 case "${hiding:-none}" in none|autohide) ;; *) hiding=none ;; esac
 
-command -v plasma-apply-colorscheme >/dev/null && plasma-apply-colorscheme Novara
-command -v plasma-apply-wallpaperimage >/dev/null && \
-  plasma-apply-wallpaperimage /usr/share/wallpapers/Novara/contents/images/1920x1080.png
+# Moteur de thèmes Novara : thème et profil enregistrés dans ~/.config/novara/settings.json (bordeaux / équilibré par défaut)
+python3 -c "
+from novara import settings, themes
+c = settings.load(); settings.save(c)
+themes.apply_theme(c['theme']); themes.apply_profile(c['profile'], c['animations'], c['blur'])
+" || { command -v plasma-apply-colorscheme >/dev/null && plasma-apply-colorscheme Novara; }
 
 QDBUS="$(command -v qdbus || command -v qdbus-qt5 || true)"
 if [[ -z "${QDBUS}" ]]; then

@@ -15,6 +15,7 @@ Code de sortie : 0 si toutes les vérifications hôte passent, 1 sinon.
 import argparse
 import glob
 import json
+import re
 import os
 import shutil
 import socket
@@ -150,6 +151,46 @@ def sidebar_page(ppm_path):
     return max(0, round((yc - (min(fill) + 5.5)) / 46))
 
 
+def inject_guest_tests(raw, user):
+    """Monte le disque de test en écriture et y dépose le test fonctionnel + son unité systemd (disque jetable)."""
+    loop = sh(["sudo", "losetup", "-Pf", "--show", raw]).stdout.strip()
+    mnt = os.path.join(os.path.dirname(raw), "mnt-inject")
+    os.makedirs(mnt, exist_ok=True)
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        sh(["sudo", "partprobe", loop], check=False)
+        sh(["sudo", "udevadm", "settle"], check=False)
+        time.sleep(3)
+        root = None
+        for dev in sorted(glob.glob(loop + "p*")):
+            if sh(["sudo", "blkid", "-p", "-o", "value", "-s", "TYPE", dev], check=False).stdout.strip() == "ext4":
+                root = dev
+        sh(["sudo", "mount", root, mnt])
+        sh(["sudo", "install", "-d", f"{mnt}/usr/local/lib/novara-vmtest", f"{mnt}/etc/systemd/system/graphical.target.wants"])
+        sh(["sudo", "install", "-m", "0755", f"{here}/guest/novara-vmtest.sh", f"{mnt}/usr/local/lib/novara-vmtest/novara-vmtest.sh"])
+        sh(["sudo", "install", "-m", "0644", f"{here}/guest/novara-vmtest.service", f"{mnt}/etc/systemd/system/novara-vmtest.service"])
+        sh(["sudo", "ln", "-sf", "/etc/systemd/system/novara-vmtest.service", f"{mnt}/etc/systemd/system/graphical.target.wants/novara-vmtest.service"])
+    finally:
+        sh(["sudo", "umount", mnt], check=False)
+        sh(["sudo", "losetup", "-d", loop], check=False)
+
+
+def parse_guest_log(path):
+    """Lit le journal série de la VM et retourne [(nom, ok, détail)] pour chaque ligne CHECK ; écrit measures.json."""
+    try:
+        text = open(path, errors="replace").read()
+    except OSError:
+        return []
+    checks = []
+    for m in re.finditer(r"^CHECK (\S+) (PASS|FAIL|SKIP)(?: :: (.*))?$", text, re.M):
+        checks.append((m.group(1), m.group(2) != "FAIL", (m.group(3) or "").strip()))
+    measures = {m.group(1): m.group(2).strip() for m in re.finditer(r"^MEASURE (\S+) (.*)$", text, re.M)}
+    outdir = os.path.dirname(path)
+    with open(os.path.join(outdir, "measures.json"), "w") as fh:
+        json.dump(measures, fh, indent=2, ensure_ascii=False)
+    return checks
+
+
 def find_ovmf():
     for code, vars_ in (("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd"),
                         ("/usr/share/OVMF/OVMF_CODE.fd", "/usr/share/OVMF/OVMF_VARS.fd")):
@@ -158,11 +199,9 @@ def find_ovmf():
     sys.exit("firmware OVMF introuvable (paquet ovmf)")
 
 
-def host_checks(disk_qcow, outdir, user):
+def host_checks(raw, outdir, user):
     """Monte le disque installé (lecture seule) et vérifie son contenu. Retourne une liste (nom, ok, détail)."""
     results = []
-    raw = disk_qcow.replace(".qcow2", ".raw")
-    sh(["qemu-img", "convert", "-O", "raw", disk_qcow, raw])
     loop = sh(["sudo", "losetup", "-Pf", "--show", raw]).stdout.strip()
     mnt = os.path.join(os.path.dirname(raw), "mnt")
     os.makedirs(mnt, exist_ok=True)
@@ -245,8 +284,8 @@ def main():
     os.makedirs(a.outdir, exist_ok=True)
     work = os.path.join(a.outdir, "vmwork")
     os.makedirs(work, exist_ok=True)
-    disk = os.path.join(work, "disk.qcow2")
-    sh(["qemu-img", "create", "-f", "qcow2", disk, "24G"])
+    disk = os.path.join(work, "disk.raw")
+    sh(["truncate", "-s", "24G", disk])
     code, vars_tpl = find_ovmf()
     vars_ = os.path.join(work, "OVMF_VARS.fd")
     shutil.copy(vars_tpl, vars_)
@@ -254,17 +293,17 @@ def main():
     base = ["-m", "6144", "-smp", "4", *accel, "-machine", "q35",
             "-drive", f"if=pflash,format=raw,unit=0,readonly=on,file={code}",
             "-drive", f"if=pflash,format=raw,unit=1,file={vars_}",
-            "-drive", f"file={disk},format=qcow2,if=virtio",
+            "-drive", f"file={disk},format=raw,if=virtio",
             "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
             "-device", "virtio-vga", "-device", "qemu-xhci", "-device", "usb-tablet"]
     os.makedirs(os.path.join(a.outdir, "live-logs"), exist_ok=True)
-    base += ["-serial", "file:" + os.path.abspath(os.path.join(a.outdir, "live-logs", "serial-live.log"))]
     base += ["-virtfs", f"local,path={os.path.abspath(os.path.join(a.outdir, 'live-logs'))},mount_tag=novlogs,security_model=none,id=novlogs"]
     report = {"steps": [], "start": time.strftime("%Y-%m-%d %H:%M:%S")}
     t0 = time.time()
 
     # ---------- Phase A : installation ----------
-    vm = VM("install", base + ["-cdrom", a.iso, "-boot", "d"], a.outdir)
+    serial_live = os.path.abspath(os.path.join(a.outdir, "live-logs", "serial-live.log"))
+    vm = VM("install", base + ["-serial", "file:" + serial_live, "-cdrom", a.iso, "-boot", "d"], a.outdir)
     try:
         vm.wait(150)
         vm.shot("01-demarrage-installateur")
@@ -366,9 +405,14 @@ def main():
         finish(report, a.outdir, [])
         return 1
 
-    # ---------- Phase B : premier démarrage du disque installé ----------
+    # ---------- Injection des tests fonctionnels dans le disque de TEST (jamais dans le produit) ----------
+    inject_guest_tests(disk, a.user)
+
+    # ---------- Phase B : premier démarrage du disque installé + tests fonctionnels dans la VM ----------
     t1 = time.time()
-    vm = VM("firstboot", base, a.outdir)
+    serial_guest = os.path.abspath(os.path.join(a.outdir, "guest-serial.log"))
+    vm = VM("firstboot", base + ["-serial", "file:" + serial_guest], a.outdir)
+    guest_checks = []
     try:
         vm.wait(100)
         vm.shot("01-ecran-de-connexion")
@@ -380,13 +424,28 @@ def main():
         vm.wait(60)
         vm.shot("03-bureau-stabilise")
         report["steps"].append(["disque installé démarre sans l'ISO (captures prises)", vm.alive(), f"{int(time.time()-t1)} s"])
+        # Tests fonctionnels invité : on suit le journal série, une capture d'écran à chaque marqueur NOVARA-SHOT
+        seen, done, deadline = set(), False, time.time() + 1500
+        while vm.alive() and time.time() < deadline and not done:
+            time.sleep(1)
+            try:
+                text = open(serial_guest, errors="replace").read()
+            except OSError:
+                continue
+            for m in re.finditer(r"NOVARA-SHOT (\S+)", text):
+                if m.start() not in seen:
+                    seen.add(m.start())
+                    vm.shot("guest-" + m.group(1))
+            done = "NOVARA-VMTEST-END" in text
+        guest_checks = parse_guest_log(serial_guest)
         vm.cmd("system_powerdown")
         vm.wait(60)
     finally:
         vm.stop()
+    report["steps"].append([f"tests fonctionnels dans la VM terminés ({len(guest_checks)} contrôles)", bool(guest_checks), ""])
 
     # ---------- Phase C : contrôle objectif du disque ----------
-    checks = host_checks(disk, a.outdir, a.user)
+    checks = host_checks(disk, a.outdir, a.user) + guest_checks
     finish(report, a.outdir, checks)
     return 0 if all(ok for _, ok, _ in checks) else 1
 

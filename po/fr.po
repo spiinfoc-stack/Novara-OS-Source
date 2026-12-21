@@ -1,0 +1,599 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Novara OS Belgrade 1.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Add…"
+msgstr "Ajouter…"
+
+msgid "Administrator"
+msgstr "Administrateur"
+
+msgid "Allow a port…"
+msgstr "Autoriser un port…"
+
+msgid "AppArmor profiles loaded: {n}"
+msgstr "Profils AppArmor chargés : {n}"
+
+msgid "AppArmor: {s}"
+msgstr "AppArmor : {s}"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Applying…"
+msgstr "Application…"
+
+msgid "Authentication required…"
+msgstr "Authentification requise…"
+
+msgid "Automatic (system language)"
+msgstr "Automatique (langue du système)"
+
+msgid "Automatic security updates: off"
+msgstr "Mises à jour de sécurité automatiques : désactivées"
+
+msgid "Automatic security updates: on"
+msgstr "Mises à jour de sécurité automatiques : activées"
+
+msgid "Automatic security updates: {s}"
+msgstr "Mises à jour de sécurité automatiques : {s}"
+
+msgid "Back up my settings"
+msgstr "Sauvegarder mes réglages"
+
+msgid "Balanced"
+msgstr "Équilibré"
+
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Bottom"
+msgstr "Bas"
+
+msgid "Brightness +"
+msgstr "Luminosité +"
+
+msgid "Brightness −"
+msgstr "Luminosité −"
+
+msgid "Burgundy"
+msgstr "Bordeaux"
+
+msgid "CPU"
+msgstr "Processeur"
+
+msgid "CPU %"
+msgstr "Processeur %"
+
+msgid "Change password…"
+msgstr "Changer le mot de passe…"
+
+msgid "Check"
+msgstr "Vérifier"
+
+msgid "Clear history"
+msgstr "Effacer l'historique"
+
+msgid "Clear the notification history?"
+msgstr "Effacer l'historique des notifications ?"
+
+msgid "Click “Check”."
+msgstr "Cliquez sur « Vérifier »."
+
+msgid "Confirm password"
+msgstr "Confirmer le mot de passe"
+
+msgid "Confirm this action?"
+msgstr "Confirmer cette action ?"
+
+msgid "Control Center"
+msgstr "Centre de contrôle"
+
+msgid "Copied: {n}"
+msgstr "Copié : {n}"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Creates a tar.gz of Novara and KDE settings in your home folder."
+msgstr "Crée une archive tar.gz des réglages Novara et KDE dans votre dossier personnel."
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Delete user {u}? Their home folder is kept."
+msgstr "Supprimer l'utilisateur {u} ? Son dossier personnel est conservé."
+
+msgid "Delete…"
+msgstr "Supprimer…"
+
+msgid "Developer & Admin Tools"
+msgstr "Outils développeur et administrateur"
+
+msgid "Disable"
+msgstr "Désactiver"
+
+msgid "Disable firewall"
+msgstr "Désactiver le pare-feu"
+
+msgid "Disable the firewall? Your computer will be less protected."
+msgstr "Désactiver le pare-feu ? Votre ordinateur sera moins protégé."
+
+msgid "Display"
+msgstr "Écran"
+
+msgid "Do not disturb (urgent notifications still shown)"
+msgstr "Ne pas déranger (les notifications urgentes restent affichées)"
+
+msgid "Do not show at startup"
+msgstr "Ne plus afficher au démarrage"
+
+msgid "Dock"
+msgstr "Dock"
+
+msgid "Dock position"
+msgstr "Position du dock"
+
+msgid "Done."
+msgstr "Terminé."
+
+msgid "Enable"
+msgstr "Activer"
+
+msgid "Enable firewall"
+msgstr "Activer le pare-feu"
+
+msgid "End process {name} ({pid})?"
+msgstr "Terminer le processus {name} ({pid}) ?"
+
+msgid "End selected process"
+msgstr "Terminer le processus sélectionné"
+
+msgid "Energy…"
+msgstr "Énergie…"
+
+msgid "Error: {err}"
+msgstr "Erreur : {err}"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Failed: {err}"
+msgstr "Échec : {err}"
+
+msgid "Firewall (UFW): {s}"
+msgstr "Pare-feu (UFW) : {s}"
+
+msgid "Firewall setting changed"
+msgstr "Réglage du pare-feu modifié"
+
+msgid "Folder name:"
+msgstr "Nom du dossier :"
+
+msgid "Full journal (administrator)"
+msgstr "Journal complet (administrateur)"
+
+msgid "Green"
+msgstr "Vert"
+
+msgid "Hardware"
+msgstr "Matériel"
+
+msgid "Hidden files"
+msgstr "Fichiers cachés"
+
+msgid "Hide automatically"
+msgstr "Masquer automatiquement"
+
+msgid "Home"
+msgstr "Dossier personnel"
+
+msgid "Important"
+msgstr "Important"
+
+msgid "Information"
+msgstr "Information"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Install all listed updates?"
+msgstr "Installer toutes les mises à jour listées ?"
+
+msgid "Install updates"
+msgstr "Installer les mises à jour"
+
+msgid "Installation failed."
+msgstr "Échec de l'installation."
+
+msgid "Installing…"
+msgstr "Installation…"
+
+msgid "Invalid login (lowercase letters, digits, - and _)."
+msgstr "Identifiant invalide (minuscules, chiffres, - et _)."
+
+msgid "Invalid port."
+msgstr "Port invalide."
+
+msgid "Journal"
+msgstr "Journal"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Language of Novara applications"
+msgstr "Langue des applications Novara"
+
+msgid "Left"
+msgstr "Gauche"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Light background blur"
+msgstr "Flou d'arrière-plan léger"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Listening network ports"
+msgstr "Ports réseau en écoute"
+
+msgid "Lists systemd units in a failed state."
+msgstr "Liste les unités systemd en échec."
+
+msgid "Load journal"
+msgstr "Charger le journal"
+
+msgid "Log out"
+msgstr "Fermer la session"
+
+msgid "Login"
+msgstr "Identifiant"
+
+msgid "Memory"
+msgstr "Mémoire"
+
+msgid "Memory used: {u} of {t} — uptime {m} min"
+msgstr "Mémoire utilisée : {u} sur {t} — en marche depuis {m} min"
+
+msgid "Move to trash"
+msgstr "Mettre à la corbeille"
+
+msgid "Move “{n}” to the trash?"
+msgstr "Mettre « {n} » à la corbeille ?"
+
+msgid "Mute"
+msgstr "Muet"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Network"
+msgstr "Réseau"
+
+msgid "Network settings…"
+msgstr "Réglages réseau…"
+
+msgid "New folder"
+msgstr "Nouveau dossier"
+
+msgid "New name:"
+msgstr "Nouveau nom :"
+
+msgid "New password for {u}:"
+msgstr "Nouveau mot de passe pour {u} :"
+
+msgid "New user"
+msgstr "Nouvel utilisateur"
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Not a folder: {p}"
+msgstr "Ce n'est pas un dossier : {p}"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Notifications…"
+msgstr "Notifications…"
+
+msgid "Novara Control Center"
+msgstr "Centre de contrôle Novara"
+
+msgid "Novara File Manager"
+msgstr "Gestionnaire de fichiers Novara"
+
+msgid "Novara Recovery"
+msgstr "Récupération Novara"
+
+msgid "Novara Security"
+msgstr "Sécurité Novara"
+
+msgid "Novara Settings"
+msgstr "Réglages Novara"
+
+msgid "Novara Store"
+msgstr "Logithèque Novara"
+
+msgid "Novara color scheme"
+msgstr "Palette de couleurs Novara"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "PID"
+msgstr "PID"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Password too short or too weak (8+ characters, mixed case and a digit)."
+msgstr "Mot de passe trop court ou trop faible (8 caractères minimum, majuscules, minuscules et un chiffre)."
+
+msgid "Passwords do not match."
+msgstr "Les mots de passe ne correspondent pas."
+
+msgid "Paste"
+msgstr "Coller"
+
+msgid "Performance"
+msgstr "Performances"
+
+msgid "Performance (no animations or blur)"
+msgstr "Performances (sans animations ni flou)"
+
+msgid "Polkit (privilege authentication): {s}"
+msgstr "Polkit (authentification des privilèges) : {s}"
+
+msgid "Port to allow (e.g. 8080 or 8080/tcp):"
+msgstr "Port à autoriser (ex. 8080 ou 8080/tcp) :"
+
+msgid "Power"
+msgstr "Alimentation"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Purple"
+msgstr "Violet"
+
+msgid "Re-applies the Novara top bar and dock at next login."
+msgstr "Réapplique la barre du haut et le dock Novara à la prochaine connexion."
+
+msgid "Reading the list of updates…"
+msgstr "Lecture de la liste des mises à jour…"
+
+msgid "Rebuild the boot menu"
+msgstr "Reconstruire le menu de démarrage"
+
+msgid "Red"
+msgstr "Rouge"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "Refresh error: {err}"
+msgstr "Erreur d'actualisation : {err}"
+
+msgid "Refreshing package indexes (authentication required)…"
+msgstr "Actualisation des index de paquets (authentification requise)…"
+
+msgid "Regenerates the GRUB configuration (update-grub)."
+msgstr "Régénère la configuration de GRUB (update-grub)."
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Repair broken packages"
+msgstr "Réparer les paquets cassés"
+
+msgid "Repair tools. Each action asks for confirmation; those that modify the system ask for an administrator password."
+msgstr "Outils de réparation. Chaque action demande une confirmation ; celles qui modifient le système demandent un mot de passe administrateur."
+
+msgid "Reset Novara settings"
+msgstr "Réinitialiser les réglages Novara"
+
+msgid "Reset desktop layout"
+msgstr "Réinitialiser la disposition du bureau"
+
+msgid "Restart"
+msgstr "Redémarrer"
+
+msgid "Restart the network service"
+msgstr "Redémarrer le service réseau"
+
+msgid "Restarts NetworkManager."
+msgstr "Redémarre NetworkManager."
+
+msgid "Restores default theme, language and profile."
+msgstr "Rétablit le thème, la langue et le profil par défaut."
+
+msgid "Right"
+msgstr "Droite"
+
+msgid "Root account locked: {s}"
+msgstr "Compte root verrouillé : {s}"
+
+msgid "Runs dpkg --configure -a and apt-get -f install."
+msgstr "Exécute dpkg --configure -a et apt-get -f install."
+
+msgid "Saved. Some desktop settings could not be applied: {err}"
+msgstr "Enregistré. Certains réglages du bureau n'ont pas pu être appliqués : {err}"
+
+msgid "Search for an application…"
+msgstr "Rechercher une application…"
+
+msgid "Searching…"
+msgstr "Recherche…"
+
+msgid "Security"
+msgstr "Sécurité"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Settings"
+msgstr "Réglages"
+
+msgid "Settings applied"
+msgstr "Réglages appliqués"
+
+msgid "Settings saved and applied. Reopen Novara applications to change their language."
+msgstr "Réglages enregistrés et appliqués. Rouvrez les applications Novara pour changer leur langue."
+
+msgid "Settings…"
+msgstr "Réglages…"
+
+msgid "Show failed services"
+msgstr "Afficher les services en échec"
+
+msgid "Shut down"
+msgstr "Éteindre"
+
+msgid "Smooth animations"
+msgstr "Animations fluides"
+
+msgid "Sound"
+msgstr "Son"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Store"
+msgstr "Logithèque"
+
+msgid "System Information"
+msgstr "Informations système"
+
+msgid "System Monitor"
+msgstr "Moniteur système"
+
+msgid "System tool missing"
+msgstr "Outil système absent"
+
+msgid "Test notification"
+msgstr "Notification de test"
+
+msgid "Test: {l}"
+msgstr "Test : {l}"
+
+msgid "The Performance profile disables animations and blur to save memory and CPU on older computers."
+msgstr "Le profil Performances désactive les animations et le flou pour économiser mémoire et processeur sur les ordinateurs anciens."
+
+msgid "The system is up to date."
+msgstr "Le système est à jour."
+
+msgid "Theme"
+msgstr "Thème"
+
+msgid "Theme settings…"
+msgstr "Réglages du thème…"
+
+msgid "This service is protected."
+msgstr "Ce service est protégé."
+
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+msgid "Update installation failed"
+msgstr "Échec de l'installation des mises à jour"
+
+msgid "Updates"
+msgstr "Mises à jour"
+
+msgid "Updates available"
+msgstr "Mises à jour disponibles"
+
+msgid "Updates installed"
+msgstr "Mises à jour installées"
+
+msgid "Updates installed."
+msgstr "Mises à jour installées."
+
+msgid "Urgent"
+msgstr "Urgente"
+
+msgid "User Manager"
+msgstr "Gestionnaire d'utilisateurs"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Volume +"
+msgstr "Volume +"
+
+msgid "Volume −"
+msgstr "Volume −"
+
+msgid "Welcome to Novara OS"
+msgstr "Bienvenue dans Novara OS"
+
+msgid "Wi-Fi off"
+msgstr "Wi-Fi désactivé"
+
+msgid "Wi-Fi on"
+msgstr "Wi-Fi activé"
+
+msgid "Window opacity"
+msgstr "Opacité des fenêtres"
+
+msgid "Your system is ready. A few useful shortcuts:"
+msgstr "Votre système est prêt. Quelques raccourcis utiles :"
+
+msgid "active"
+msgstr "actif"
+
+msgid "administrator"
+msgstr "administrateur"
+
+msgid "disabled"
+msgstr "désactivé"
+
+msgid "enabled"
+msgstr "activé"
+
+msgid "inactive"
+msgstr "inactif"
+
+msgid "no"
+msgstr "non"
+
+msgid "security"
+msgstr "sécurité"
+
+msgid "source"
+msgstr "source"
+
+msgid "yes"
+msgstr "oui"
+
+msgid "{action} “{name}” from {source}?"
+msgstr "{action} « {name} » depuis {source} ?"
+
+msgid "{n} item(s)"
+msgstr "{n} élément(s)"
+
+msgid "{n} result(s)"
+msgstr "{n} résultat(s)"
+
+msgid "{n} update(s) available ({s} security)."
+msgstr "{n} mise(s) à jour disponible(s) dont {s} de sécurité."
+
+msgid "{n} update(s), {s} security"
+msgstr "{n} mise(s) à jour, {s} de sécurité"
+

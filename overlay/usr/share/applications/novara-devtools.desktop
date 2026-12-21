@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Developer & Admin Tools
+Name[fr]=Outils développeur et admin
+Comment=Services, journals, hardware, network
+Comment[fr]=Services, journaux, matériel, réseau
+Exec=novara-devtools
+Icon=novara-devtools
+Categories=Development;System;
+StartupNotify=true

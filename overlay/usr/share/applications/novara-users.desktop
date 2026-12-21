@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=User Manager
+Name[fr]=Gestionnaire d'utilisateurs
+Comment=User accounts
+Comment[fr]=Comptes utilisateurs
+Exec=novara-users
+Icon=novara-users
+Categories=Settings;System;
+StartupNotify=true

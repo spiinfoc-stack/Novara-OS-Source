@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Security
+Name[fr]=Sécurité Novara
+Comment=Firewall, AppArmor, ports, security updates
+Comment[fr]=Pare-feu, AppArmor, ports, mises à jour de sécurité
+Exec=novara-security
+Icon=novara-security
+Categories=System;Security;
+StartupNotify=true
