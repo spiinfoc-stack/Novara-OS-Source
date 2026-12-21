@@ -260,10 +260,22 @@ def main():
             vm.wait(3)
             vm.shot("erreur-agrandie")
             vm.click(640, 400)
-            for n in range(1, 7):
-                vm.key("pgdn")
-                vm.wait(1)
-                vm.shot(f"erreur-detail-{n}")
+            vm.click(1228, 773)     # « Fermer »
+            vm.wait(3)
+            vm.shot("erreur-fermee")
+            vm.click(143, 781)      # bouton « Debug » : fenêtre de débogage Calamares (onglet journal)
+            vm.wait(5)
+            vm.shot("debug-1")
+            vm.click(640, 400)
+            vm.key("ctrl", "end")
+            vm.wait(2)
+            vm.shot("debug-2-fin-du-journal")
+            vm.key("pgup")
+            vm.wait(1)
+            vm.shot("debug-3")
+            vm.key("pgup")
+            vm.wait(1)
+            vm.shot("debug-4")
 
         def expect(page_name, label):
             ok = vm.page == PAGES.index(page_name)
