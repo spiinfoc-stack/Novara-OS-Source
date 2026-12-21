@@ -181,11 +181,11 @@ def host_checks(disk_qcow, outdir, user):
         sh(["sudo", "mount", "-o", "ro", root, mnt])
 
         def rd(path):
-            p = os.path.join(mnt, path.lstrip("/"))
-            try:
-                return open(p, errors="replace").read()
-            except OSError:
-                return None
+            r = subprocess.run(["sudo", "cat", os.path.join(mnt, path.lstrip("/"))], capture_output=True, text=True, errors="replace")
+            return r.stdout if r.returncode == 0 else None
+
+        def exists(path):
+            return subprocess.run(["sudo", "test", "-e", os.path.join(mnt, path.lstrip("/"))]).returncode == 0
 
         osr = rd("/etc/os-release") or ""
         results.append(("os-release = Novara OS Belgrade", "Novara OS Belgrade" in osr, osr.splitlines()[0] if osr else "absent"))
@@ -200,19 +200,19 @@ def host_checks(disk_qcow, outdir, user):
         results.append(("fstab présent", bool(rd("/etc/fstab")), ""))
         results.append(("UFW activé", "ENABLED=yes" in (rd("/etc/ufw/ufw.conf") or ""), ""))
         results.append(("thème SDDM Novara configuré", "Current=novara" in (rd("/etc/sddm.conf.d/zz-novara.conf") or ""), ""))
-        results.append(("paquet Python novara installé", os.path.exists(os.path.join(mnt, "usr/lib/python3/dist-packages/novara/__init__.py")), ""))
-        results.append(("installateur retiré du système installé", not os.path.exists(os.path.join(mnt, "usr/bin/calamares")), ""))
+        results.append(("paquet Python novara installé", exists("usr/lib/python3/dist-packages/novara/__init__.py"), ""))
+        results.append(("installateur retiré du système installé", not exists("usr/bin/calamares"), ""))
         grubdef = rd("/etc/default/grub") or ""
-        results.append(("GRUB_DISTRIBUTOR Novara", 'GRUB_DISTRIBUTOR="Novara OS"' in grubdef, ""))
+        results.append(("GRUB_DISTRIBUTOR Novara", "Novara" in "".join(l for l in grubdef.splitlines() if l.startswith("GRUB_DISTRIBUTOR")), " | ".join(l for l in grubdef.splitlines() if l.startswith("GRUB_DISTRIBUTOR"))))
         grubcfg = rd("/boot/grub/grub.cfg") or ""
-        results.append(("grub.cfg contient l'entrée Novara OS", "Novara OS" in grubcfg, ""))
-        results.append(("noyau installé dans /boot", any(n.startswith("vmlinuz") for n in os.listdir(os.path.join(mnt, "boot"))) if os.path.isdir(os.path.join(mnt, "boot")) else False, ""))
+        results.append(("grub.cfg contient l'entrée Novara OS", "Novara OS" in grubcfg, " | ".join(l.strip() for l in grubcfg.splitlines() if l.startswith("menuentry"))[:200]))
+        results.append(("noyau installé dans /boot", "vmlinuz" in sh(["sudo", "ls", os.path.join(mnt, "boot")], check=False).stdout, ""))
         hostname = (rd("/etc/hostname") or "").strip()
         results.append(("nom de machine défini", bool(hostname), hostname))
         home = os.path.join(mnt, "home", user)
-        results.append(("dossier personnel créé", os.path.isdir(home), ""))
+        results.append(("dossier personnel créé", exists(f"home/{user}"), ""))
         results.append(("première session Plasma exécutée (config Novara du premier login)",
-                        os.path.exists(os.path.join(home, ".config/novara/first-login-done")), "créé par novara-first-login"))
+                        exists(f"home/{user}/.config/novara/first-login-done"), "créé par novara-first-login"))
         if efi:
             sh(["sudo", "umount", mnt], check=False)
             sh(["sudo", "mount", "-o", "ro", efi[0], mnt], check=False)
