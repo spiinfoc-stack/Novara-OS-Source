@@ -38,6 +38,7 @@ done
 log "Installer config Calamares"
 install -d "${ROOTFS}/etc/calamares"
 rsync -a "${REPO_ROOT}/installer/calamares/" "${ROOTFS}/etc/calamares/"
+install -m 0644 "${B}"/installer/*.png "${ROOTFS}/etc/calamares/branding/novara/"
 
 log "Préparation du chroot"
 # resolv.conf du rootfs est un lien vers /run/... : on le met de côté et on écrit un vrai fichier.

@@ -67,14 +67,8 @@ EOF
 echo "== Calamares : branding Novara (les autres modules de Kubuntu sont conservés) =="
 if [[ -f /etc/calamares/settings.conf ]]; then
   sed -i -E 's/^branding:.*/branding: novara/' /etc/calamares/settings.conf
-  # Le logo/welcome du branding sont générés à partir du logo officiel.
-  cp /usr/share/icons/hicolor/256x256/apps/novara-logo.png /etc/calamares/branding/novara/logo.png
-  cp /usr/share/icons/hicolor/512x512/apps/novara-logo.png /etc/calamares/branding/novara/welcome.png
-  # L'ISO est refabriquée avec un unique casper/filesystem.squashfs : l'installateur doit lire celui-là.
-  if [[ -f /etc/calamares/modules/unpackfs.conf ]]; then
-    sed -i -E 's#^([[:space:]]*-?[[:space:]]*source:[[:space:]]*).*squashfs.*#\1"/run/live/medium/casper/filesystem.squashfs"#' /etc/calamares/modules/unpackfs.conf
-    grep -n 'source' /etc/calamares/modules/unpackfs.conf || true
-  fi
+  # NB : unpackfs.conf pointe déjà vers /cdrom/casper/filesystem.squashfs (point de montage de casper) : à ne pas modifier.
+  grep -n 'source' /etc/calamares/modules/unpackfs.conf || true
 else
   echo "ERREUR : /etc/calamares/settings.conf absent, la base n'est pas celle attendue" >&2; exit 1
 fi

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0510"/><stop offset="0.6" stop-color="#3a0a22"/><stop offset="1" stop-color="#1e0a3a"/></linearGradient>
+    <radialGradient id="g1" cx="0.2" cy="0.3" r="0.6"><stop offset="0" stop-color="#e0245e" stop-opacity="0.5"/><stop offset="1" stop-color="#e0245e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2" cx="0.85" cy="0.8" r="0.6"><stop offset="0" stop-color="#8e2de2" stop-opacity="0.5"/><stop offset="1" stop-color="#8e2de2" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/><rect width="1280" height="720" fill="url(#g1)"/><rect width="1280" height="720" fill="url(#g2)"/>
+  <text x="640" y="330" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="54" font-weight="bold" fill="#ffffff">Léger, rapide, pensé pour les anciennes machines</text>
+  <text x="640" y="400" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="26" fill="#f5c6d6">Fast and light, even on older hardware</text>
+  <text x="640" y="680" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#c9a0b4">Novara OS Belgrade · 2/3</text>
+</svg>

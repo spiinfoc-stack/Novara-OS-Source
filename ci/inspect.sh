@@ -43,3 +43,10 @@ sec "casper scripts / live autologin"; ls $R/usr/share/initramfs-tools/scripts/c
 sec "kcm / kwin live user config"; ls -la $R/usr/share/kubuntu-settings* 2>/dev/null | head; ls $R/usr/lib/kubuntu* 2>/dev/null
 sec "xdotool/qemu-guest-agent dispo"; chroot $R apt-cache policy xdotool qemu-guest-agent spice-vdagent 2>/dev/null | head -12
 sec "keyboard/locale conf"; grep -vE '^\s*(#|$)' $R/etc/calamares/modules/locale.conf; ls $R/usr/share/calamares 2>/dev/null
+sec "start-kubuntu-live-env"; cat $R/usr/libexec/start-kubuntu-live-env
+sec "xsession live"; cat $R/usr/share/xsessions/kubuntu-live-environment.desktop
+sec "calamares-launch-normal"; cat $R/usr/bin/calamares-launch-normal 2>/dev/null; file $R/usr/bin/kubuntu-installer-prompt $R/usr/libexec/start-kubuntu-live-env
+sec "change-system-language"; head -30 $R/usr/libexec/change-system-language
+sec "sudoers live"; cat $R/etc/sudoers.d/* 2>/dev/null | head -20
+sec "calamares-logs-helper + fixconkeys"; head -20 $R/usr/libexec/fixconkeys-part2 2>/dev/null
+sec "pool dans l'ISO"; ls $I; ls $I/pool 2>/dev/null | head; du -sh $I/pool 2>/dev/null
