@@ -94,7 +94,6 @@ jobs:
         id: install
         if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
         timeout-minutes: 80
-        env:
         run: |
           sudo rm -rf work
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf imagemagick >/dev/null
