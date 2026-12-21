@@ -29,3 +29,17 @@ sec "locales"; ls $R/usr/share/locale | head -5; ls $R/usr/share/locale | wc -l
 sec "dpkg langpacks"; chroot $R dpkg -l 2>/dev/null | grep -iE 'language-pack|hunspell|kde-l10n|plasma-.*l10n' | head
 sec "taille rootfs"; du -sh $R
 sec "kernel cmdline grub (extrait)"; grep -n "linux\s" $I/boot/grub/grub.cfg | head
+sec "kubuntu-installer-prompt fichiers"; chroot $R dpkg -L kubuntu-installer-prompt 2>/dev/null
+sec "README prompt"; cat $R/usr/share/doc/kubuntu-installer-prompt/README.md 2>/dev/null | head -40
+sec "références installer-prompt"; grep -rIl "installer-prompt" $R/etc $R/usr/lib $R/usr/share $R/usr/bin $R/opt 2>/dev/null | grep -v '/doc/' | head
+sec "kubuntu-calamares.desktop"; cat $R/usr/share/applications/kubuntu-calamares.desktop
+sec "calamares.desktop"; cat $R/usr/share/applications/calamares.desktop | head -30
+sec "sddm conf.d"; for f in $R/etc/sddm.conf.d/*; do echo "--- $f"; cat "$f"; done; echo "--- /etc/sddm.conf"; cat $R/etc/sddm.conf 2>/dev/null
+sec "shellprocess"; for f in $R/etc/calamares/modules/shellprocess_*.conf $R/etc/calamares/modules/*context.conf $R/etc/calamares/modules/grubcfg.conf $R/etc/calamares/modules/oemid.conf; do echo "--- $f"; grep -vE '^\s*(#|$)' "$f"; done
+sec "calamares modules installés"; ls $R/usr/lib/x86_64-linux-gnu/calamares/modules 2>/dev/null; ls $R/usr/lib/calamares/modules 2>/dev/null
+sec "lsb-release / default grub"; cat $R/etc/lsb-release; grep -vE '^\s*(#|$)' $R/etc/default/grub
+sec "plymouth"; cat $R/etc/plymouth/plymouthd.conf 2>/dev/null; chroot $R update-alternatives --display default.plymouth 2>&1 | head
+sec "casper scripts / live autologin"; ls $R/usr/share/initramfs-tools/scripts/casper-bottom 2>/dev/null; grep -rn "sddm\|Autologin" $R/usr/share/initramfs-tools/scripts/casper-bottom 2>/dev/null | head
+sec "kcm / kwin live user config"; ls -la $R/usr/share/kubuntu-settings* 2>/dev/null | head; ls $R/usr/lib/kubuntu* 2>/dev/null
+sec "xdotool/qemu-guest-agent dispo"; chroot $R apt-cache policy xdotool qemu-guest-agent spice-vdagent 2>/dev/null | head -12
+sec "keyboard/locale conf"; grep -vE '^\s*(#|$)' $R/etc/calamares/modules/locale.conf; ls $R/usr/share/calamares 2>/dev/null
