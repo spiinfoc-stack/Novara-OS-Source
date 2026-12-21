@@ -243,6 +243,11 @@ def main():
             "-drive", f"file={disk},format=qcow2,if=virtio",
             "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
             "-device", "virtio-vga", "-device", "qemu-xhci", "-device", "usb-tablet"]
+    logsimg = os.path.join(work, "logs.img")
+    os.makedirs(os.path.join(a.outdir, "live-logs"), exist_ok=True)
+    sh(["truncate", "-s", "128M", logsimg])
+    sh(["mkfs.ext4", "-q", "-L", "NOVARA-LOGS", logsimg])
+    base += ["-drive", f"file={logsimg},format=raw,if=none,id=logs", "-device", "usb-storage,drive=logs"]
     report = {"steps": [], "start": time.strftime("%Y-%m-%d %H:%M:%S")}
     t0 = time.time()
 
@@ -255,27 +260,19 @@ def main():
         NEXT = (1091, 775)
 
         def diagnose_error_dialog():
-            """Agrandit la fenêtre d'erreur de Calamares et capture le détail du message (journal d'échec)."""
+            """Capture le détail de l'erreur, ferme Calamares et récupère les journaux déposés par la session live
+            sur le disque de journaux (étiquette NOVARA-LOGS, présent uniquement dans ce test)."""
             vm.click(481, 204)      # bouton « agrandir » de la boîte d'erreur
             vm.wait(3)
             vm.shot("erreur-agrandie")
-            vm.click(640, 400)
-            vm.click(1228, 773)     # « Fermer »
-            vm.wait(3)
-            vm.shot("erreur-fermee")
-            vm.click(143, 781)      # bouton « Debug » : fenêtre de débogage Calamares (onglet journal)
-            vm.wait(5)
-            vm.shot("debug-1")
-            vm.click(640, 400)
-            vm.key("ctrl", "end")
-            vm.wait(2)
-            vm.shot("debug-2-fin-du-journal")
-            vm.key("pgup")
-            vm.wait(1)
-            vm.shot("debug-3")
-            vm.key("pgup")
-            vm.wait(1)
-            vm.shot("debug-4")
+            vm.click(1228, 773)     # « Fermer » : Calamares quitte, la session live collecte ses journaux
+            vm.wait(40)
+            vm.stop()
+            r = subprocess.run(["sudo", "bash", "-c",
+                                f"mkdir -p /mnt/novlogs && mount -o loop,ro '{logsimg}' /mnt/novlogs && "
+                                f"cp -r /mnt/novlogs/. '{a.outdir}/live-logs/' ; umount /mnt/novlogs; "
+                                f"chmod -R a+rX '{a.outdir}/live-logs'"], capture_output=True, text=True)
+            print("[install] récupération des journaux live :", r.returncode, r.stderr.strip(), flush=True)
 
         def expect(page_name, label):
             ok = vm.page == PAGES.index(page_name)

@@ -15,12 +15,35 @@ if [[ "${cmdline}" =~ novara\.live=1 ]]; then
     exec startplasma-x11
 fi
 
+# Journaux de diagnostic : uniquement si un volume ext4 étiqueté NOVARA-LOGS est branché (utilisé par les tests
+# automatisés en machine virtuelle ; rien n'est écrit ailleurs et rien n'est envoyé sur le réseau).
+novara_collect_logs() {
+    local dev mnt
+    dev="$(blkid -L NOVARA-LOGS 2>/dev/null)" || return 0
+    [ -n "${dev}" ] || return 0
+    mnt="$(mktemp -d)"
+    sudo mount "${dev}" "${mnt}" || return 0
+    {
+        sudo cp /home/*/.cache/calamares/session.log "${mnt}/calamares-session-user.log"
+        sudo cp /root/.cache/calamares/session.log "${mnt}/calamares-session-root.log"
+        sudo lsblk -f > "${mnt}/lsblk.txt"
+        sudo sfdisk -l /dev/vda > "${mnt}/sfdisk-vda.txt"
+        sudo dmesg | tail -n 300 > "${mnt}/dmesg-tail.txt"
+        sudo journalctl -b --no-pager | tail -n 600 > "${mnt}/journal-tail.txt"
+        free -m > "${mnt}/free.txt"
+        df -h > "${mnt}/df.txt"
+    } 2>> "${mnt}/collect-errors.txt"
+    sync
+    sudo umount "${mnt}"
+}
+
 kwin_x11 &
 if [[ "${cmdline}" =~ oem-config/enable=true ]]; then
     sudo -E /usr/bin/calamares-launch-oem
 else
     sudo -E /usr/bin/calamares-launch-normal
 fi
+novara_collect_logs
 # L'installateur s'est fermé : on ouvre le bureau live.
 killall kwin_x11
 exec startplasma-x11
