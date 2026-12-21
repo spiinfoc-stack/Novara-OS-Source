@@ -13,6 +13,7 @@ Le mot de passe ci-dessous est celui d'un compte de test éphémère dans une VM
 Code de sortie : 0 si toutes les vérifications hôte passent, 1 sinon.
 """
 import argparse
+import glob
 import json
 import os
 import shutil
@@ -160,7 +161,14 @@ def host_checks(disk_qcow, outdir, user):
     mnt = os.path.join(os.path.dirname(raw), "mnt")
     os.makedirs(mnt, exist_ok=True)
     try:
-        parts = sh(["lsblk", "-nrpo", "NAME,FSTYPE,SIZE", loop]).stdout.splitlines()
+        sh(["sudo", "partprobe", loop], check=False)
+        sh(["sudo", "udevadm", "settle"], check=False)
+        time.sleep(3)
+        parts = []
+        for dev in sorted(glob.glob(loop + "p*")):
+            fst = sh(["sudo", "blkid", "-p", "-o", "value", "-s", "TYPE", dev], check=False).stdout.strip()
+            size = sh(["sudo", "blockdev", "--getsize64", dev], check=False).stdout.strip()
+            parts.append(f"{dev} {fst or '?'} {size}")
         with open(os.path.join(outdir, "installed-partitions.txt"), "w") as fh:
             fh.write("\n".join(parts) + "\n")
         ext = [p.split()[0] for p in parts if len(p.split()) >= 3 and p.split()[1] in ("ext4", "btrfs", "xfs")]
