@@ -269,7 +269,7 @@ def main():
             vm.wait(40)
             vm.stop()
             r = subprocess.run(["sudo", "bash", "-c",
-                                f"mkdir -p /mnt/novlogs && mount -o loop,ro '{logsimg}' /mnt/novlogs && "
+                                f"mkdir -p /mnt/novlogs && mount -o loop,ro,noload '{logsimg}' /mnt/novlogs && "
                                 f"cp -r /mnt/novlogs/. '{a.outdir}/live-logs/' ; umount /mnt/novlogs; "
                                 f"chmod -R a+rX '{a.outdir}/live-logs'"], capture_output=True, text=True)
             print("[install] récupération des journaux live :", r.returncode, r.stderr.strip(), flush=True)
