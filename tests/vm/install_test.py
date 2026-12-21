@@ -254,10 +254,23 @@ def main():
         # Bouton « Suivant » / « Installer » : en bas à droite, même position sur toutes les pages (français, 1280x800)
         NEXT = (1091, 775)
 
+        def diagnose_error_dialog():
+            """Agrandit la fenêtre d'erreur de Calamares et capture le détail du message (journal d'échec)."""
+            vm.click(481, 204)      # bouton « agrandir » de la boîte d'erreur
+            vm.wait(3)
+            vm.shot("erreur-agrandie")
+            vm.click(640, 400)
+            for n in range(1, 7):
+                vm.key("pgdn")
+                vm.wait(1)
+                vm.shot(f"erreur-detail-{n}")
+
         def expect(page_name, label):
             ok = vm.page == PAGES.index(page_name)
             report["steps"].append([f"page « {page_name} » atteinte ({label})", ok, f"page détectée : {PAGES[vm.page] if vm.page is not None else 'inconnue'}"])
             if not ok:
+                if page_name == "Installer":
+                    diagnose_error_dialog()
                 vm.stop()
                 finish(report, a.outdir, [])
                 sys.exit(1)
