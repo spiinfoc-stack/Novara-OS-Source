@@ -272,6 +272,9 @@ def main():
                                 f"mkdir -p /mnt/novlogs && mount -o loop,ro,noload '{logsimg}' /mnt/novlogs && "
                                 f"cp -r /mnt/novlogs/. '{a.outdir}/live-logs/' ; umount /mnt/novlogs; "
                                 f"chmod -R a+rX '{a.outdir}/live-logs'"], capture_output=True, text=True)
+            d = subprocess.run(["bash", "-c", f"file '{logsimg}'; blkid '{logsimg}'; dumpe2fs -h '{logsimg}' 2>&1 | head -30; "
+                                "sudo dmesg | tail -8; ls -la '" + os.path.dirname(logsimg) + "'"], capture_output=True, text=True)
+            open(os.path.join(a.outdir, "live-logs", "host-diagnostic.txt"), "w").write(d.stdout + d.stderr)
             print("[install] récupération des journaux live :", r.returncode, r.stderr.strip(), flush=True)
 
         def expect(page_name, label):
