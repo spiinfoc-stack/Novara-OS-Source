@@ -243,11 +243,8 @@ def main():
             "-drive", f"file={disk},format=qcow2,if=virtio",
             "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
             "-device", "virtio-vga", "-device", "qemu-xhci", "-device", "usb-tablet"]
-    logsimg = os.path.join(work, "logs.img")
     os.makedirs(os.path.join(a.outdir, "live-logs"), exist_ok=True)
-    sh(["truncate", "-s", "128M", logsimg])
-    sh(["mkfs.ext4", "-q", "-L", "NOVARA-LOGS", logsimg])
-    base += ["-drive", f"file={logsimg},format=raw,if=none,id=logs", "-device", "usb-storage,drive=logs"]
+    base += ["-virtfs", f"local,path={os.path.abspath(os.path.join(a.outdir, 'live-logs'))},mount_tag=novlogs,security_model=none,id=novlogs"]
     report = {"steps": [], "start": time.strftime("%Y-%m-%d %H:%M:%S")}
     t0 = time.time()
 
@@ -268,14 +265,7 @@ def main():
             vm.click(1228, 773)     # « Fermer » : Calamares quitte, la session live collecte ses journaux
             vm.wait(40)
             vm.stop()
-            r = subprocess.run(["sudo", "bash", "-c",
-                                f"mkdir -p /mnt/novlogs && mount -o loop,ro,noload '{logsimg}' /mnt/novlogs && "
-                                f"cp -r /mnt/novlogs/. '{a.outdir}/live-logs/' ; umount /mnt/novlogs; "
-                                f"chmod -R a+rX '{a.outdir}/live-logs'"], capture_output=True, text=True)
-            d = subprocess.run(["bash", "-c", f"file '{logsimg}'; blkid '{logsimg}'; dumpe2fs -h '{logsimg}' 2>&1 | head -30; "
-                                "sudo dmesg | tail -8; ls -la '" + os.path.dirname(logsimg) + "'"], capture_output=True, text=True)
-            open(os.path.join(a.outdir, "live-logs", "host-diagnostic.txt"), "w").write(d.stdout + d.stderr)
-            print("[install] récupération des journaux live :", r.returncode, r.stderr.strip(), flush=True)
+            print("[install] journaux live récupérés :", os.listdir(os.path.join(a.outdir, "live-logs")), flush=True)
 
         def expect(page_name, label):
             ok = vm.page == PAGES.index(page_name)
