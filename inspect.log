@@ -1,0 +1,1151 @@
+
+################ casper
+total 4574424
+drwxr-xr-x 2 root root       4096 Sep  8 14:31 .
+drwxr-xr-x 9 root root       4096 Dec 21 00:25 ..
+-rw-r--r-- 1 root root         86 Sep  8 14:30 SHA256SUMS
+-rw-r--r-- 1 root root        833 Sep  8 14:31 SHA256SUMS.gpg
+-rw-r--r-- 1 root root      76360 Sep  8 08:49 filesystem.manifest
+-rw-r--r-- 1 root root       2247 Sep  8 08:49 filesystem.manifest-remove
+-rw-r--r-- 1 root root         11 Sep  8 08:49 filesystem.size
+-rw-r--r-- 1 root root 4576509952 Sep  8 08:49 filesystem.squashfs
+-rw-r--r-- 1 root root   90599405 Sep  8 08:49 initrd
+-rw-r--r-- 1 root root   16992648 Sep  8 08:49 vmlinuz
+
+################ grub.cfg
+set timeout=30
+
+loadfont unicode
+
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-gray
+
+menuentry "Try or Install Kubuntu" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz  --- quiet splash
+	initrd	/casper/initrd
+}
+menuentry "Kubuntu (safe graphics)" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz nomodeset  --- quiet splash
+	initrd	/casper/initrd
+}
+menuentry "OEM install (for manufacturers)" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz  --- quiet splash oem-config/enable=true
+	initrd	/casper/initrd
+}
+grub_platform
+if [ "$grub_platform" = "efi" ]; then
+menuentry 'Boot from next volume' {
+	exit 1
+}
+menuentry 'UEFI Firmware Settings' {
+	fwsetup
+}
+else
+menuentry 'Test memory' {
+	linux16 /boot/memtest86+x64.bin
+}
+fi
+
+################ loopback.cfg
+
+menuentry "Try or Install Kubuntu" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz  iso-scan/filename=${iso_path} --- quiet splash
+	initrd	/casper/initrd
+}
+menuentry "Kubuntu (safe graphics)" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz nomodeset  iso-scan/filename=${iso_path} --- quiet splash
+	initrd	/casper/initrd
+}
+menuentry "OEM install (for manufacturers)" {
+	set gfxpayload=keep
+	linux	/casper/vmlinuz  iso-scan/filename=${iso_path} --- quiet splash oem-config/enable=true
+	initrd	/casper/initrd
+}
+
+################ paquets utiles
+calamares 3.3.5-0ubuntu4
+calamares-settings-kubuntu 1:24.04.40
+calamares-settings-ubuntu-common 1:24.04.40
+casper 1.498
+cryptsetup 2:2.7.0-1ubuntu4.2
+cryptsetup-bin 2:2.7.0-1ubuntu4.2
+cryptsetup-initramfs 2:2.7.0-1ubuntu4.2
+grub-common 2.12-1ubuntu7.3
+grub-efi-amd64-bin 2.12-1ubuntu7.3
+grub-efi-amd64-signed 1.202.5+2.12-1ubuntu7.3
+grub-gfxpayload-lists 0.7build2
+grub-pc 2.12-1ubuntu7.3
+grub-pc-bin 2.12-1ubuntu7.3
+grub-theme-breeze 5.27.11-0ubuntu2
+grub2-common 2.12-1ubuntu7.3
+kde-config-plymouth 5.27.11-0ubuntu2
+kde-config-sddm 4:5.27.11-0ubuntu2
+kubuntu-desktop 1.451.2
+kubuntu-installer-prompt 24.04.10
+kubuntu-notification-helper 19.10ubuntu5
+kubuntu-settings-desktop 1:24.04.13
+kubuntu-wallpapers 24.04.2
+kubuntu-web-shortcuts 17.04ubuntu2
+kwin-addons:amd64 4:5.27.11-0ubuntu3
+kwin-common 4:5.27.11-0ubuntu3
+kwin-data 4:5.27.11-0ubuntu3
+kwin-decoration-oxygen:amd64 4:5.27.11-0ubuntu2
+kwin-style-breeze 4:5.27.12-0ubuntu0.1
+kwin-wayland 4:5.27.11-0ubuntu3
+kwin-x11 4:5.27.11-0ubuntu3
+libcryptsetup12:amd64 2:2.7.0-1ubuntu4.2
+libkubuntu1 18.04ubuntu4
+libkwineffects14 4:5.27.11-0ubuntu3
+libkwinglutils14 4:5.27.11-0ubuntu3
+libllvm20:amd64 1:20.1.2-0ubuntu1~24.04.3
+liblvm2cmd2.03:amd64 2.03.16-3ubuntu3.2
+libparted2t64:amd64 3.6-4build1
+libplymouth5:amd64 24.004.60-1ubuntu7.2
+lvm2 2.03.16-3ubuntu3.2
+os-prober 1.81ubuntu4
+parted 3.6-4build1
+plasma-desktop 4:5.27.12-0ubuntu0.1
+plymouth 24.004.60-1ubuntu7.2
+plymouth-label 24.004.60-1ubuntu7.2
+plymouth-theme-breeze 5.27.11-0ubuntu2
+plymouth-theme-kubuntu-logo 1:24.04.13
+plymouth-theme-kubuntu-text 1:24.04.13
+plymouth-theme-spinner 24.004.60-1ubuntu7.2
+plymouth-theme-ubuntu-text 24.004.60-1ubuntu7.2
+qapt-deb-installer 3.0.5-2build3
+qml-module-org-kde-kwindowsystem:amd64 5.115.0-0ubuntu5
+sddm 0.20.0-2ubuntu4.2
+sddm-theme-breeze 4:5.27.12-0ubuntu0.1
+
+################ calamares /etc
+work/rootfs/etc/calamares
+work/rootfs/etc/calamares/branding
+work/rootfs/etc/calamares/branding/kubuntu
+work/rootfs/etc/calamares/modules
+work/rootfs/etc/calamares/modules/automirror.conf
+work/rootfs/etc/calamares/modules/before_bootloader_context.conf
+work/rootfs/etc/calamares/modules/before_bootloader_mkdirs_context.conf
+work/rootfs/etc/calamares/modules/bootloader.conf
+work/rootfs/etc/calamares/modules/displaymanager.conf
+work/rootfs/etc/calamares/modules/finished.conf
+work/rootfs/etc/calamares/modules/fstab.conf
+work/rootfs/etc/calamares/modules/grubcfg.conf
+work/rootfs/etc/calamares/modules/locale.conf
+work/rootfs/etc/calamares/modules/machineid.conf
+work/rootfs/etc/calamares/modules/mount.conf
+work/rootfs/etc/calamares/modules/oemid.conf
+work/rootfs/etc/calamares/modules/packages.conf
+work/rootfs/etc/calamares/modules/partition.conf
+work/rootfs/etc/calamares/modules/pkgselect_context.conf
+work/rootfs/etc/calamares/modules/pkgselect_snap_context.conf
+work/rootfs/etc/calamares/modules/shellprocess_add386arch.conf
+work/rootfs/etc/calamares/modules/shellprocess_bug-LP#1829805.conf
+work/rootfs/etc/calamares/modules/shellprocess_fixconkeys_part1.conf
+work/rootfs/etc/calamares/modules/shellprocess_fixconkeys_part2.conf
+work/rootfs/etc/calamares/modules/shellprocess_logs.conf
+work/rootfs/etc/calamares/modules/shellprocess_oemprep.conf
+work/rootfs/etc/calamares/modules/umount.conf
+work/rootfs/etc/calamares/modules/unpackfs.conf
+work/rootfs/etc/calamares/modules/users.conf
+work/rootfs/etc/calamares/modules/users.conf.oem
+work/rootfs/etc/calamares/modules/welcome.conf
+work/rootfs/etc/calamares/oemconfig.tar.gz
+work/rootfs/etc/calamares/settings.conf
+
+################ settings.conf
+---
+modules-search: [ local ]
+
+instances:
+- id: before_bootloader_mkdirs
+  module: contextualprocess
+  config: before_bootloader_mkdirs_context.conf
+- id: before_bootloader
+  module: contextualprocess
+  config: before_bootloader_context.conf
+- id: logs
+  module: shellprocess
+  config: shellprocess_logs.conf
+- id: bug-LP#1829805
+  module: shellprocess
+  config: shellprocess_bug-LP#1829805.conf
+- id: add386arch
+  module: shellprocess
+  config: shellprocess_add386arch.conf
+- id: pkgselect_action
+  module: contextualprocess
+  config: pkgselect_context.conf
+- id: pkgselect_snap_action
+  module: contextualprocess
+  config: pkgselect_snap_context.conf
+- id: oemprep
+  module: shellprocess
+  config: shellprocess_oemprep.conf
+- id: fixconkeys_part1
+  module: shellprocess
+  config: shellprocess_fixconkeys_part1.conf
+- id: fixconkeys_part2
+  module: shellprocess
+  config: shellprocess_fixconkeys_part2.conf
+
+sequence:
+- show:
+  - welcome
+  - locale
+  - keyboard
+  - pkgselect
+  - partition
+  - users
+  - summary
+- exec:
+  - partition
+  - mount
+  - unpackfs
+  - machineid
+  - fstab
+  - locale
+  - keyboard
+  - localecfg
+  - luksbootkeyfile
+  - users
+  - displaymanager
+  - networkcfg
+  - hwclock
+  - contextualprocess@before_bootloader_mkdirs
+  - shellprocess@bug-LP#1829805
+  - initramfscfg
+  - initramfs
+  - grubcfg
+  - contextualprocess@before_bootloader
+  - bootloader
+  - automirror
+  - shellprocess@add386arch
+  - shellprocess@fixconkeys_part1
+  - shellprocess@fixconkeys_part2
+  - packages
+  - contextualprocess@pkgselect_action
+  - contextualprocess@pkgselect_snap_action
+  - shellprocess@logs
+  - umount
+- show:
+  - finished
+
+branding: kubuntu
+prompt-install: true
+dont-chroot: false
+oem-setup: false
+disable-cancel: false
+disable-cancel-during-exec: false
+
+################ modules (liste)
+work/rootfs/etc/calamares/modules:
+automirror.conf
+before_bootloader_context.conf
+before_bootloader_mkdirs_context.conf
+bootloader.conf
+displaymanager.conf
+finished.conf
+fstab.conf
+grubcfg.conf
+locale.conf
+machineid.conf
+mount.conf
+oemid.conf
+packages.conf
+partition.conf
+pkgselect_context.conf
+pkgselect_snap_context.conf
+shellprocess_add386arch.conf
+shellprocess_bug-LP#1829805.conf
+shellprocess_fixconkeys_part1.conf
+shellprocess_fixconkeys_part2.conf
+shellprocess_logs.conf
+shellprocess_oemprep.conf
+umount.conf
+unpackfs.conf
+users.conf
+users.conf.oem
+welcome.conf
+
+################ branding
+work/rootfs/etc/calamares/branding
+work/rootfs/etc/calamares/branding/kubuntu
+work/rootfs/etc/calamares/branding/kubuntu/09_Beautiful_Aesthetics.png
+work/rootfs/etc/calamares/branding/kubuntu/04_Performant.png
+work/rootfs/etc/calamares/branding/kubuntu/05_Secure_and_Private.png
+work/rootfs/etc/calamares/branding/kubuntu/welcome-oem.png
+work/rootfs/etc/calamares/branding/kubuntu/show.qml
+work/rootfs/etc/calamares/branding/kubuntu/branding.desc
+work/rootfs/etc/calamares/branding/kubuntu/07_Free_and_Open_Source.png
+work/rootfs/etc/calamares/branding/kubuntu/03_Built-in_Applications.png
+work/rootfs/etc/calamares/branding/kubuntu/icon.png
+work/rootfs/etc/calamares/branding/kubuntu/logo.png
+work/rootfs/etc/calamares/branding/kubuntu/02_Customizable_Desktop.png
+work/rootfs/etc/calamares/branding/kubuntu/11_Testimonials_of_Success.png
+work/rootfs/etc/calamares/branding/kubuntu/06_Community_Support.png
+work/rootfs/etc/calamares/branding/kubuntu/12_Get_Involved.png
+work/rootfs/etc/calamares/branding/kubuntu/10_Kubuntu_Focus.png
+work/rootfs/etc/calamares/branding/kubuntu/welcome.png
+work/rootfs/etc/calamares/branding/kubuntu/01_Easy_Install.png
+work/rootfs/etc/calamares/branding/kubuntu/08_Software_Compatibility.png
+work/rootfs/usr/share/calamares/branding
+work/rootfs/usr/share/calamares/branding/default
+work/rootfs/usr/share/calamares/branding/default/banner.png.license
+work/rootfs/usr/share/calamares/branding/default/lang
+work/rootfs/usr/share/calamares/branding/default/stylesheet.qss
+work/rootfs/usr/share/calamares/branding/default/show.qml
+work/rootfs/usr/share/calamares/branding/default/branding.desc
+work/rootfs/usr/share/calamares/branding/default/banner.png
+work/rootfs/usr/share/calamares/branding/default/squid.png.license
+work/rootfs/usr/share/calamares/branding/default/languages.png
+work/rootfs/usr/share/calamares/branding/default/squid.png
+work/rootfs/usr/share/calamares/branding/default/languages.png.license
+
+################ branding.desc kubuntu
+---
+componentName: kubuntu
+
+windowExpanding:    fullscreen
+
+strings:
+    productName:         Kubuntu
+    shortProductName:    Kubuntu
+    version:             24.04 LTS
+    shortVersion:        noble
+    versionedName:       Kubuntu
+    shortVersionedName:  Kubuntu 24.04 LTS
+    bootloaderEntryName: Kubuntu
+    productUrl:          https://kubuntu.org/
+    supportUrl:          https://kubuntu.org/contact/
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "icon.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+
+slideshowAPI:            1
+
+style:
+   SidebarBackground:    "#6C7B93"
+   SidebarText:          "#FFFFFF"
+   SidebarTextCurrent:   "#0068C8"
+
+################ modules/welcome.conf
+---
+showSupportUrl:         true
+showKnownIssuesUrl:     true
+showReleaseNotesUrl:    true
+showDonateUrl:  https://lubuntu.me/donate/
+requirements:
+    requiredStorage:    8
+    requiredRam:        0.5
+    internetCheckUrl:	https://lubuntu.me
+    check:
+        - storage
+        - ram
+        - power
+        - internet
+        - root
+    required:
+        - root
+        - storage
+        - ram
+geoip:
+    style:  "none"
+    url:    "https://geoip.ubuntu.com/lookup"
+    selector: "CountryCode"
+
+################ modules/partition.conf
+efiSystemPartition: "/boot/efi"
+enableLuksAutomatedPartitioning: true
+luksGeneration: luks2
+userSwapChoices:
+    - none
+    - file
+initialSwapChoice: file
+drawNestedPartitions: true
+defaultFileSystemType: "ext4"
+availableFileSystemTypes: ["ext4","btrfs","xfs"]
+partitionLayout:
+    - name: "kubuntu_boot"
+      filesystem: ext4
+      noEncrypt: true
+      onlyPresentWithEncryption: true
+      mountPoint: "/boot"
+      size: 4G
+    - name: "kubuntu_2404"
+      filesystem: unknown
+      mountPoint: "/"
+      size: 100%
+
+################ modules/users.conf
+---
+doAutologin: false
+setRootPassword: false
+sudoersGroup: sudo
+defaultGroups:
+    - adm
+    - cdrom
+    - dip
+    - lpadmin
+    - plugdev
+    - name: sambashare
+      must_exist: false
+      system: true
+    - sudo
+passwordRequirements:
+    minLength: 1
+    maxLength: -1
+user:
+  shell: /bin/bash
+  forbidden_names: [ root ]
+
+################ modules/unpackfs.conf
+---
+unpack:
+    -   source: "/cdrom/casper/filesystem.squashfs"
+        sourcefs: "squashfs"
+        destination: ""
+
+################ modules/bootloader.conf
+---
+efiBootLoader: "grub"
+kernel: "/vmlinuz-linux"
+img: "/initramfs-linux.img"
+fallback: "/initramfs-linux-fallback.img"
+timeout: "10"
+grubInstall: "grub-install"
+grubMkconfig: "grub-mkconfig"
+grubCfg: "/boot/grub/grub.cfg"
+efiBootloaderId: "ubuntu"
+
+################ modules/finished.conf
+---
+restartNowMode: user-checked
+restartNowCommand: "systemctl -i reboot"
+
+################ modules/packages.conf
+update_db: true
+backend: apt
+operations:
+  - remove:
+      - "^live-*"
+      - calamares-settings-kubuntu
+      - calamares
+      - cifs-utils
+      - kubuntu-installer-prompt
+  - try_install:
+      - language-pack-$LOCALE
+      - language-pack-gnome-$LOCALE
+      - language-pack-kde-$LOCALE
+      - hunspell-$LOCALE
+      - libreoffice-help-$LOCALE
+      - libreoffice-l10n-$LOCALE
+
+################ modules/locale.conf
+---
+region: "America"
+zone: "New_York"
+localeGenPath: "/etc/locale.gen"
+geoip:
+    style: "xml"
+    url:   "https://geoip.ubuntu.com/lookup"
+    selector: "TimeZone"
+
+################ modules/displaymanager.conf
+displaymanagers:
+  - sddm
+defaultDesktopEnvironment:
+    executable: "startkde"
+    desktopFile: "plasma"
+basicSetup: false
+sysconfigSetup: false
+
+################ modules/mount.conf
+extraMounts:
+    - device: proc
+      fs: proc
+      mountPoint: /proc
+    - device: sys
+      fs: sysfs
+      mountPoint: /sys
+    - device: /dev
+      mountPoint: /dev
+      options: [ bind ]
+    - device: tmpfs
+      fs: tmpfs
+      mountPoint: /run
+    - device: /run/udev
+      mountPoint: /run/udev
+      options: [ bind ]
+    - device: efivarfs
+      fs: efivarfs
+      mountPoint: /sys/firmware/efi/efivars
+      efi: true
+    - device: /run/systemd/resolve
+      mountPoint: /run/systemd/resolve
+      options: [ bind ]
+mountOptions:
+    - filesystem: default
+      options: [ defaults ]
+    - filesystem: btrfs
+      options: [ defaults, noatime, autodefrag ]
+      ssdOptions: [ discard, compress=lzo ]
+    - filesystem: ext4
+      ssdOptions: [ discard ]
+    - filesystem: jfs
+      ssdOptions: [ discard ]
+    - filesystem: xfs
+      ssdOptions: [ discard ]
+    - filesystem: swap
+      ssdOptions: [ discard ]
+
+################ modules/umount.conf
+---
+emergency: true
+
+################ autostart
+total 116
+drwxr-xr-x 2 root root  4096 Sep  8 08:38 .
+drwxr-xr-x 9 root root  4096 Sep  8 08:38 ..
+-rw-r--r-- 1 root root   193 Apr  8  2024 at-spi-dbus-bus.desktop
+-rw-r--r-- 1 root root  2211 Apr  8  2024 baloo_file.desktop
+-rw-r--r-- 1 root root   227 Apr  8  2024 geoclue-demo-agent.desktop
+-rw-r--r-- 1 root root  1670 Jan  6  2025 gmenudbusmenuproxy.desktop
+-rw-r--r-- 1 root root   165 Jul 20  2023 im-launch.desktop
+-rw-r--r-- 1 root root  2961 Jan  6  2025 kaccess.desktop
+-rw-r--r-- 1 root root 12164 Jan  6  2025 klipper.desktop
+-rw-r--r-- 1 root root  1621 Feb 21  2022 kup-daemon.desktop
+-rw-r--r-- 1 root root   301 Apr  3  2024 orca-autostart.desktop
+-rw-r--r-- 1 root root  1340 Jan 23  2025 org.kde.discover.notifier.desktop
+-rw-r--r-- 1 root root  1455 Mar 31  2024 org.kde.kdeconnect.daemon.desktop
+-rw-r--r-- 1 root root  6426 Mar  6  2024 org.kde.plasma-welcome.desktop
+-rw-r--r-- 1 root root  3280 Jan 23  2025 org.kde.plasmashell.desktop
+-rw-r--r-- 1 root root  5120 Mar 31  2024 pam_kwallet_init.desktop
+-rw-r--r-- 1 root root  5186 Apr  8  2024 polkit-kde-authentication-agent-1.desktop
+-rw-r--r-- 1 root root  6617 Mar 31  2024 powerdevil.desktop
+-rw-r--r-- 1 root root   228 Jul  7 08:06 snap-userd-autostart.desktop
+-rw-r--r-- 1 root root   191 Sep  1 18:27 spice-vdagent.desktop
+-rw-r--r-- 1 root root   173 Jan 30  2025 xdg-user-dirs-kde.desktop
+-rw-r--r-- 1 root root   250 Apr  8  2024 xdg-user-dirs.desktop
+-rw-r--r-- 1 root root  1610 Jan  6  2025 xembedsniproxy.desktop
+
+################ chaînes 'Try Kubuntu'
+work/rootfs/usr/share/doc/kubuntu-installer-prompt/README.md
+
+################ binaire de bienvenue
+work/rootfs/usr/share/applications/kubuntu-calamares.desktop
+work/rootfs/usr/share/applications/calamares-launch-oem.desktop
+
+################ applications installeur
+calamares-launch-oem.desktop
+calamares.desktop
+kubuntu-calamares.desktop
+qapt-deb-installer.desktop
+205
+
+################ SDDM
+default.conf
+kubuntu_settings.conf
+[Theme]
+Current=kubuntu
+[Theme]
+background=/usr/share/wallpapers/Next/contents/images/2560x1600.jpg
+
+################ casper.conf
+# This file should go in /etc/casper.conf
+# Supported variables are:
+# USERNAME, USERFULLNAME, HOST, BUILD_SYSTEM, FLAVOUR
+
+export USERNAME="ubuntu"
+export USERFULLNAME="Live session user"
+export HOST="ubuntu"
+export BUILD_SYSTEM="Ubuntu"
+
+# USERNAME and HOSTNAME as specified above won't be honoured and will be set to
+# flavour string acquired at boot time, unless you set FLAVOUR to any
+# non-empty string.
+
+# export FLAVOUR="Ubuntu"
+
+################ skel
+work/rootfs/etc/skel
+work/rootfs/etc/skel/.face
+work/rootfs/etc/skel/.bash_logout
+work/rootfs/etc/skel/.bashrc
+work/rootfs/etc/skel/.face.icon
+work/rootfs/etc/skel/.profile
+
+################ Desktop live
+work/rootfs/home
+work/rootfs/home/.directory
+
+################ initramfs conf
+MODULES=most
+BUSYBOX=auto
+COMPRESS=zstd
+DEVICE=
+NFSROOT=auto
+RUNSIZE=10%
+FSTYPE=auto
+
+################ locales
+ab
+ace
+ach
+af
+ak
+225
+
+################ dpkg langpacks
+ii  hunspell-en-us                                           1:2020.12.07-2                                   all          English_american dictionary for hunspell
+ii  language-pack-en                                         1:24.04+20260905                                 all          translation updates for language English
+ii  language-pack-en-base                                    1:24.04+20260905                                 all          translations for language English
+ii  libhunspell-1.7-0:amd64                                  1.7.2+really1.7.2-10build3                       amd64        spell checker and morphological analyzer (shared library)
+ii  libqt5hunspellinputmethod5:amd64                         5.15.13+dfsg-1                                   amd64        Qt virtual keyboard - helper library for Hunspell input method
+
+################ taille rootfs
+7.8G	work/rootfs
+
+################ kernel cmdline grub (extrait)
+10:	linux	/casper/vmlinuz  --- quiet splash
+15:	linux	/casper/vmlinuz nomodeset  --- quiet splash
+20:	linux	/casper/vmlinuz  --- quiet splash oem-config/enable=true
+
+################ kubuntu-installer-prompt fichiers
+/.
+/usr
+/usr/bin
+/usr/bin/kubuntu-installer-prompt
+/usr/libexec
+/usr/libexec/change-system-language
+/usr/libexec/start-kubuntu-live-env
+/usr/share
+/usr/share/doc
+/usr/share/doc/kubuntu-installer-prompt
+/usr/share/doc/kubuntu-installer-prompt/README.md
+/usr/share/doc/kubuntu-installer-prompt/changelog.gz
+/usr/share/doc/kubuntu-installer-prompt/copyright
+/usr/share/lintian
+/usr/share/lintian/overrides
+/usr/share/lintian/overrides/kubuntu-installer-prompt
+/usr/share/xsessions
+/usr/share/xsessions/kubuntu-live-environment.desktop
+
+################ README prompt
+# Kubuntu Installer Prompt
+
+This project is in beta. It presents a "Try or Install Kubuntu" screen. Eventually we want to extend this to support multiple flavors.
+
+Art assets are copyrighted as follows:
+
+* img/arrow-down.svg, img/dialog-warning.svg: Copyright (C) 2014 Uri Herrera <uri_herrera@nitrux.in> and others. LGPL-3+ license. Taken from the Breeze icon theme.
+* img/usb-drive.svg, img/hdd-drive.svg: Copyright (C) 2014 Uri Herrera <uri_herrera@nitrux.in> and others, Copyright (C) 2024 Kubuntu Contributors. LGPL-3+ license. Adapted from the Breeze icon theme.
+* img/background.png: Copyright (C) 2024 Fábio Maricato, Copyright (C) 2024 Michael Mikowski <mmikowski@kfocus.org>. CC0-1.0 Universal license. Designed for Kubuntu.
+* img/kubuntu-logo.png: Copyright (C) 2024 Kubuntu Developers <kubuntu-devel@lists.ubuntu.com>. GPL-3+ license. Adapted from the official Kubuntu artwork.
+
+All other files are licensed under the GNU General Public License version 3. Copyright (C) 2022 Lubuntu Developers <lubuntu-devel@lists.ubuntu.com>, Copyright (C) 2024 Kubuntu Developers <kubuntu-devel@lists.ubuntu.com>.
+
+## Architecture
+
+This section serves to explain how kubuntu-installer-prompt's various components work together to provide the Kubuntu ISO boot experience.
+
+1. SDDM loads.
+2. /etc/sddm.conf is read. This file has been generated (or modified?) by Casper to point to a kubuntu-live-environment.desktop X session.
+3. kubuntu-live-environment.desktop executes /bin/start-kubuntu-live-env.
+4. start-kubuntu-live-env starts kwin\_x11 and backgrounds it.
+5. start-kubuntu-live-env starts /bin/kubuntu-installer-prompt but does not background it.
+6. The installer prompt appears.
+7. The user clicks "Install Kubuntu" or "Try Kubuntu".
+8. If "Install Kubuntu" is clicked, the installer prompt executes `sudo -E calamares -D8`. The installer prompt then removes the buttons from the screen.
+9. The installer window appears on the user's screen.
+10. If Calamares closes, the installer prompt detects this and exits.
+11. When the installer prompt exits, start-kubuntu-live-env kills kwin\_x11 and runs startplasma-x11.
+12. If "Try Kubuntu" is clicked, steps 10 and 11 are executed immediately.
+
+## Translations
+
+Run the `gen_ts.sh` script after making any code modifications to ensure that the translations files are up-to-date for translators to work on.
+
+To add a new language to be translated:
+
+* Open the `gen_ts.sh` script and add the locale code for the new language to the `langList` array.
+* Run the script after doing this - a new template .ts file will be generated under `src/translations/`.
+* Next, add the new template file to the `TS_FILES` list in `CMakeLists.txt` - it will be named `src/translations/kubuntu-installer-prompt-locale_CODE.ts`, where `locale_CODE` is the locale code of the added language.
+* Finally, add a line in the src/translations.qrc resource file to include the new translation file. The line should look like `<file alias="locale_CODE">kubuntu-installer-prompt_locale_CODE.qm</file>`, where `locale_CODE` is the locale code of the added language. This line should go inside the `<qresource>` tag.
+
+################ références installer-prompt
+work/rootfs/etc/calamares/modules/packages.conf
+work/rootfs/usr/share/lintian/overrides/kubuntu-installer-prompt
+
+################ kubuntu-calamares.desktop
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Kubuntu 24.04 LTS
+Name[ar]=تثبيت كوبونتو 24.04 LTS
+Name[ca]=Instal·lar Kubuntu 24.04 LTS
+Name[da]=Installer Kubuntu 24.04 LTS
+Name[de]=Kubuntu 24.04 LTS installieren
+Name[es]=Instalar Kubuntu 24.04 LTS
+Name[fr]=Installer Kubuntu 24.04 LTS
+Name[it]=Installa Kubuntu 24.04 LTS
+Name[no]=Installer Kubuntu 24.04 LTS
+Name[pl]=Zainstaluj Kubuntu 24.04 LTS
+Name[pt]=Instalar o Kubuntu 24.04 LTS
+Name[pt_BR]=Instalar Kubuntu 24.04 LTS
+GenericName=Install Kubuntu
+GenericName[ar]=تثبيت كوبونتو
+GenericName[ca]=Instal·lar Kubuntu
+GenericName[da]=Installer Kubuntu
+GenericName[de]=Kubuntu installieren
+GenericName[es]=Instalar Kubuntu
+GenericName[fr]=Installer Kubuntu
+GenericName[it]=Installa Kubuntu
+GenericName[no]=Installer Kubuntu
+GenericName[pl]=Zainstaluj Kubuntu
+GenericName[pt]=Instalar o Kubuntu
+GenericName[pt_BR]=Instalar Kubuntu
+Exec=sudo -E /usr/bin/calamares-launch-normal
+Comment=Calamares — System Installer
+Comment[ar]=كالاماريس - مثبت النظام
+Comment[ca]=Calamares — Instal·lador del Sistema
+Comment[da]=Calamares - System installation
+Comment[de]=Calamares — System Installer
+Comment[es]=Calamares — Instalador del Sistema
+Comment[fr]=Calamares  — Installateur de votre system
+Comment[it]=Calamares — Installatore del Sistema
+Comment[no]=Calamares — System installerer
+Comment[pl]=Calamares — Instalator systemu
+Comment[pt]=Calamares — Instalador do Sistema
+Comment[pt_BR]=Calamares — Instalador do sistema
+Icon=system-software-install
+Terminal=false
+StartupNotify=true
+Categories=Qt;System;
+Keywords=installer;calamares;system;
+
+################ calamares.desktop
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install System
+GenericName=System Installer
+Keywords=calamares;system;installer;
+TryExec=calamares
+Exec=sh -c "sudo -E calamares -D6"
+Comment=Calamares — System Installer
+Icon=calamares
+Terminal=false
+StartupNotify=true
+Categories=Qt;System;
+NotShowIn=LXQt;
+X-AppStream-Ignore=true
+
+Name[ar]=تثبيت النظام 
+Icon[ar]=كالامارس
+GenericName[ar]=مثبت النظام
+Comment[ar]=كالامارس - مثبت النظام
+Name[as]=চিছটেম ইনস্তল কৰক
+Icon[as]=কেলামাৰেচ
+GenericName[as]=চিছটেম ইনস্তলাৰ
+Comment[as]=কেলামাৰেচ — চিছটেম​ ইনস্তলাৰ
+Name[ast]=Instalar el sistema
+Icon[ast]=calamares
+GenericName[ast]=Instalador del sistema
+Comment[ast]=Calamares — Instalador del sistema
+Name[az]=Sistemi Quraşdırmaq
+Icon[az]=calamares
+
+################ sddm conf.d
+--- work/rootfs/etc/sddm.conf.d/default.conf
+[Theme]
+Current=kubuntu
+--- work/rootfs/etc/sddm.conf.d/kubuntu_settings.conf
+[Theme]
+background=/usr/share/wallpapers/Next/contents/images/2560x1600.jpg
+--- /etc/sddm.conf
+
+################ shellprocess
+--- work/rootfs/etc/calamares/modules/shellprocess_add386arch.conf
+---
+dontChroot: false
+timeout: 30
+script:
+    - command: "/usr/bin/dpkg --add-architecture i386"
+--- work/rootfs/etc/calamares/modules/shellprocess_bug-LP#1829805.conf
+---
+dontChroot: false
+timeout: 30
+script:
+    - "touch ${ROOT}/boot/initrd.img-$(uname -r)"
+--- work/rootfs/etc/calamares/modules/shellprocess_fixconkeys_part1.conf
+---
+dontChroot: true
+timeout: 30
+script:
+    - /usr/libexec/fixconkeys-part1 ${ROOT}
+--- work/rootfs/etc/calamares/modules/shellprocess_fixconkeys_part2.conf
+---
+dontChroot: false
+timeout: 10800
+script:
+    - /usr/libexec/fixconkeys-part2
+--- work/rootfs/etc/calamares/modules/shellprocess_logs.conf
+---
+dontChroot: true
+timeout: 30
+script:
+    - calamares-logs-helper ${ROOT}
+--- work/rootfs/etc/calamares/modules/shellprocess_oemprep.conf
+---
+dontChroot: true
+timeout: 120
+script:
+    - "/usr/libexec/calamares-oemprep.sh ${ROOT}"
+--- work/rootfs/etc/calamares/modules/before_bootloader_context.conf
+---
+firmwareType:
+    bios:    "-/bin/true"
+    "*":
+        -    command: apt-cdrom add -m -d=/media/cdrom/
+             timeout: 10
+        -    command: sed -i '/deb http/d' /etc/apt/sources.list
+             timeout: 10
+        -    command: apt-get update
+             timeout: 10800
+        -    command: apt install -y --no-upgrade -o Acquire::gpgv::Options::=--ignore-time-conflict grub-efi-$(if grep -q 64 /sys/firmware/efi/fw_platform_size; then echo amd64-signed; else echo ia32; fi)
+             timeout: 10800
+        -    command: apt install -y --no-upgrade -o Acquire::gpgv::Options::=--ignore-time-conflict shim-signed
+             timeout: 10800
+--- work/rootfs/etc/calamares/modules/before_bootloader_mkdirs_context.conf
+---
+dontChroot: true
+timeout: 10
+firmwareType:
+    efi:
+    - -cp /cdrom/casper/vmlinuz ${ROOT}/boot/vmlinuz-$(uname -r)
+    - -mkdir -pv ${ROOT}/media/cdrom
+    - -mount --bind /cdrom ${ROOT}/media/cdrom
+    bios:
+    - -cp /cdrom/casper/vmlinuz ${ROOT}/boot/vmlinuz-$(uname -r)
+--- work/rootfs/etc/calamares/modules/pkgselect_context.conf
+---
+dontChroot: false
+timeout: 10800
+"packages.minimalButton":
+    true:
+        - "DEBIAN_FRONTEND=noninteractive apt-get -y --purge remove kmahjongg kmines kpat ksudoku skanlite skanpage okular libreoffice* kdeconnect krdc konversation neochat elisa haruna vim snapd partitionmanager usb-creator* plasma-welcome kde-config-tablet plasma-welcome"
+        - "apt-get -y autoremove"
+"packages.partyButton":
+    true:
+        - "DEBIAN_FRONTEND=noninteractive apt-get update"
+        - "DEBIAN_FRONTEND=noninteractive apt-get -y install ubuntu-restricted-addons unrar"
+"packages.updatesButton":
+    true: 
+        - "DEBIAN_FRONTEND=noninteractive apt-get update"
+        - "DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::='--force-confnew' full-upgrade"
+"packages.virtmanagerButton":
+    true: 
+        - "DEBIAN_FRONTEND=noninteractive apt-get update"
+        - "DEBIAN_FRONTEND=noninteractive apt-get -y install virt-manager"
+--- work/rootfs/etc/calamares/modules/pkgselect_snap_context.conf
+---
+dontChroot: true
+timeout: 10800
+"packages.elementButton":
+    true: "snap-seed-glue --seed ${ROOT}/var/lib/snapd/seed element-desktop"
+"packages.kritaButton":
+    true: "snap-seed-glue --seed ${ROOT}/var/lib/snapd/seed krita"
+"packages.thunderbirdButton":
+    true: "snap-seed-glue --seed ${ROOT}/var/lib/snapd/seed thunderbird"
+--- work/rootfs/etc/calamares/modules/grubcfg.conf
+overwrite: false
+defaults:
+    GRUB_ENABLE_CRYPTODISK: true
+--- work/rootfs/etc/calamares/modules/oemid.conf
+---
+batch-identifier: kubuntu-2404-${DATE}
+
+################ calamares modules installés
+automirror
+bootloader
+contextualprocess
+displaymanager
+dracut
+dracutlukscfg
+dummycpp
+dummyprocess
+dummypython
+finished
+finishedq
+fsresizer
+fstab
+grubcfg
+hostinfo
+hwclock
+initcpio
+initcpiocfg
+initramfs
+initramfscfg
+interactiveterminal
+keyboard
+keyboardq
+license
+locale
+localecfg
+localeq
+luksbootkeyfile
+luksopenswaphookcfg
+machineid
+mkinitfs
+mount
+netinstall
+networkcfg
+notesqml
+oemid
+openrcdmcryptcfg
+packagechooser
+packagechooserq
+packages
+partition
+pkgselect
+plasmalnf
+plymouthcfg
+preservefiles
+rawfs
+removeuser
+services-openrc
+services-systemd
+shellprocess
+summary
+summaryq
+tracking
+umount
+unpackfs
+users
+usersq
+welcome
+welcomeq
+zfs
+zfshostid
+
+################ lsb-release / default grub
+DISTRIB_ID=Ubuntu
+DISTRIB_RELEASE=24.04
+DISTRIB_CODENAME=noble
+DISTRIB_DESCRIPTION="Ubuntu 24.04.5 LTS"
+GRUB_DEFAULT=0
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=0
+GRUB_DISTRIBUTOR=`( . /etc/os-release; echo ${NAME:-Ubuntu} ) 2>/dev/null || echo Ubuntu`
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_CMDLINE_LINUX=""
+
+################ plymouth
+default.plymouth - auto mode
+  link best version is /usr/share/plymouth/themes/kubuntu-logo/kubuntu-logo.plymouth
+  link currently points to /usr/share/plymouth/themes/kubuntu-logo/kubuntu-logo.plymouth
+  link default.plymouth is /usr/share/plymouth/themes/default.plymouth
+  slave default.plymouth.grub is /usr/share/plymouth/themes/default.grub
+/usr/share/plymouth/themes/bgrt/bgrt.plymouth - priority 110
+/usr/share/plymouth/themes/kubuntu-logo/kubuntu-logo.plymouth - priority 150
+  slave default.plymouth.grub: /usr/share/plymouth/themes/kubuntu-logo/kubuntu-logo.grub
+
+################ casper scripts / live autologin
+05mountpoints
+12fstab
+13swap
+14locales
+15autologin
+18hostname
+19keyboard
+20xconfig
+22desktop_settings
+22sslcert
+24preseed
+25adduser
+25configure_init
+25disable_cdrom.mount
+30accessibility
+31disable_update_notifier
+33enable_apport_crashes
+34disable_kde_services
+37disable_screensaver_lubuntu
+40install_driver_updates
+40kubuntu_setup
+41apt_cdrom
+43disable_updateinitramfs
+44pk_allow_ubuntu
+45jackd2
+52gnome_initial_setup
+53disable_unattended_upgrades
+55disable_snap_refresh
+56override_nvidia_udev_rule
+57pollinate
+58server_network
+59disable_mozc_autosetup
+60_create_intaller_logdir
+61desktop_canary_tweaks
+99casperboot
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:38:    AutologinParameters="allow-guest=false\n\
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:48:        sed -i "s/\[SeatDefaults\]/\[SeatDefaults\]\n$AutologinParameters/" $LightDMCustomFile
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:53:if [ -f /root/usr/bin/sddm ]; then
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:56:        sddm_session=kubuntu-live-environment.desktop
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:59:        sddm_session=plasma.desktop
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:62:        sddm_session=lubuntu-live-environment.desktop
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:65:    cat >>/root/etc/sddm.conf <<EOF
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:66:[Autologin]
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/15autologin:68:Session=$sddm_session
+work/rootfs/usr/share/initramfs-tools/scripts/casper-bottom/25adduser:64:if [ ! -f /root/usr/bin/sddm ]; then
+
+################ kcm / kwin live user config
+
+################ xdotool/qemu-guest-agent dispo
+spice-vdagent:
+  Installed: 0.22.1-4ubuntu0.1
+  Candidate: 0.22.1-4ubuntu0.1
+  Version table:
+ *** 0.22.1-4ubuntu0.1 100
+        100 /var/lib/dpkg/status
+
+################ keyboard/locale conf
+---
+region: "America"
+zone: "New_York"
+localeGenPath: "/etc/locale.gen"
+geoip:
+    style: "xml"
+    url:   "https://geoip.ubuntu.com/lookup"
+    selector: "TimeZone"
+branding
+qml
+
+################ start-kubuntu-live-env
+#!/bin/bash
+# Starts the Kubuntu Live Environment.
+
+export XDG_SESSION_CLASS="user"
+export XDG_SESSION_DESKTOP="KDE"
+export DESKTOP_SESSION="plasma"
+export QT_STYLE_OVERRIDE="breeze"
+
+kwin_x11 &
+if [[ $(cat /proc/cmdline) =~ "oem-config/enable=true" ]]; then
+    sudo -E /usr/bin/calamares-launch-oem;
+else
+    kubuntu-installer-prompt;
+fi
+# If it exits...
+killall kwin_x11
+startplasma-x11
+
+################ xsession live
+[Desktop Entry]
+Exec=/usr/libexec/start-kubuntu-live-env
+Name=Kubuntu Live Environment
+Comment=Starts the Kubuntu Live Environment
+Type=Application
+
+################ calamares-launch-normal
+#!/bin/bash
+#
+# Launch Calamares normally.
+
+if [ -e '/etc/calamares/OEM_MODE_ACTIVATED' ]; then
+  msg="$(cat <<EOL
+The installer was previously run in OEM mode. Please reboot to reset the
+configuration and try again.
+EOL
+  )";
+  kdialog --msgbox "${msg}";
+  exit 1;
+fi
+
+export BROWSER='sudo -H -u kubuntu firefox'
+calamares -D8;
+work/rootfs/usr/bin/kubuntu-installer-prompt:   ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=ee4a39fe4c47f1e2336c876cacf2cdea6fb67855, for GNU/Linux 3.2.0, stripped
+work/rootfs/usr/libexec/start-kubuntu-live-env: Bourne-Again shell script, ASCII text executable
+
+################ change-system-language
+#!/bin/bash
+
+LANGUAGE_CODE="$1"
+COUNTRY_CODE="$2"
+LOCALE="${LANGUAGE_CODE}_${COUNTRY_CODE}.UTF-8"
+LIBREOFFICE_CODE="$3"
+ONLY_PLASMA="$4"
+
+# Special handling for language packs for Chinese
+if [[ "$LANGUAGE_CODE" == "zh" ]]; then
+    if [[ "$COUNTRY_CODE" == "CN" || "$COUNTRY_CODE" == "SG" || "$COUNTRY_CODE" == "MY" ]]; then
+        LANG_PACK_SUFFIX="zh-hans"
+    else
+        LANG_PACK_SUFFIX="zh-hant"
+    fi
+else
+    LANG_PACK_SUFFIX="$LANGUAGE_CODE"
+fi
+
+if [ -z "$ONLY_PLASMA" ]; then
+    apt-get -y install language-pack-gnome-"$LANG_PACK_SUFFIX" language-pack-kde-"$LANG_PACK_SUFFIX"
+    # Install LibreOffice language pack only if LIBREOFFICE_CODE is provided
+    # and it's not English without a specific variant
+    if [[ "$LANGUAGE_CODE" != "en" ]] || [[ "$LANGUAGE_CODE" == "en" && ( "$COUNTRY_CODE" == "GB" || "$COUNTRY_CODE" == "ZA" ) ]]; then
+        apt-get -y install libreoffice-l10n-"$LIBREOFFICE_CODE"
+    fi
+fi
+
+locale-gen "$LOCALE"
+update-locale LANGUAGE="$LOCALE" LANG="$LOCALE" LC_ALL="$LOCALE"
+
+################ sudoers live
+#
+# The default /etc/sudoers file created on installation of the
+# sudo  package now includes the directive:
+# 
+# 	@includedir /etc/sudoers.d
+# 
+# This will cause sudo to read and parse any files in the /etc/sudoers.d 
+# directory that do not end in '~' or contain a '.' character, if it
+# exists. It is not an error if the directory does not exist.
+# 
+# Note also, that because sudoers contents can vary widely, no attempt is 
+# made to add this directive to existing sudoers files on upgrade.  Feel free
+# to add the above directive to the end of your /etc/sudoers file to enable 
+# this functionality for existing installations if you wish!
+# Sudo versions older than 1.9.1 will only support the old syntax
+# #includedir. That means that the sudo versions in Debian bullseye (11)
+# and later will happily accept both @includedir and #includedir.
+#
+# Finally, please note that using the visudo command is the recommended way
+# to update sudoers content, since it protects against many failure modes.
+
+################ calamares-logs-helper + fixconkeys
+#!/bin/bash
+loadkeys "$(cat /dev/shm/fixconkeys-layout)"
+setupcon --save-only
+update-initramfs -c -k all
+rm /usr/libexec/fixconkeys-part2
+
+################ pool dans l'ISO
+EFI
+boot
+boot.catalog
+casper
+dists
+install
+md5sum.txt
+pool
+ubuntu
+main
+restricted
+universe
+720M	work/iso/pool
