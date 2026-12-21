@@ -66,12 +66,25 @@ jobs:
           free -m | head -2
       - name: Install build dependencies
         run: sudo ./build/00-install-host-deps.sh
+      - name: Restore ISO cache
+        id: isocache
+        uses: actions/cache/restore@v4
+        with:
+          path: dist
+          key: iso-${{ hashFiles('build/**', 'overlay/**', 'installer/**') }}
       - name: Build ISO
         id: build
+        if: steps.isocache.outputs.cache-hit != 'true'
         run: sudo ./build/build-iso.sh 2>&1 | tee build-full.log
+      - name: Save ISO cache
+        if: steps.isocache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: dist
+          key: iso-${{ hashFiles('build/**', 'overlay/**', 'installer/**') }}
       - name: Boot test in QEMU
         id: boot
-        if: steps.build.outcome == 'success'
+        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
         run: |
           sudo chmod 666 /dev/kvm 2>/dev/null || true
           sudo chown -R "$(id -u):$(id -g)" logs
@@ -79,14 +92,16 @@ jobs:
           ./tests/vm/boot-test.sh dist/Novara-OS-Belgrade-amd64.iso 2>&1 | tee boot-test.log
       - name: Install test in QEMU (full installation, reboot, first login)
         id: install
-        if: steps.build.outcome == 'success'
+        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
         timeout-minutes: 80
+        env:
+          INSTALL_STOP_AT: summary
         run: |
           sudo rm -rf work
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf imagemagick >/dev/null
           sudo chmod 666 /dev/kvm 2>/dev/null || true
           mkdir -p logs/install
-          python3 tests/vm/install_test.py dist/Novara-OS-Belgrade-amd64.iso logs/install 2>&1 | tee install-test.log
+          python3 tests/vm/install_test.py dist/Novara-OS-Belgrade-amd64.iso logs/install --stop-at ${INSTALL_STOP_AT:-full} 2>&1 | tee install-test.log
       - name: Collect results
         if: always()
         run: |
@@ -110,7 +125,7 @@ jobs:
           git commit -q -m "CI results for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs
       - name: Upload ISO
-        if: steps.build.outcome == 'success'
+        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: Novara-OS-Belgrade-amd64

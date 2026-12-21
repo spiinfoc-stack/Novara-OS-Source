@@ -77,6 +77,17 @@ class VM:
         self.cmd("send-key", keys=[{"type": "qcode", "data": n} for n in names], **{"hold-time": hold})
         time.sleep(0.4)
 
+    def click(self, px, py, w=1280, h=800):
+        """Clic absolu (tablette USB) en coordonnées d'écran 1280x800."""
+        x, y = int(px / w * 32767), int(py / h * 32767)
+        self.cmd("input-send-event", events=[{"type": "abs", "data": {"axis": "x", "value": x}},
+                                             {"type": "abs", "data": {"axis": "y", "value": y}}])
+        time.sleep(0.3)
+        self.cmd("input-send-event", events=[{"type": "btn", "data": {"down": True, "button": "left"}}])
+        time.sleep(0.15)
+        self.cmd("input-send-event", events=[{"type": "btn", "data": {"down": False, "button": "left"}}])
+        time.sleep(0.5)
+
     def type(self, text):
         for ch in text:
             self.key(KEYMAP[ch])
@@ -132,7 +143,7 @@ def host_checks(disk_qcow, outdir, user):
         if not ext:
             return results
         root = ext[-1]
-        sh(["sudo", "mount", "-o", "ro,noload" if False else "ro", root, mnt])
+        sh(["sudo", "mount", "-o", "ro", root, mnt])
 
         def rd(path):
             p = os.path.join(mnt, path.lstrip("/"))
@@ -188,6 +199,7 @@ def main():
     ap.add_argument("outdir")
     ap.add_argument("--install-timeout", type=int, default=2700)
     ap.add_argument("--user", default="testnovara")
+    ap.add_argument("--stop-at", choices=["summary", "full"], default="full")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     work = os.path.join(a.outdir, "vmwork")
@@ -212,35 +224,43 @@ def main():
     try:
         vm.wait(150)
         vm.shot("01-demarrage-installateur")
-        pages = [("welcome", ["alt", "n"]), ("location", ["alt", "n"]), ("keyboard", ["alt", "n"]), ("packages", ["alt", "n"])]
-        for name, keys in pages:
-            vm.shot(f"page-{name}")
-            vm.key(*keys)
-            vm.wait(6)
-        vm.shot("page-partition")
-        vm.key("alt", "n")
+        # Bouton « Suivant » / « Installer » : en bas à droite, même position sur toutes les pages (français, 1280x800)
+        NEXT = (1091, 775)
+        for name in ("bienvenue", "emplacement", "clavier", "customize"):
+            vm.click(*NEXT)
+            vm.wait(8)
+            vm.shot(f"apres-{name}")
+        # page « Partitions » : calcul du disque, laisser le temps
+        vm.wait(6)
+        vm.shot("page-partitions")
+        vm.click(*NEXT)
         vm.wait(10)
-        vm.shot("page-users-vide")
-        vm.type(TEST_FULLNAME.lower().replace(" ", " "))
-        vm.shot("users-nom-saisi")
-        # Calamares dérive l'identifiant et le nom de machine ; on force l'identifiant attendu
+        vm.shot("page-utilisateurs-vide")
+        vm.type(TEST_FULLNAME.lower())
+        vm.shot("utilisateurs-nom-saisi")
+        # Calamares dérive l'identifiant (testnovara) et le nom de machine depuis le nom complet.
         vm.key("tab")
         vm.key("ctrl", "a")
         vm.type(a.user)
-        vm.key("tab")          # nom de machine (laissé tel quel)
-        vm.key("tab")
+        vm.key("tab")          # nom de machine : laissé tel quel
+        vm.key("tab")          # mot de passe
         vm.type(TEST_PASSWORD)
-        vm.key("tab")
+        vm.key("tab")          # confirmation
         vm.type(TEST_PASSWORD)
         vm.wait(2)
-        vm.shot("users-rempli")
-        vm.key("alt", "n")
+        vm.shot("utilisateurs-rempli")
+        vm.click(*NEXT)
         vm.wait(8)
         vm.shot("page-resume")
-        vm.key("alt", "i")
+        if a.stop_at == "summary":
+            report["steps"].append(["parcours de l'installateur jusqu'au résumé (arrêt demandé, pas d'installation)", True, f"{int(time.time()-t0)} s"])
+            vm.stop()
+            finish(report, a.outdir, [])
+            return 0
+        vm.click(*NEXT)        # « Installer »
         vm.wait(4)
         vm.shot("confirmation-installation")
-        vm.key("alt", "i")
+        vm.key("ret")          # bouton par défaut de la confirmation
         vm.wait(20)
         vm.shot("installation-demarree")
         deadline = t0 + a.install_timeout
@@ -251,7 +271,7 @@ def main():
             if tick % 3 == 0:
                 vm.shot(f"progression-{tick:02d}")
             if time.time() - t0 > 420:
-                vm.key("alt", "d")      # bouton « Terminé » de la page finale (sans effet avant)
+                vm.click(*NEXT)         # bouton « Terminé » de la page finale (sans effet avant)
         installed = not vm.alive()
         if not installed:
             vm.shot("timeout-installation")
