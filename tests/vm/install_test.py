@@ -321,13 +321,21 @@ def main():
         expect("Installer", "installation lancée")
         deadline = t0 + a.install_timeout
         tick = 0
+        failed_early = False
         while vm.alive() and time.time() < deadline:
             vm.wait(60)
             tick += 1
-            if tick % 3 == 0:
-                vm.shot(f"progression-{tick:02d}")
-            if time.time() - t0 > 420:
-                vm.click(*NEXT)         # bouton « Terminé » de la page finale (sans effet avant)
+            vm.shot(f"progression-{tick:02d}")
+            if vm.page == PAGES.index("Terminer"):
+                vm.click(1217, 775)     # bouton « Terminé » (redémarrer maintenant) ; en cas d'échec, ferme Calamares
+                vm.wait(60)
+                if vm.alive():
+                    # Calamares a quitté sans redémarrage : l'installation a échoué ; ses journaux sont dans live-logs/
+                    failed_early = True
+                    vm.shot("echec-installation")
+                    vm.wait(30)
+                    print("[install] journaux live :", os.listdir(os.path.join(a.outdir, "live-logs")), flush=True)
+                break
         installed = not vm.alive()
         if not installed:
             vm.shot("timeout-installation")
