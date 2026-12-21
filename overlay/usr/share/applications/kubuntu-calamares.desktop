@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install Novara OS Belgrade
+Name[fr]=Installer Novara OS Belgrade
+GenericName=System Installer
+GenericName[fr]=Installateur du système
+Comment=Install Novara OS Belgrade on this computer
+Comment[fr]=Installer Novara OS Belgrade sur cet ordinateur
+Exec=sudo -E /usr/bin/calamares-launch-normal
+Icon=novara-logo
+Terminal=false
+StartupNotify=true
+Categories=Qt;System;

@@ -74,7 +74,8 @@ def install(pkg: Package) -> Result:
     if pkg.kind == "apt":
         if not valid_apt_name(pkg.name):
             return Result(False, 2, "", "nom de paquet invalide")
-        return run(["pkexec", "apt-get", "install", "-y", "--", pkg.name], timeout=3600)
+        from .admin_core import helper
+        return helper("apt-install", pkg.name, timeout=3600)
     if not valid_flatpak_id(pkg.name):
         return Result(False, 2, "", "identifiant Flatpak invalide")
     return run(["flatpak", "install", "-y", "--noninteractive", FLATHUB, pkg.name], timeout=3600)
@@ -85,7 +86,8 @@ def remove(pkg: Package) -> Result:
     if pkg.kind == "apt":
         if not valid_apt_name(pkg.name):
             return Result(False, 2, "", "nom de paquet invalide")
-        return run(["pkexec", "apt-get", "remove", "-y", "--", pkg.name], timeout=3600)
+        from .admin_core import helper
+        return helper("apt-remove", pkg.name, timeout=3600)
     if not valid_flatpak_id(pkg.name):
         return Result(False, 2, "", "identifiant Flatpak invalide")
     return run(["flatpak", "uninstall", "-y", "--noninteractive", pkg.name], timeout=3600)

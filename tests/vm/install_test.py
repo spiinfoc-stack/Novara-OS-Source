@@ -122,26 +122,32 @@ class VM:
                 self.proc.kill()
 
 
-SIDEBAR_ROWS = [102, 142, 182, 222, 262, 302, 342, 382, 422]
-PAGES = ["Bienvenue", "Emplacement", "Clavier", "Customize", "Partitions", "Utilisateurs", "Résumé", "Installer", "Terminer"]
+PAGES = ["Bienvenue", "Emplacement", "Clavier", "Partitions", "Utilisateurs", "Résumé", "Installer", "Terminer"]
 
 
 def sidebar_page(ppm_path):
-    """Retourne l'index de la page surlignée dans la barre latérale de Calamares (None si introuvable)."""
+    """Index de l'étape en cours d'après la barre latérale Novara (rail vertical + point central rose de l'étape courante).
+
+    Colonne x=32 : le cœur de l'étape courante est rose clair (255,77,141) ; le haut du rail rempli marque le premier point.
+    """
     try:
         data = open(ppm_path, "rb").read()
-        magic, dims, _maxv, pix = data.split(b"\n", 3)
+        _magic, dims, _maxv, pix = data.split(b"\n", 3)
         w, h = (int(v) for v in dims.split())
     except (OSError, ValueError):
         return None
-    for idx, y in enumerate(SIDEBAR_ROWS):
-        if y >= h:
-            continue
-        o = (y * w + 20) * 3
+    core, fill = [], []
+    for y in range(80, min(h, 760)):
+        o = (y * w + 32) * 3
         r, g, b = pix[o], pix[o + 1], pix[o + 2]
-        if r > 180 and g < 90 and 50 < b < 140:
-            return idx
-    return None
+        if r >= 245 and 60 <= g <= 100 and 110 <= b <= 170:
+            core.append(y)
+        if r >= 200 and g < 70:
+            fill.append(y)
+    if not core or not fill:
+        return None
+    yc = sum(core) / len(core)
+    return max(0, round((yc - (min(fill) + 5.5)) / 46))
 
 
 def find_ovmf():
@@ -287,13 +293,13 @@ def main():
                 sys.exit(1)
 
         expect("Bienvenue", "démarrage direct sur l'installateur Novara")
-        for target in ("Emplacement", "Clavier", "Customize", "Partitions"):
+        for target in ("Emplacement", "Clavier", "Partitions"):
             vm.click(*NEXT)
             vm.wait(8)
             vm.shot(f"page-{target.lower()}")
             expect(target, "navigation")
         vm.wait(6)
-        vm.click(206, 74)       # case « Effacer le disque »
+        vm.click(343, 65)       # libellé « Effacer le disque »
         vm.wait(4)
         vm.shot("partitions-effacer-le-disque")
         vm.click(*NEXT)

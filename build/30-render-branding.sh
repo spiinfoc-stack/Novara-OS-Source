@@ -13,7 +13,7 @@ log "Logo et icônes"
 for s in 16 22 32 48 64 128 256 512; do
   rsvg-convert -w "${s}" -h "${s}" "${SRC}/novara-logo.svg" -o "${OUT}/icons/novara-${s}.png"
 done
-rsvg-convert -w 512 "${SRC}/novara-logo-white.svg" -o "${OUT}/plymouth/logo.png"
+rsvg-convert -w 150 "${SRC}/novara-logo-white.svg" -o "${OUT}/plymouth/logo.png"
 
 log "Fonds d'écran"
 rsvg-convert -w 1920 -h 1080 "${SRC}/wallpaper-burgundy.svg" -o "${OUT}/wallpapers/novara-1920x1080.png"
@@ -23,10 +23,9 @@ cp "${OUT}/wallpapers/novara-1920x1080.png" "${OUT}/sddm/background.png"
 log "Images de l'installateur (logo, icône, accueil, diaporama)"
 rsvg-convert -w 256 -h 256 "${SRC}/novara-logo.svg" -o "${OUT}/installer/logo.png"
 rsvg-convert -w 64 -h 64 "${SRC}/novara-logo.svg" -o "${OUT}/installer/icon.png"
-rsvg-convert -w 420 -h 420 "${SRC}/novara-logo.svg" -o "${OUT}/installer/welcome.png"
+rsvg-convert -w 240 -h 240 "${SRC}/novara-logo.svg" -o "${OUT}/installer/welcome.png"
 for n in 1 2 3; do rsvg-convert -w 1280 -h 720 "${SRC}/installer/slide${n}.svg" -o "${OUT}/installer/slide${n}.png"; done
 
-log "Indicateur de chargement Plymouth (points animés)"
-convert -size 24x24 xc:none -fill "rgba(255,255,255,0.25)" -draw "circle 12,12 12,4" "${OUT}/plymouth/dot-off.png"
-convert -size 24x24 xc:none -fill "#e0245e" -draw "circle 12,12 12,4" "${OUT}/plymouth/dot-on.png"
+log "Indicateur de chargement Plymouth (cercle tournant : petits points blancs)"
+convert -size 12x12 xc:none -fill "#ffffff" -draw "circle 6,6 6,1" "${OUT}/plymouth/spin-dot.png"
 log "Branding généré dans ${OUT}"

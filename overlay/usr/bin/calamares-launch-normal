@@ -1,0 +1,8 @@
+#!/bin/bash
+# Lanceur de l'installateur Novara OS Belgrade (remplace celui de Kubuntu : plus de mode debug, donc plus de bouton « Debug »).
+if [ -e '/etc/calamares/OEM_MODE_ACTIVATED' ]; then
+  kdialog --msgbox "L'installateur a déjà été lancé en mode OEM. Redémarrez pour recommencer. / The installer was previously run in OEM mode. Please reboot to try again."
+  exit 1
+fi
+export BROWSER='sudo -H -u kubuntu firefox'
+exec calamares

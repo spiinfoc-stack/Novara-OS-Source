@@ -43,9 +43,11 @@ def check_updates() -> tuple[list[Update], str]:
 
 def refresh_indexes() -> Result:
     """Actualise les index apt (demande une authentification polkit)."""
-    return run(["pkexec", "apt-get", "update"], timeout=600)
+    from .admin_core import helper
+    return helper("apt-update", timeout=600)
 
 
 def apply_updates() -> Result:
     """Installe les mises à jour. Volontairement `upgrade` (jamais dist-upgrade ni autoremove)."""
-    return run(["pkexec", "apt-get", "-y", "upgrade"], timeout=3600)
+    from .admin_core import helper
+    return helper("apt-upgrade", timeout=3600)

@@ -63,6 +63,9 @@ rm -f /etc/sddm.conf.d/10-novara.conf
 echo "== Calamares : branding Novara (les autres modules de Kubuntu sont conservés) =="
 if [[ -f /etc/calamares/settings.conf ]]; then
   sed -i -E 's/^branding:.*/branding: novara/' /etc/calamares/settings.conf
+  # Page « Customize » (pkgselect) de Kubuntu : non traduite, opérations réseau/snap propres à Kubuntu -> retirée.
+  sed -i -E '/^\s*- pkgselect\s*$/d; /contextualprocess@pkgselect_action/d; /contextualprocess@pkgselect_snap_action/d' /etc/calamares/settings.conf
+  if grep -q pkgselect /etc/calamares/settings.conf; then echo "ERREUR : pkgselect encore présent" >&2; grep -n pkgselect /etc/calamares/settings.conf >&2; fi
   # NB : unpackfs.conf pointe déjà vers /cdrom/casper/filesystem.squashfs (point de montage de casper) : à ne pas modifier.
   grep -n 'source' /etc/calamares/modules/unpackfs.conf || true
 else

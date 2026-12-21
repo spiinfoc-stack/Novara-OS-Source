@@ -22,11 +22,14 @@ images:
     productIcon:         "icon.png"
     productWelcome:      "welcome.png"
 
+sidebar:                 qml
+navigation:              widget
+
 slideshow:               "show.qml"
 slideshowAPI:            2
 
 style:
-   SidebarBackground:        "#14060d"
-   SidebarText:              "#f5eef2"
+   SidebarBackground:        "#070507"
+   SidebarText:              "#ece4e8"
    SidebarTextCurrent:       "#ffffff"
    SidebarBackgroundCurrent: "#e0245e"

@@ -1,0 +1,115 @@
+#!/usr/bin/python3
+"""Assistant d'administration de Novara OS, exécuté en root par pkexec (polkit : action org.novara.admin).
+
+Il n'accepte qu'une liste fermée de sous-commandes, chacune avec des arguments validés strictement. Aucun shell n'est utilisé.
+Les mots de passe sont lus sur l'entrée standard et ne sont jamais écrits dans les journaux.
+"""
+import os
+import pwd
+import re
+import subprocess
+import sys
+
+USER_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+UNIT_RE = re.compile(r"^[A-Za-z0-9@_.:-]{1,100}\.(service|timer|socket)$")
+PORT_RE = re.compile(r"^[0-9]{1,5}(/(tcp|udp))?$")
+PROTECTED_UNITS = {"dbus.service", "systemd-logind.service", "systemd-journald.service", "polkit.service", "sddm.service", "systemd-udevd.service"}
+RESERVED = {"root", "daemon", "bin", "sys", "sync", "games", "man", "lp", "mail", "news", "uucp", "proxy", "www-data", "nobody", "sudo", "admin"}
+ENV = dict(os.environ, DEBIAN_FRONTEND="noninteractive", PATH="/usr/sbin:/usr/bin:/sbin:/bin", LC_ALL="C.UTF-8")
+
+
+def die(msg: str, code: int = 2):
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def run(cmd, stdin=None):
+    p = subprocess.run(cmd, input=stdin, text=True, env=ENV)
+    sys.exit(p.returncode)
+
+
+def need_user(name: str, must_exist: bool = True) -> int:
+    if not USER_RE.match(name or "") or name in RESERVED:
+        die("nom d'utilisateur invalide")
+    try:
+        uid = pwd.getpwnam(name).pw_uid
+    except KeyError:
+        if must_exist:
+            die("utilisateur inexistant")
+        return -1
+    if uid < 1000 or uid >= 60000:
+        die("compte système protégé")
+    return uid
+
+
+def main(argv):
+    if os.geteuid() != 0:
+        die("doit être lancé par pkexec", 1)
+    if len(argv) < 2:
+        die("usage : novara-admin-helper <commande> [arguments]")
+    cmd, args = argv[1], argv[2:]
+    if cmd == "ufw-enable" and not args:
+        run(["ufw", "--force", "enable"])
+    if cmd == "ufw-disable" and not args:
+        run(["ufw", "disable"])
+    if cmd in ("ufw-allow", "ufw-deny", "ufw-delete-allow") and len(args) == 1 and PORT_RE.match(args[0]) and 1 <= int(args[0].split("/")[0]) <= 65535:
+        if cmd == "ufw-allow":
+            run(["ufw", "allow", args[0]])
+        if cmd == "ufw-deny":
+            run(["ufw", "deny", args[0]])
+        run(["ufw", "delete", "allow", args[0]])
+    if cmd == "ufw-status" and not args:
+        run(["ufw", "status", "verbose"])
+    if cmd == "apt-update" and not args:
+        run(["apt-get", "update"])
+    if cmd == "apt-upgrade" and not args:
+        run(["apt-get", "-y", "-o", "Dpkg::Options::=--force-confold", "upgrade"])
+    if cmd == "apt-fix" and not args:
+        subprocess.run(["dpkg", "--configure", "-a"], env=ENV)
+        run(["apt-get", "-y", "-f", "install"])
+    if cmd == "apt-install" and len(args) == 1 and re.match(r"^[a-z0-9][a-z0-9+.-]{1,100}$", args[0]):
+        run(["apt-get", "-y", "install", args[0]])
+    if cmd == "apt-remove" and len(args) == 1 and re.match(r"^[a-z0-9][a-z0-9+.-]{1,100}$", args[0]):
+        run(["apt-get", "-y", "remove", args[0]])
+    if cmd == "grub-update" and not args:
+        run(["update-grub"])
+    if cmd == "network-restart" and not args:
+        run(["systemctl", "restart", "NetworkManager.service"])
+    if cmd == "service-restart" and len(args) == 1 and UNIT_RE.match(args[0]) and args[0] not in PROTECTED_UNITS:
+        run(["systemctl", "restart", args[0]])
+    if cmd == "service-stop" and len(args) == 1 and UNIT_RE.match(args[0]) and args[0] not in PROTECTED_UNITS:
+        run(["systemctl", "stop", args[0]])
+    if cmd == "journal-full" and not args:
+        run(["journalctl", "-b", "-p", "warning", "-n", "500", "--no-pager"])
+    if cmd == "user-add" and len(args) == 2 and args[1] in ("user", "admin"):
+        need_user(args[0], must_exist=False)
+        try:
+            pwd.getpwnam(args[0])
+            die("l'utilisateur existe déjà")
+        except KeyError:
+            pass
+        pw = sys.stdin.readline().rstrip("\n")
+        if len(pw) < 8:
+            die("mot de passe trop court")
+        groups = "adm,cdrom,dip,plugdev,lpadmin" + (",sudo" if args[1] == "admin" else "")
+        r = subprocess.run(["useradd", "-m", "-s", "/bin/bash", "-G", groups, args[0]], env=ENV)
+        if r.returncode:
+            sys.exit(r.returncode)
+        run(["chpasswd"], stdin=f"{args[0]}:{pw}\n")
+    if cmd == "user-passwd" and len(args) == 1:
+        need_user(args[0])
+        pw = sys.stdin.readline().rstrip("\n")
+        if len(pw) < 8:
+            die("mot de passe trop court")
+        run(["chpasswd"], stdin=f"{args[0]}:{pw}\n")
+    if cmd == "user-del" and len(args) in (1, 2) and (len(args) == 1 or args[1] == "--remove-home"):
+        uid = need_user(args[0])
+        caller = os.environ.get("PKEXEC_UID")
+        if caller and int(caller) == uid:
+            die("impossible de supprimer son propre compte")
+        run(["userdel"] + (["-r"] if len(args) == 2 else []) + [args[0]])
+    die(f"commande ou arguments refusés : {cmd}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

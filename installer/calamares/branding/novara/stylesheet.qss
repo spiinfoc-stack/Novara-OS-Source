@@ -1,21 +1,21 @@
-/* Thème Novara pour l'installateur : bordeaux profond, accent cramoisi/magenta */
-QWidget { background-color: #1e0914; color: #f5eef2; font-size: 14px; }
+/* Installateur Novara OS Belgrade : sobre, très sombre, accent cramoisi en dégradé */
+QWidget { background-color: #0a0709; color: #ece4e8; font-size: 14px; }
 QLabel { background: transparent; }
-QPushButton { background-color: #341022; border: 1px solid #5a1a3a; border-radius: 10px; padding: 8px 18px; color: #f5eef2; }
-QPushButton:hover { background-color: #e0245e; border-color: #e0245e; color: #ffffff; }
-QPushButton:default { border-color: #e0245e; }
-QPushButton:disabled { background-color: #2a0e1c; color: #8a7480; border-color: #3a1428; }
-QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox { background-color: #160610; border: 1px solid #4a1630; border-radius: 8px; padding: 6px; color: #f5eef2; selection-background-color: #e0245e; }
+QPushButton { background-color: #17101a; border: 1px solid #2c1c28; border-radius: 10px; padding: 9px 22px; color: #ece4e8; }
+QPushButton:hover { background-color: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #e0245e, stop:1 #a01a63); border-color: #e0245e; color: #ffffff; }
+QPushButton:default { background-color: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #c81e55, stop:1 #7a1650); border-color: #e0245e; color: #ffffff; }
+QPushButton:disabled { background-color: #100b12; color: #6b5a64; border-color: #1c1219; }
+QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox { background-color: #0f0a0e; border: 1px solid #2c1c28; border-radius: 8px; padding: 7px; color: #ece4e8; selection-background-color: #c81e55; }
 QLineEdit:focus, QComboBox:focus { border: 1px solid #e0245e; }
-QComboBox QAbstractItemView, QListView, QTreeView, QTableView { background-color: #160610; border: 1px solid #4a1630; color: #f5eef2; selection-background-color: #e0245e; selection-color: #ffffff; alternate-background-color: #1e0a16; }
-QHeaderView::section { background-color: #341022; color: #f5eef2; border: 0; padding: 6px; }
+QComboBox QAbstractItemView, QListView, QTreeView, QTableView { background-color: #0f0a0e; border: 1px solid #2c1c28; color: #ece4e8; selection-background-color: #c81e55; selection-color: #ffffff; alternate-background-color: #130c11; }
+QHeaderView::section { background-color: #17101a; color: #ece4e8; border: 0; padding: 6px; }
 QCheckBox::indicator, QRadioButton::indicator { width: 16px; height: 16px; }
 QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #e0245e; border: 2px solid #ffffff; border-radius: 4px; }
-QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked { background-color: #160610; border: 2px solid #5a1a3a; border-radius: 4px; }
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked { background-color: #0f0a0e; border: 2px solid #3a2634; border-radius: 4px; }
 QRadioButton::indicator { border-radius: 8px; }
-QProgressBar { background-color: #160610; border: 1px solid #4a1630; border-radius: 8px; text-align: center; color: #ffffff; }
-QProgressBar::chunk { background-color: #e0245e; border-radius: 7px; }
-QScrollBar:vertical { background: #160610; width: 12px; }
-QScrollBar::handle:vertical { background: #5a1a3a; border-radius: 6px; min-height: 24px; }
-QToolTip { background-color: #341022; color: #f5eef2; border: 1px solid #e0245e; }
-QDialog, QMessageBox { background-color: #1e0914; }
+QProgressBar { background-color: #130c11; border: 0; border-radius: 4px; text-align: center; color: #ffffff; max-height: 8px; }
+QProgressBar::chunk { background-color: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #e0245e, stop:1 #8e2de2); border-radius: 4px; }
+QScrollBar:vertical { background: #0f0a0e; width: 10px; }
+QScrollBar::handle:vertical { background: #3a2634; border-radius: 5px; min-height: 24px; }
+QToolTip { background-color: #17101a; color: #ece4e8; border: 1px solid #e0245e; }
+QDialog, QMessageBox { background-color: #0a0709; }
