@@ -9,7 +9,7 @@ import os
 import signal
 import sys
 
-from PyQt5.QtCore import QObject, Qt, QThread, QTimer, pyqtClassInfo, pyqtSignal, pyqtSlot
+from PyQt5.QtCore import QObject, Qt, QThread, QTimer, Q_CLASSINFO, pyqtSignal, pyqtSlot
 from PyQt5.QtGui import QColor, QIcon
 from PyQt5.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
@@ -943,9 +943,10 @@ class Toast(QWidget):
         self.show()
 
 
-@pyqtClassInfo("D-Bus Interface", "org.novara.Notifications")
 class NotificationService(QObject):
     """Service D-Bus de session `org.novara.Notifications` : méthode Send(niveau, titre, texte, application) -> id."""
+
+    Q_CLASSINFO("D-Bus Interface", "org.novara.Notifications")
 
     def __init__(self):
         super().__init__()
