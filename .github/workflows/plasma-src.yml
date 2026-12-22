@@ -10,8 +10,10 @@ jobs:
     steps:
       - run: |
           mkdir d && cd d
-          apt-get download plasma-workspace plasma-desktoptheme sddm-theme-breeze kde-config-sddm plasma-workspace-data 2>&1 | tail -3 || true
-          for f in *.deb; do dpkg-deb -x "$f" x; done
+          sudo apt-get update -qq
+          for p in plasma-workspace plasma-workspace-data plasma-desktoptheme sddm-theme-breeze; do apt-get download $p || true; done
+          ls
+          for f in *.deb; do dpkg-deb -x "$f" x || true; done
           mkdir -p ../out
           cp -r x/usr/share/plasma/look-and-feel ../out/laf 2>/dev/null || true
           cp -r x/usr/share/plasma/desktoptheme/default/widgets/panel-background.svg* ../out/ 2>/dev/null || true
