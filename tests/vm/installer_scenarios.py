@@ -57,9 +57,10 @@ def run(name, iso, out, disk, net):
                 vm.key("ret"); vm.wait(4); vm.shot("table-creee")
                 vm.click(260, 199); vm.wait(2); vm.shot("ligne-choisie"); vm.click(1003, 657); vm.wait(4); vm.shot("dialogue-creer")
                 vm.click(470, 130); vm.key("ctrl", "q"); vm.key("home"); vm.key("shift", "end"); vm.type("512"); vm.wait(1); vm.shot("taille-512")
-                vm.click(457, 239); vm.wait(2); vm.type("fat3"); vm.key("ret"); vm.wait(2); vm.shot("fat32-choisi")
-                vm.click(700, 328); vm.wait(2); vm.shot("liste-points-montage")
-                vm.key("down"); vm.key("down"); vm.wait(1); vm.shot("points-montage-down2")
+                vm.click(457, 239); vm.wait(2); vm.key("down"); vm.key("down"); vm.key("down"); vm.key("ret"); vm.wait(2); vm.shot("fat32-choisi")
+                vm.click(700, 328); vm.wait(2)
+                for i in range(3, 8):
+                    vm.key("down"); vm.wait(1); vm.shot(f"montage-down{i}")
                 res.append(("calibrage éditeur manuel (captures)", vm.alive(), ""))
             if name == "manual":
                 vm.wait(5); vm.click(*MANUAL); vm.wait(4); vm.shot("manuel-choisi")
