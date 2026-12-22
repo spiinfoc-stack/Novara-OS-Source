@@ -72,7 +72,7 @@ chk http-ubuntu-archive python3 -c '
 import urllib.request as u, time
 for i in range(3):
     try:
-        assert u.urlopen("http://archive.ubuntu.com/ubuntu/", timeout=30).status == 200; break
+        assert u.urlopen(u.Request("http://archive.ubuntu.com/ubuntu/dists/noble/Release", headers={"User-Agent": "Novara-test"}), timeout=30).status == 200; break
     except Exception as e:
         err = repr(e); time.sleep(5)
 else:

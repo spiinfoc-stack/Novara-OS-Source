@@ -1,0 +1,22 @@
+name: Calamares source excerpt
+on:
+  push:
+    paths: ['ci/calamares-src.trigger']
+permissions:
+  contents: write
+jobs:
+  src:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          mkdir s && cd s && apt-get source --download-only calamares >/dev/null 2>&1 || true
+          dpkg-source -x *.dsc src >/dev/null 2>&1 || true
+          mkdir -p ../out
+          f=$(find . -name ResultsListWidget.cpp | head -1)
+          [ -n "$f" ] && cp "$f" ../out/ResultsListWidget.cpp
+          cd ../out && ls > LIST.txt
+      - run: |
+          cd out && git init -q -b ci-calamares && git config user.name gha && git config user.email a@b.c
+          git add -A && git commit -qm src && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-calamares
