@@ -1,0 +1,22 @@
+name: Plasma look-and-feel excerpt
+on:
+  push:
+    paths: ['ci/plasma-src.trigger']
+permissions:
+  contents: write
+jobs:
+  src:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          mkdir d && cd d
+          apt-get download plasma-workspace plasma-desktoptheme sddm-theme-breeze kde-config-sddm plasma-workspace-data 2>&1 | tail -3 || true
+          for f in *.deb; do dpkg-deb -x "$f" x; done
+          mkdir -p ../out
+          cp -r x/usr/share/plasma/look-and-feel ../out/laf 2>/dev/null || true
+          cp -r x/usr/share/plasma/desktoptheme/default/widgets/panel-background.svg* ../out/ 2>/dev/null || true
+          cp -r x/usr/share/sddm/themes ../out/sddm 2>/dev/null || true
+          cd ../out && find . -type f | head -300 > LIST.txt
+      - run: |
+          cd out && git init -q -b ci-plasma && git config user.name gha && git config user.email a@b.c
+          git add -A && git commit -qm src && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-plasma
