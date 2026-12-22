@@ -31,6 +31,7 @@ export PID USER_NAME UIDN
 
 echo "=====MESURES : démarrage ====="
 systemd-analyze time
+echo "MEASURE boot_time $(systemd-analyze time | head -1 | sed 's/.*= *//')"
 systemd-analyze blame | head -12
 echo "=====MESURES : mémoire au repos (bureau ouvert)====="
 free -m
@@ -45,6 +46,7 @@ echo "MEASURE rootfs_used $(df -h / | awk 'NR==2{print $3" / "$2}')"
 
 echo "=====SYSTÈME====="
 chk os-release grep -q "Novara OS Belgrade" /etc/os-release
+echo "systemd state: $(systemctl is-system-running)"
 chk systemd-running bash -c 'systemctl is-system-running | grep -Eq "running|degraded"'
 echo "failed units: $(systemctl --failed --no-legend | tr '\n' ' ')"
 chk ufw-active bash -c 'ufw status | grep -qi "active\|actif"'
@@ -66,7 +68,7 @@ chk nm-running systemctl is-active --quiet NetworkManager
 nmcli -t general; nmcli -t device; ip -br addr
 chk network-ip bash -c 'ip -4 route | grep -q default'
 chk dns-resolves getent hosts archive.ubuntu.com
-chk http-ubuntu-archive bash -c 'curl -sI --max-time 15 http://archive.ubuntu.com/ubuntu/ | head -1 | grep -q " 200\| 30"'
+chk http-ubuntu-archive python3 -c 'import urllib.request as u; r = u.urlopen("http://archive.ubuntu.com/ubuntu/", timeout=20); assert r.status == 200'
 chk sysinfo-nmcli U python3 -c 'from novara import sysinfo; assert sysinfo.collect()["network"]'
 
 echo "=====SON====="
@@ -156,6 +158,10 @@ chk devtools-journal U python3 -c 'from novara import admin_core as a; assert a.
 chk services-list U python3 -c 'from novara import admin_core as a; assert any(s["unit"] == "NetworkManager.service" for s in a.list_services())'
 
 echo "=====MESURES : profil Performances====="
+# fermer les applications ouvertes pendant les tests pour que la comparaison Équilibré/Performances soit équitable
+pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|control-center|security|monitor|files|notifications|devtools|users|recovery|updater|store|sysinfo|welcome)' || true
+sleep 15
+echo "MEASURE mem_used_mb_balanced_after_apps $(free -m | awk '/^Mem:/{print $3}')"
 U python3 -c "
 from novara import themes
 res = themes.apply_profile('performance', False, False)

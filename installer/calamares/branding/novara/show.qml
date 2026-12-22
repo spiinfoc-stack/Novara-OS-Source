@@ -12,19 +12,27 @@ Presentation {
         onTriggered: presentation.goToNextSlide()
     }
 
+    // Fond sombre plus grand que la zone visible : aucune bande blanche, quelle que soit la taille donnée par Calamares.
+    Rectangle {
+        z: -100
+        anchors.centerIn: parent
+        width: parent.width * 2
+        height: parent.height * 2
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#0a0709" }
+            GradientStop { position: 1.0; color: "#1a0a14" }
+        }
+    }
+
     Component {
         id: framed
-        Rectangle {
+        Item {
             property alias src: pic.source
             anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#0a0709" }
-                GradientStop { position: 1.0; color: "#1a0a14" }
-            }
             Rectangle {
                 id: frame
                 anchors.centerIn: parent
-                width: Math.min(parent.width * 0.74, parent.height * 0.74 * 16 / 9)
+                width: Math.min(640, parent.width * 0.62)
                 height: width * 9 / 16
                 color: "#050305"
                 radius: 10

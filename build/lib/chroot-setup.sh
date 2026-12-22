@@ -124,3 +124,6 @@ sed -i 's/^# *fr_FR.UTF-8/fr_FR.UTF-8/; s/^# *en_US.UTF-8/en_US.UTF-8/' /etc/loc
 locale-gen fr_FR.UTF-8 en_US.UTF-8 2>/dev/null || true
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
 chmod 0755 /usr/libexec/novara-admin-helper /usr/bin/novara-* /usr/bin/calamares-launch-normal
+# Session live et nouveaux comptes : palette sombre Novara dès le départ (l'installateur Calamares en hérite : texte clair sur fond sombre)
+mkdir -p /etc/skel/.config
+cp -f /usr/share/color-schemes/Novara.colors /etc/skel/.config/kdeglobals

@@ -295,7 +295,8 @@ def main():
             "-drive", f"if=pflash,format=raw,unit=1,file={vars_}",
             "-drive", f"file={disk},format=raw,if=virtio",
             "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
-            "-device", "virtio-vga", "-device", "qemu-xhci", "-device", "usb-tablet"]
+            "-device", "virtio-vga", "-device", "qemu-xhci", "-device", "usb-tablet",
+            "-audiodev", "none,id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0"]
     os.makedirs(os.path.join(a.outdir, "live-logs"), exist_ok=True)
     base += ["-virtfs", f"local,path={os.path.abspath(os.path.join(a.outdir, 'live-logs'))},mount_tag=novlogs,security_model=none,id=novlogs"]
     report = {"steps": [], "start": time.strftime("%Y-%m-%d %H:%M:%S")}

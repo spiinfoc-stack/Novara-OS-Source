@@ -48,7 +48,8 @@ fi
 log "Menu GRUB Novara"
 write_grub_menu() {
   cat <<'GRUBEOF'
-set timeout=10
+set timeout=1
+set timeout_style=hidden
 set default=0
 loadfont unicode
 set menu_color_normal=light-magenta/black
