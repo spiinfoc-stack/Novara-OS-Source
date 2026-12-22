@@ -1,0 +1,113 @@
+# Rapport du test d'installation
+
+- OK    page « Bienvenue » atteinte (démarrage direct sur l'installateur Novara) page détectée : Bienvenue
+- OK    page « Emplacement » atteinte (navigation) page détectée : Emplacement
+- OK    page « Clavier » atteinte (navigation) page détectée : Clavier
+- OK    page « Partitions » atteinte (navigation) page détectée : Partitions
+- OK    page « Utilisateurs » atteinte (partitionnement accepté) page détectée : Utilisateurs
+- OK    page « Résumé » atteinte (compte utilisateur accepté) page détectée : Résumé
+- OK    page « Installer » atteinte (installation lancée) page détectée : Installer
+- OK    installation terminée et redémarrage demandé (QEMU quitte) 514 s
+- OK    disque installé démarre sans l'ISO (captures prises) 264 s
+- OK    tests fonctionnels dans la VM terminés (82 contrôles) 
+- OK    partition EFI (vfat) créée (/dev/loop0p1)
+- OK    partition racine Linux créée (/dev/loop0p2)
+- OK    os-release = Novara OS Belgrade (PRETTY_NAME="Novara OS Belgrade 1.0")
+- OK    utilisateur « testnovara » créé 
+- OK    mot de passe haché (jamais en clair) (hash $y$/$6$ attendu)
+- OK    pas de compte root avec mot de passe 
+- OK    « testnovara » dans le groupe sudo 
+- OK    fstab présent 
+- OK    UFW activé 
+- OK    thème SDDM Novara configuré 
+- OK    paquet Python novara installé 
+- OK    installateur retiré du système installé 
+- OK    GRUB_DISTRIBUTOR Novara (GRUB_DISTRIBUTOR='Novara OS')
+- OK    grub.cfg contient l'entrée Novara OS (menuentry 'Novara OS GNU/Linux' --class novara --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple-45fa5fff-91cb-49c0-add7-7264712b2734' { | menuentry "Memory test (memtest8)
+- OK    noyau installé dans /boot 
+- OK    nom de machine défini (test-standardpc)
+- OK    dossier personnel créé 
+- OK    première session Plasma exécutée (config Novara du premier login) (créé par novara-first-login)
+- OK    chargeur EFI installé (grubx64/shimx64) 
+- OK    session-plasma 
+- OK    os-release 
+- OK    credits-novara 
+- OK    no-kubuntu-in-visible-menus 
+- OK    os-release-not-kubuntu 
+- OK    systemd-no-failed-units 
+- OK    ufw-active 
+- OK    apparmor-enabled 
+- OK    polkit-policy-installed 
+- OK    polkit-action-known 
+- OK    helper-installed 
+- OK    helper-refuse-user-sans-pkexec 
+- OK    helper-rejette-arguments 
+- OK    helper-ufw-status-root 
+- OK    unattended-upgrades-enabled 
+- OK    sysctl-novara 
+- OK    apport-whoopsie-off 
+- OK    zram-or-swap 
+- OK    locale-fr-en 
+- OK    nm-running 
+- OK    network-ip 
+- OK    dns-resolves 
+- OK    http-ubuntu-archive 
+- OK    sysinfo-nmcli 
+- OK    audio-device 
+- OK    pipewire-running 
+- OK    wireplumber-status 
+- OK    volume-control 
+- OK    volume-readback 
+- OK    mute-toggle 
+- OK    apt-update 
+- OK    updater-core 
+- OK    apt-sources-ubuntu 
+- OK    unattended-dry-run 
+- OK    notificationd-running 
+- OK    dbus-service-introspect 
+- OK    notify-info 
+- OK    notify-normal 
+- OK    notify-important 
+- OK    notify-urgent 
+- OK    history-has-4 
+- OK    dnd-masks-normal 
+- OK    theme-burgundy 
+- OK    theme-burgundy-appliqué 
+- OK    theme-red 
+- OK    theme-red-appliqué 
+- OK    theme-orange 
+- OK    theme-orange-appliqué 
+- OK    theme-purple 
+- OK    theme-purple-appliqué 
+- OK    theme-blue 
+- OK    theme-blue-appliqué 
+- OK    theme-green 
+- OK    theme-green-appliqué 
+- OK    theme-light 
+- OK    theme-light-appliqué 
+- OK    theme-dark 
+- OK    theme-dark-appliqué 
+- OK    theme-glass 
+- OK    theme-glass-appliqué 
+- OK    wallpaper-files 
+- OK    i18n-fr 
+- OK    app-settings 
+- OK    app-control-center 
+- OK    app-security 
+- OK    app-monitor 
+- OK    app-files 
+- OK    app-notifications 
+- OK    app-devtools 
+- OK    app-users 
+- OK    app-recovery 
+- OK    app-updater 
+- OK    app-store 
+- OK    app-sysinfo 
+- OK    app-welcome 
+- OK    security-collect 
+- OK    recovery-backup 
+- OK    files-list-home 
+- OK    users-parse 
+- OK    devtools-journal 
+- OK    services-list 
+- OK    profile-performance-config 

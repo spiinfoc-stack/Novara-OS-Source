@@ -1,0 +1,13 @@
+{
+  "boot_to_login_screen_s": "9,4",
+  "mem_used_mb_balanced": "1242",
+  "mem_available_mb_balanced": "4672",
+  "processes": "187",
+  "cpu_idle_pct_balanced": "100",
+  "rootfs_used": "8,5G / 23G",
+  "mem_used_mb_balanced_after_apps": "1356",
+  "mem_used_mb_performance": "1333",
+  "mem_available_mb_performance": "4581",
+  "checks_pass": "81",
+  "checks_fail": "0"
+}

@@ -28,7 +28,7 @@ Règle : un jalon n'est « terminé » que lorsque son test passe en CI ou en VM
 
 ## Ordre de priorité (directives du 22/12/2026) — remplace l'ordre des jalons ci-dessus
 
-1. **Phase 1 — Installateur Novara terminé** (en cours) : identité sombre validée, FR/EN, disques, partitionnement auto/manuel, UEFI (+ BIOS si possible), hors ligne/NAT, crédits « Novara Développement Team » (diapositive 4 ; l'attribution Calamares/GPL est conservée), suppression des traces visibles de Kubuntu, puis installation VM complète + redémarrage + première connexion.
+1. **Phase 1 — Installateur Novara TERMINÉE le 22/12/2026** (voir `PROJECT_STATUS.md` pour les exceptions) : identité sombre validée, FR/EN, disques, partitionnement auto/manuel, UEFI (+ BIOS si possible), hors ligne/NAT, crédits « Novara Développement Team » (diapositive 4 ; l'attribution Calamares/GPL est conservée), suppression des traces visibles de Kubuntu, puis installation VM complète + redémarrage + première connexion.
 2. **Phase 2 — Novara Update** : dépôt APT Novara signé, canaux Beta/Stable/Security, application Update (historique, nouveautés, auto-update, redémarrage), migration depuis les bêtas, test de montée de version sans perte de données. Aucune mise à jour non signée.
 3. **Dernières traces Kubuntu** (métadonnées, menus, fonds d'écran du live), en conservant licences et attributions.
 4. **Phase 3 — Optimisation** : profils Équilibré / Performances / Économie, effets désactivables, mesures réelles seulement.

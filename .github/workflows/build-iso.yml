@@ -157,3 +157,35 @@ jobs:
             dist/Novara-OS-Belgrade-amd64.iso.sha256
           compression-level: 0
           retention-days: 14
+      - name: Publish pre-release (ISO split in parts under 2 GiB + checksums + test report)
+        if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          TAG="belgrade-1.0-beta-${GITHUB_SHA::7}"
+          mkdir -p rel && cd rel
+          cp ../dist/Novara-OS-Belgrade-amd64.iso . && cp ../dist/Novara-OS-Belgrade-amd64.iso.sha256 .
+          split -b 1900M -d -a 2 Novara-OS-Belgrade-amd64.iso Novara-OS-Belgrade-amd64.iso.part
+          rm Novara-OS-Belgrade-amd64.iso
+          (cd ../results && zip -qr ../rel/Novara-OS-Belgrade-Test-Report.zip . -x 'live-logs/*')
+          A=$(grep -c '^- OK' ../results/install-report.md || true); AF=$(grep -c '^- ECHEC' ../results/install-report.md || true)
+          M=$(grep -c '^- OK' ../results/manual-install-report.md || true); MF=$(grep -c '^- ECHEC' ../results/manual-install-report.md || true)
+          S=$(grep -c ' OK ' ../results/scenarios-report.md || true); SF=$(grep -c 'ECHEC' ../results/scenarios-report.md || true)
+          cat > notes.md <<EOF
+          **PRE-RELEASE BETA — pas une version stable.** Commit ${GITHUB_SHA}.
+
+          Tests réels exécutés en CI (QEMU/UEFI, VM jetable) sur cette ISO :
+          - Installation automatique complète + redémarrage + première connexion : ${A} contrôles OK, ${AF} échec
+          - Installation manuelle (GPT, EFI FAT32 /boot/efi + indicateur amorçage, racine ext4 /) : ${M} contrôles OK, ${MF} échec
+          - Scénarios installateur (sans disque, hors ligne, NAT, éditeur manuel) : ${S} OK, ${SF} échec
+          Non testé : BIOS Legacy, matériel réel, Wi-Fi/Bluetooth, chiffrement LUKS, disque USB contenant l'ISO. Voir le rapport.
+
+          ## Reconstituer l'ISO (fichiers < 2 Gio imposés par GitHub)
+          \`\`\`
+          cat Novara-OS-Belgrade-amd64.iso.part* > Novara-OS-Belgrade-amd64.iso
+          sha256sum -c Novara-OS-Belgrade-amd64.iso.sha256
+          \`\`\`
+          EOF
+          sed -i 's/^          //' notes.md
+          gh release create "$TAG" --prerelease --title "Novara OS Belgrade 1.0 beta (${GITHUB_SHA::7})" --notes-file notes.md Novara-OS-Belgrade-amd64.iso.part* Novara-OS-Belgrade-amd64.iso.sha256 Novara-OS-Belgrade-Test-Report.zip
