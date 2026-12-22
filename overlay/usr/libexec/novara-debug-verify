@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""Vérifie le code d'accès de Novara Debug (lu sur l'entrée standard). Ne modifie rien d'autre que le compteur d'essais.
+Codes de sortie : 0 correct, 1 incorrect, 3 bloqué temporairement, 4 aucun code défini."""
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/python3/dist-packages")
+from novara import debug_core  # noqa: E402
+
+if os.geteuid() != 0:
+    print("doit être lancé par pkexec", file=sys.stderr)
+    sys.exit(2)
+r = debug_core.verify(sys.stdin.readline().rstrip("\n"))
+sys.exit({"ok": 0, "wrong": 1, "locked": 3, "unset": 4}[r])

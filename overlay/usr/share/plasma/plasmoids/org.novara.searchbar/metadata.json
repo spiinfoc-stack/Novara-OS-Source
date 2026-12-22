@@ -1,0 +1,20 @@
+{
+  "KPlugin": {
+    "Id": "org.novara.searchbar",
+    "Name": "Novara Search",
+    "Name[fr]": "Recherche Novara",
+    "Description": "Search applications, files and settings",
+    "Description[fr]": "Rechercher des applications, des fichiers et des réglages",
+    "Icon": "edit-find",
+    "Authors": [{"Name": "Novara Développement Team"}],
+    "License": "GPL-3.0-or-later",
+    "Category": "System Information",
+    "Version": "1.0",
+    "Website": "https://github.com/spiinfoc-stack/Novara-OS-Source"
+  },
+  "X-Plasma-API": "declarativeappletscript",
+  "X-Plasma-MainScript": "ui/main.qml",
+  "X-Plasma-NotificationArea": "false",
+  "X-Plasma-Provides": ["org.kde.plasma.launchermenu"],
+  "KPackageStructure": "Plasma/Applet"
+}

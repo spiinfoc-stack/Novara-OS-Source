@@ -30,3 +30,6 @@ Plan : dépôt APT signé (clé GPG de signature dans les secrets GitHub, jamais
 ## Versions
 - ISO de référence de l'utilisateur : ancienne version fonctionnelle (conservée, non remplacée).
 - Pré-release beta : publiée par le workflow uniquement si tous les tests ci-dessus passent ; jamais marquée « stable ».
+
+## Phase 3 — en cours (non validée)
+Thème Plasma/lock/splash Novara, SDDM Windows 11, comptes et photos, barre des tâches, profils auto, Novara Debug : implémentés, **non prouvés** tant que la CI n'a pas passé. Voir docs/PHASE3.md.

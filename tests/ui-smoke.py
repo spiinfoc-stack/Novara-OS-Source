@@ -28,6 +28,8 @@ for name, factory in (
     ("files", ui.FileManager),
     ("notifications", ui.NotificationsApp),
     ("devtools", ui.DevTools),
+    ("debug", ui.DebugWindow),
+    ("toast-timed", lambda: ui.Toast("info", "Titre", "Texte", 1500)),
     ("welcome", lambda: ui.Welcome(False)),
     ("toast", lambda: ui.Toast("urgent", "Titre", "Texte")),
 ):
@@ -44,7 +46,7 @@ for name, factory in (
 try:
     from novara import notify_core
     svc = ui.NotificationService()
-    nid = svc.Send("important", "Test", "corps", "smoke")
+    nid = svc.Send("warning", "Test", "corps", "smoke")
     assert nid >= 1 and any(e["title"] == "Test" for e in notify_core.load_history())
     print("OK    NotificationService.Send")
 except Exception as exc:  # noqa: BLE001

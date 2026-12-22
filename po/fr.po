@@ -603,3 +603,234 @@ msgstr "Novara OS Belgrade — développé par Novara Développement Team.\nBas�
 
 msgid "Developed by Novara Développement Team"
 msgstr "Développé par Novara Développement Team"
+
+msgid "Warning"
+msgstr "Avertissement"
+
+msgid "Success"
+msgstr "Succès"
+
+msgid "Critical error"
+msgstr "Erreur critique"
+
+msgid "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
+msgstr "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
+
+msgid "Transparency"
+msgstr "Transparence"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Pinned applications"
+msgstr "Applications épinglées"
+
+msgid "Generate the full diagnostic report"
+msgstr "Générer le rapport de diagnostic complet"
+
+msgid "Level"
+msgstr "Niveau"
+
+msgid "Novara Debug"
+msgstr "Novara Debug"
+
+msgid "Could not save the code: {err}"
+msgstr "Impossible d'enregistrer le code : {err}"
+
+msgid "Network test"
+msgstr "Test réseau"
+
+msgid "Working…"
+msgstr "En cours…"
+
+msgid "Detect hardware"
+msgstr "Détecter le matériel"
+
+msgid "Taskbar"
+msgstr "Barre des tâches"
+
+msgid "This is a test message."
+msgstr "Ceci est un message de test."
+
+msgid "Send now"
+msgstr "Envoyer maintenant"
+
+msgid "Open Novara applications"
+msgstr "Ouvrir des applications Novara"
+
+msgid "No action recorded."
+msgstr "Aucune action enregistrée."
+
+msgid "Display name for {u}:"
+msgstr "Nom affiché pour {u} :"
+
+msgid "No access code is defined yet. Choose one (6 digits or more): an administrator authentication is required to save it."
+msgstr "Aucun code d'accès n'est défini. Choisissez-en un (6 chiffres ou plus) : une authentification administrateur est requise pour l'enregistrer."
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Network and hardware"
+msgstr "Réseau et matériel"
+
+msgid "The code must contain at least 6 digits."
+msgstr "Le code doit contenir au moins 6 chiffres."
+
+msgid "Profile photo…"
+msgstr "Photo de profil…"
+
+msgid "Display name…"
+msgstr "Nom affiché…"
+
+msgid "Components"
+msgstr "Composants"
+
+msgid "New access code (6 digits or more):"
+msgstr "Nouveau code d'accès (6 chiffres ou plus) :"
+
+msgid "Accounts and photos"
+msgstr "Comptes et photos"
+
+msgid "Pin an application…"
+msgstr "Épingler une application…"
+
+msgid "Confirm the code"
+msgstr "Confirmer le code"
+
+msgid "Resources"
+msgstr "Ressources"
+
+msgid "Application to pin:"
+msgstr "Application à épingler :"
+
+msgid "Choose a picture"
+msgstr "Choisir une image"
+
+msgid "Lock requested."
+msgstr "Verrouillage demandé."
+
+msgid "Lock screen test"
+msgstr "Test de l'écran de verrouillage"
+
+msgid "Invalid display name (1 to 64 characters, no colon or comma)."
+msgstr "Nom affiché invalide (1 à 64 caractères, sans deux-points ni virgule)."
+
+msgid "Alignment"
+msgstr "Alignement"
+
+msgid "Failed units"
+msgstr "Unités en échec"
+
+msgid "Choose the profile automatically from this computer's hardware"
+msgstr "Choisir le profil automatiquement selon le matériel de cet ordinateur"
+
+msgid "Services and processes"
+msgstr "Services et processus"
+
+msgid "No access code is defined."
+msgstr "Aucun code d'accès n'est défini."
+
+msgid "Level test"
+msgstr "Test de niveau"
+
+msgid "The report is read-only: it changes nothing on the system."
+msgstr "Le rapport est en lecture seule : il ne modifie rien sur le système."
+
+msgid "Unpin"
+msgstr "Détacher"
+
+msgid "Measure"
+msgstr "Mesurer"
+
+msgid "{mem} MiB RAM, {cores} core(s), hardware graphics: {gpu}. Recommended profile: {p}."
+msgstr "{mem} Mio de RAM, {cores} cœur(s), graphismes matériels : {gpu}. Profil recommandé : {p}."
+
+msgid "Incorrect code."
+msgstr "Code incorrect."
+
+msgid "no photo"
+msgstr "pas de photo"
+
+msgid "Unlock"
+msgstr "Déverrouiller"
+
+msgid "This picture cannot be used: {err}"
+msgstr "Cette image ne peut pas être utilisée : {err}"
+
+msgid "Show the action log"
+msgstr "Afficher le journal des actions"
+
+msgid "Change the access code…"
+msgstr "Changer le code d'accès…"
+
+msgid "Taskbar status"
+msgstr "État de la barre des tâches"
+
+msgid "Report saved: {p}"
+msgstr "Rapport enregistré : {p}"
+
+msgid "Access code"
+msgstr "Code d'accès"
+
+msgid "Hardware information"
+msgstr "Informations matérielles"
+
+msgid "Report and log"
+msgstr "Rapport et journal"
+
+msgid "Title"
+msgstr "Titre"
+
+msgid "Top processes"
+msgstr "Processus principaux"
+
+msgid "Logs"
+msgstr "Journaux"
+
+msgid "none"
+msgstr "aucune"
+
+msgid "Running services"
+msgstr "Services en cours"
+
+msgid "Too many attempts. Try again later."
+msgstr "Trop de tentatives. Réessayez plus tard."
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "The notification service is not running."
+msgstr "Le service de notifications n'est pas lancé."
+
+msgid "Power saving (minimal effects, power-saver mode)"
+msgstr "Économie d'énergie (effets minimaux, mode économie)"
+
+msgid "photo set"
+msgstr "photo définie"
+
+msgid "Applications launched."
+msgstr "Applications lancées."
+
+msgid "Centered"
+msgstr "Centré"
+
+msgid "Enter the access code to use Novara Debug."
+msgstr "Saisissez le code d'accès pour utiliser Novara Debug."
+
+msgid "until closed"
+msgstr "jusqu'à fermeture"
+
+msgid "Detecting…"
+msgstr "Détection…"
+
+msgid "The codes do not match."
+msgstr "Les codes ne correspondent pas."
+
+msgid "Liquid Glass theme: adapt colours to the wallpaper"
+msgstr "Thème Liquid Glass : adapter les couleurs au fond d'écran"
+
+msgid "Send one of each level"
+msgstr "Envoyer un message de chaque niveau"
+
+msgid "Set the code…"
+msgstr "Définir le code…"

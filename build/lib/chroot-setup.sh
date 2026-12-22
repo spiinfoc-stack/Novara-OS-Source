@@ -123,9 +123,99 @@ done
 sed -i 's/^# *fr_FR.UTF-8/fr_FR.UTF-8/; s/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen 2>/dev/null || true
 locale-gen fr_FR.UTF-8 en_US.UTF-8 2>/dev/null || true
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || true
-chmod 0755 /usr/libexec/novara-admin-helper /usr/bin/novara-* /usr/bin/calamares-launch-normal
+chmod 0755 /usr/libexec/novara-admin-helper /usr/libexec/novara-debug-verify /usr/bin/novara-* /usr/bin/calamares-launch-normal
 # Session live et nouveaux comptes : palette sombre Novara dès le départ (l'installateur Calamares en hérite : texte clair sur fond sombre)
+echo "== Identité Novara : thème Plasma org.novara.desktop (dérivé de Breeze : verrouillage, splash, déconnexion) =="
+BREEZE=/usr/share/plasma/look-and-feel/org.kde.breeze.desktop
+NLAF=/usr/share/plasma/look-and-feel/org.novara.desktop
+if [[ -d "${BREEZE}" ]]; then
+  rm -rf "${NLAF}"; cp -a "${BREEZE}" "${NLAF}"
+  python3 - <<'PYEOF'
+import json, re
+p = "/usr/share/plasma/look-and-feel/org.novara.desktop/metadata.json"
+m = json.load(open(p, encoding="utf-8"))
+k = m["KPlugin"]
+for key in [x for x in k if re.match(r"(Name|Description)\[", x)]:
+    del k[key]
+k.update({"Id": "org.novara.desktop", "Name": "Novara", "Description": "Novara OS Belgrade", "Authors": [{"Name": "Novara Développement Team"}], "Website": "https://github.com/spiinfoc-stack/Novara-OS-Source"})
+json.dump(m, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+PYEOF
+  # Splash : fond noir, petit N Novara, indicateur de chargement (plus de logo ni de texte KDE)
+  rm -rf "${NLAF}/contents/splash"; mkdir -p "${NLAF}/contents/splash/images"
+  cp /usr/share/novara/branding/novara-logo-white.svg "${NLAF}/contents/splash/images/novara.svg"
+  cat > "${NLAF}/contents/splash/Splash.qml" <<'QMLEOF'
+import QtQuick 2.15
+
+Rectangle {
+    id: root
+    color: "#000000"
+    property int stage
+    Image {
+        id: logo
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -root.height * 0.04
+        width: Math.round(root.height * 0.12)
+        height: width
+        source: "images/novara.svg"
+        sourceSize: Qt.size(width * 2, height * 2)
+        smooth: true
+    }
+    Item {
+        id: spinner
+        width: Math.round(root.height * 0.045)
+        height: width
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: logo.bottom
+        anchors.topMargin: root.height * 0.08
+        Repeater {
+            model: 8
+            Rectangle {
+                width: spinner.width * 0.16
+                height: width
+                radius: width / 2
+                color: "#ffffff"
+                opacity: 0.25 + 0.75 * ((index + spin.step) % 8) / 7
+                x: spinner.width / 2 + Math.cos(index * Math.PI / 4) * spinner.width * 0.4 - width / 2
+                y: spinner.height / 2 + Math.sin(index * Math.PI / 4) * spinner.width * 0.4 - height / 2
+            }
+        }
+        Timer {
+            id: spin
+            property int step: 0
+            interval: 110; running: true; repeat: true
+            onTriggered: step = (step + 1) % 8
+        }
+    }
+}
+QMLEOF
+  # Écran de verrouillage : horloge plus grande (style Windows 11)
+  LS="${NLAF}/contents/lockscreen/LockScreenUi.qml"
+  if [[ -f "${LS}" ]] && grep -q 'id: clock' "${LS}"; then
+    sed -i '0,/id: clock/s//id: clock\n                scale: 1.6\n                transformOrigin: Item.Center/' "${LS}"
+  fi
+  # Aucune mention « KDE » visible dans le thème dérivé (le texte « Plasma made by KDE » était dans l'ancien splash, supprimé ci-dessus)
+  grep -rIl 'Plasma made by KDE' "${NLAF}" && echo "ATTENTION : mention KDE restante dans org.novara.desktop" >&2 || true
+  for f in /etc/xdg/kdeglobals /etc/skel/.config/kdeglobals; do :; done
+else
+  echo "ATTENTION : thème Breeze introuvable, thème Plasma Novara non créé" >&2
+fi
+mkdir -p /usr/share/sddm/faces && chmod 0755 /usr/share/sddm/faces
+# Discover n'est pas l'application de logiciels de Novara (c'est Novara Store) : entrées de menu et notifieur masqués, composants conservés
+for f in /usr/share/applications/org.kde.discover.desktop /usr/share/applications/org.kde.discover.urlhandler.desktop /usr/share/applications/org.kde.discover.notifier.desktop; do
+  [[ -f "${f}" ]] && sed -i '/^NoDisplay=/d; /^Hidden=/d; $a NoDisplay=true' "${f}"
+done
+[[ -f /etc/xdg/autostart/org.kde.discover.notifier.desktop ]] && sed -i '/^Hidden=/d; $a Hidden=true' /etc/xdg/autostart/org.kde.discover.notifier.desktop
+
 mkdir -p /etc/skel/.config
 cp -f /usr/share/color-schemes/Novara.colors /etc/skel/.config/kdeglobals
 # Palette sombre système (lue aussi par Calamares lancé en root via sudo) : texte clair partout
 cp -f /usr/share/color-schemes/Novara.colors /etc/xdg/kdeglobals
+# Thème Plasma Novara par défaut (verrouillage, splash, déconnexion) : système et nouveaux comptes
+if [[ -d /usr/share/plasma/look-and-feel/org.novara.desktop ]]; then
+  for f in /etc/xdg/kdeglobals /etc/skel/.config/kdeglobals; do
+    kwriteconfig5 --file "${f}" --group KDE --key LookAndFeelPackage org.novara.desktop
+  done
+  kwriteconfig5 --file /etc/xdg/kscreenlockerrc --group Greeter --key Theme org.novara.desktop
+  kwriteconfig5 --file /etc/xdg/ksplashrc --group KSplash --key Theme org.novara.desktop
+  kwriteconfig5 --file /etc/xdg/ksplashrc --group KSplash --key Engine KSplashQML
+fi

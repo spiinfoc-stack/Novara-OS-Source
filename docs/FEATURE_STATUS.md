@@ -71,3 +71,6 @@ Vérifié en CI (QEMU/UEFI, voir `docs/test-results/`) :
 - Mesures VM (pas des machines réelles) : `vm-measures.json`. La comparaison Équilibré/Performances de ce run était faussée (applications ouvertes) ; corrigée dans le script, à re-mesurer.
 
 Corrections en cours de validation : texte des prérequis illisible (sombre sur sombre), fond blanc autour du diaporama, GRUB masqué (démarrage direct, Échap affiche le menu).
+
+## Phase 3 (non validé)
+Voir docs/PHASE3.md : chaque ligne passera à « vérifié » uniquement avec un test CI réel.

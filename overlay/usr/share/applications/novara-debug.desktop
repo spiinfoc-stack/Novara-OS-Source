@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Debug
+Name[fr]=Novara Debug
+Comment=Diagnostics, notification tests and system checks (access code required)
+Comment[fr]=Diagnostics, tests de notifications et vérifications système (code d'accès requis)
+Exec=novara-debug
+Icon=novara-debug
+Categories=System;Development;
+Keywords=debug;diagnostic;test;logs;
+StartupNotify=true

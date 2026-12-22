@@ -107,7 +107,7 @@ chk unattended-dry-run bash -c 'unattended-upgrade --dry-run'
 echo "=====NOTIFICATIONS====="
 chk notificationd-running bash -c 'pgrep -u '"$USER_NAME"' -f novara-notificationd >/dev/null'
 chk dbus-service-introspect U gdbus introspect --session --dest org.novara.Notifications --object-path /org/novara/Notifications
-for lv in info normal important urgent; do
+for lv in info normal success warning urgent critical; do
   chk "notify-$lv" U novara-notify "$lv" "Test $lv" "Notification de test ($lv)"
 done
 sleep 1
@@ -117,7 +117,7 @@ from novara import notify_core, settings
 c = settings.load(); c["dnd"] = True
 assert not notify_core.should_show("normal", c) and notify_core.should_show("urgent", c)'
 shot notifications-toasts 6
-U novara-notify urgent "Urgent" "Reste affichée jusqu'à fermeture"; U novara-notify important "Important" "Orange"; U novara-notify normal "Normale" "Bleue"; U novara-notify info "Information" "Verte"
+U novara-notify urgent "Urgent" "Reste affichée jusqu'à fermeture"; U novara-notify warning "Avertissement" "Orange"; U novara-notify critical "Erreur critique" "Rouge foncé"; U novara-notify success "Succès" "Vert"; U novara-notify normal "Normale" "Bleue"; U novara-notify info "Information" "Verte"
 shot toasts-4-niveaux 6
 
 echo "=====THÈMES====="
@@ -152,7 +152,7 @@ from novara import settings
 c = settings.load(); c['language'] = 'fr'; settings.save(c)"
 
 echo "=====APPLICATIONS (ouverture réelle dans la session)====="
-for app in settings control-center security monitor files notifications devtools users recovery updater store sysinfo welcome; do
+for app in settings control-center security monitor files notifications devtools debug users recovery updater store sysinfo welcome; do
   U novara-$app > /tmp/app-$app.log 2>&1 &
   P=$!
   sleep 7
@@ -174,7 +174,7 @@ chk services-list U python3 -c 'from novara import admin_core as a; assert any(s
 
 echo "=====MESURES : profil Performances====="
 # fermer les applications ouvertes pendant les tests pour que la comparaison Équilibré/Performances soit équitable
-pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|control-center|security|monitor|files|notifications|devtools|users|recovery|updater|store|sysinfo|welcome)' || true
+pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|control-center|security|monitor|files|notifications|devtools|debug|users|recovery|updater|store|sysinfo|welcome)' || true
 sleep 15
 echo "MEASURE mem_used_mb_balanced_after_apps $(free -m | awk '/^Mem:/{print $3}')"
 U python3 -c "
@@ -188,6 +188,75 @@ echo "MEASURE mem_available_mb_performance $(free -m | awk '/^Mem:/{print $7}')"
 U python3 -c "
 from novara import themes
 themes.apply_profile('balanced', True, True)"
+
+echo "=====PHASE 3 : identité, comptes, barre des tâches, profils, Debug====="
+# thème Plasma Novara et absence de mention KDE dans ce que l'utilisateur voit
+chk laf-novara-installed test -f /usr/share/plasma/look-and-feel/org.novara.desktop/metadata.json
+chk laf-no-kde-credit bash -c '! grep -rIl "Plasma made by KDE" /usr/share/plasma/look-and-feel/org.novara.desktop'
+chk laf-selected bash -c 'test "$(kreadconfig5 --file /etc/xdg/kdeglobals --group KDE --key LookAndFeelPackage)" = org.novara.desktop && test "$(kreadconfig5 --file /etc/xdg/kscreenlockerrc --group Greeter --key Theme)" = org.novara.desktop'
+chk discover-hidden bash -c '! grep -L "NoDisplay=true" /usr/share/applications/org.kde.discover.desktop 2>/dev/null | grep -q . ; grep -q "^Hidden=true" /etc/xdg/autostart/org.kde.discover.notifier.desktop'
+# SDDM : seuls les vrais comptes
+chk sddm-real-users-only bash -c 'grep -q "MinimumUid=1000" /etc/sddm.conf.d/zz-novara.conf && grep -q "^Current=novara" /etc/sddm.conf.d/zz-novara.conf'
+chk sddm-theme-files test -f /usr/share/sddm/themes/novara/Main.qml
+# photo de profil : PNG généré, helper privilégié, fichiers lus par SDDM et AccountsService
+python3 - <<'PYEOF'
+import struct, zlib
+def png(w, h, rgb):
+    raw = b"".join(b"\x00" + bytes(rgb) * w for _ in range(h))
+    ch = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    open("/tmp/face.png", "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw)) + ch(b"IEND", b""))
+png(128, 128, (200, 30, 90))
+PYEOF
+chk photo-set bash -c '/usr/libexec/novara-admin-helper user-photo '"$USER_NAME"' < /tmp/face.png'
+chk photo-files bash -c 'test -s /usr/share/sddm/faces/'"$USER_NAME"'.face.icon && test -s /var/lib/AccountsService/icons/'"$USER_NAME"' && grep -q "^Icon=" /var/lib/AccountsService/users/'"$USER_NAME"
+chk photo-refuses-non-png bash -c '! echo "pas une image" | /usr/libexec/novara-admin-helper user-photo '"$USER_NAME"
+chk photo-refuses-system-user bash -c '! /usr/libexec/novara-admin-helper user-photo root < /tmp/face.png'
+chk display-name-set bash -c 'echo "Testeur Novara" | /usr/libexec/novara-admin-helper user-realname '"$USER_NAME"' && getent passwd '"$USER_NAME"' | grep -q "Testeur Novara"'
+chk display-name-refuses-colon bash -c '! echo "a:b" | /usr/libexec/novara-admin-helper user-realname '"$USER_NAME"
+chk photo-remove bash -c '/usr/libexec/novara-admin-helper user-photo-remove '"$USER_NAME"' && ! test -e /usr/share/sddm/faces/'"$USER_NAME"'.face.icon'
+/usr/libexec/novara-admin-helper user-photo "$USER_NAME" < /tmp/face.png || true
+# code Debug : aucun code livré ; définition puis vérification (code de test jetable, VM de test uniquement)
+chk debug-no-default-pin bash -c '! test -e /etc/novara/debug-pin'
+chk debug-verify-unset bash -c '/usr/libexec/novara-debug-verify <<< "000000"; test $? -eq 4'
+chk debug-pin-set bash -c 'echo 135790 | /usr/libexec/novara-admin-helper debug-pin-set && test "$(stat -c %a /etc/novara/debug-pin)" = 600 && ! grep -q 135790 /etc/novara/debug-pin'
+chk debug-verify-ok bash -c '/usr/libexec/novara-debug-verify <<< "135790"'
+chk debug-verify-wrong bash -c '/usr/libexec/novara-debug-verify <<< "111111"; test $? -eq 1'
+chk debug-pin-refuses-short bash -c '! echo 123 | /usr/libexec/novara-admin-helper debug-pin-set'
+rm -f /etc/novara/debug-pin /var/lib/novara/debug-attempts.json
+# notifications temporisées (SendTimed) et niveaux
+U novara-notify info "Test" "Notification temporisée" >/dev/null 2>&1 || true
+chk notify-timed U python3 -c 'from novara import notify_core as n; assert n.send_timed("success", "Test", "durée 3 s", "debug", 3000)'
+# profils : les trois s'appliquent
+for prof in performance economy balanced; do
+  chk "profile-$prof" U python3 -c "
+from novara import themes
+res = themes.apply_profile('$prof', True, True)
+bad = [r.error for r in res if not r.ok and 'powerprofilesctl' not in r.error and 'introuvable' not in r.error]
+assert not bad, bad"
+done
+chk hwdetect-run U python3 -c 'from novara import hwdetect; r = hwdetect.detect(); assert r["profile"] in ("balanced", "performance"), r; print(r)'
+# barre des tâches : disposition Novara appliquée, un seul panneau
+chk taskbar-apply U python3 -c 'from novara import taskbar; r = taskbar.apply(); assert r.ok, r.error'
+sleep 5
+APPLETSRC="/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+for _ in $(seq 1 20); do grep -q "org.kde.plasma.icontasks" "$APPLETSRC" 2>/dev/null && break; sleep 2; done
+chk taskbar-single-panel bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APPLETSRC)\" = 1"
+chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock org.kde.plasma.kickoff; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
+chk taskbar-has-search grep -q "plugin=org.novara.searchbar" "$APPLETSRC"
+shot "taskbar" 4
+chk searchbar-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.searchbar/contents/ui/main.qml
+# écran de verrouillage : verrouillage réel de la session puis capture
+loginctl lock-session "$(loginctl list-sessions --no-legend | awk -v u="$USER_NAME" '$3==u{print $1; exit}')" 2>/dev/null || true
+shot "lockscreen" 8
+chk lock-greeter-running bash -c 'pgrep -f kscreenlocker_greet >/dev/null'
+loginctl unlock-sessions 2>/dev/null || true
+sleep 3
+# mesures de démarrage et mémoire (chiffres réels uniquement)
+echo "MEASURE systemd_analyze_time $(systemd-analyze time 2>/dev/null | head -1 | tr -s ' ')"
+echo "MEASURE services_running $(systemctl list-units --type=service --state=running --no-legend | wc -l)"
+echo "MEASURE processes_total $(ps -e --no-headers | wc -l)"
+echo "MEASURE top_mem_processes $(ps -eo comm,rss --sort=-rss --no-headers | head -6 | awk '{printf "%s=%dMiB ", $1, $2/1024}')"
+systemd-analyze blame --no-pager 2>/dev/null | head -12 | sed 's/^/BLAME /'
 
 echo "=====BILAN====="
 echo "MEASURE checks_pass $PF"

@@ -128,7 +128,7 @@ def _kwrite(file: str, group: str, key: str, value: str, extra_group: str | None
 
 def profile_commands(profile: str, animations: bool = True, blur: bool = True) -> list[list[str]]:
     """Commandes kwriteconfig5 d'un profil. 'performance' : animations et flou coupés ; 'balanced' : selon les options."""
-    perf = profile == "performance"
+    perf = profile in ("performance", "economy")
     anim = animations and not perf
     use_blur = blur and not perf
     return [
@@ -137,6 +137,7 @@ def profile_commands(profile: str, animations: bool = True, blur: bool = True) -
         _kwrite("kwinrc", "Plugins", "slidingpopupsEnabled", "true" if anim else "false"),
         _kwrite("kwinrc", "Plugins", "kwin4_effect_fadeEnabled", "true" if anim else "false"),
         _kwrite("kwinrc", "Compositing", "LatencyPolicy", "Low" if perf else "Medium"),
+        ["powerprofilesctl", "set", {"performance": "performance", "economy": "power-saver"}.get(profile, "balanced")],
     ]
 
 

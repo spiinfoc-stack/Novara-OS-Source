@@ -38,3 +38,6 @@ Règle : un jalon n'est « terminé » que lorsque son test passe en CI ou en VM
 8. **Validation globale**, ISO stable de référence conservée.
 
 Règle : une phase n'est validée qu'après tests réels en CI. Rien n'est annoncé terminé sans test.
+
+## Phase 3 (identité, démarrage, optimisation) — EN COURS
+Code écrit le 22/12/2026, validation CI en attente. Détail et limites : docs/PHASE3.md.

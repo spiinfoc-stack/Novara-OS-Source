@@ -108,6 +108,56 @@ def main(argv):
         if caller and int(caller) == uid:
             die("impossible de supprimer son propre compte")
         run(["userdel"] + (["-r"] if len(args) == 2 else []) + [args[0]])
+    if cmd == "user-photo" and len(args) == 1:
+        need_user(args[0])
+        data = sys.stdin.buffer.read(2_000_001)
+        if len(data) > 2_000_000 or not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) < 100:
+            die("image refusée : PNG de 2 Mo maximum requis")
+        w, h = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        if not (16 <= w <= 1024 and 16 <= h <= 1024):
+            die("image refusée : dimensions hors limites (16 à 1024 px)")
+        os.makedirs("/usr/share/sddm/faces", exist_ok=True)
+        for dest in (f"/usr/share/sddm/faces/{args[0]}.face.icon", f"/var/lib/AccountsService/icons/{args[0]}"):
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, "wb") as fh:
+                fh.write(data)
+            os.chmod(dest, 0o644)
+        acc = f"/var/lib/AccountsService/users/{args[0]}"
+        os.makedirs(os.path.dirname(acc), exist_ok=True)
+        lines = [l for l in (open(acc).read().splitlines() if os.path.exists(acc) else []) if not l.startswith("Icon=")]
+        if not any(l.strip() == "[User]" for l in lines):
+            lines.insert(0, "[User]")
+        i = [k for k, l in enumerate(lines) if l.strip() == "[User]"][0]
+        lines.insert(i + 1, f"Icon=/var/lib/AccountsService/icons/{args[0]}")
+        open(acc, "w").write("\n".join(lines) + "\n")
+        os.chmod(acc, 0o600)
+        sys.exit(0)
+    if cmd == "user-photo-remove" and len(args) == 1:
+        need_user(args[0])
+        for dest in (f"/usr/share/sddm/faces/{args[0]}.face.icon", f"/var/lib/AccountsService/icons/{args[0]}"):
+            if os.path.exists(dest):
+                os.remove(dest)
+        sys.exit(0)
+    if cmd == "user-realname" and len(args) == 1:
+        need_user(args[0])
+        name = sys.stdin.readline().rstrip("\n").strip()
+        if not (1 <= len(name) <= 64) or re.search(r"[:,\x00-\x1f\x7f]", name):
+            die("nom d'affichage invalide (1 à 64 caractères, sans « : » ni « , »)")
+        run(["usermod", "-c", name, args[0]])
+    if cmd == "debug-pin-set" and not args:
+        sys.path.insert(0, "/usr/lib/python3/dist-packages")
+        from novara import debug_core
+        pin = sys.stdin.readline().rstrip("\n")
+        try:
+            debug_core.write_pin(pin)
+        except ValueError as exc:
+            die(str(exc))
+        try:
+            os.remove(debug_core.STATE_FILE)
+        except OSError:
+            pass
+        subprocess.run(["logger", "-t", "novara-debug", "code d'accès Novara Debug modifié"], env=ENV)
+        sys.exit(0)
     die(f"commande ou arguments refusés : {cmd}")
 
 

@@ -12,6 +12,7 @@ GLYPHS = {
     "users": '<circle cx="32" cy="24" r="9" fill="#fff"/><path d="M14 50c2-10 9-15 18-15s16 5 18 15z" fill="#fff"/>',
     "files": '<path d="M10 20c0-3 2-5 5-5h12l5 6h17c3 0 5 2 5 5v20c0 3-2 5-5 5H15c-3 0-5-2-5-5z" fill="#fff"/>',
     "notifications": '<path d="M32 12c-8 0-13 6-13 14v8l-5 6h36l-5-6v-8c0-8-5-14-13-14z" fill="#fff"/><circle cx="32" cy="50" r="4" fill="#fff"/>',
+    "debug": '<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="32" cy="36" rx="10" ry="13"/><path d="M26 22c0-8 12-8 12 0M22 30H12M42 30h10M22 42H13M42 42h9M24 52l-5 6M40 52l5 6"/></g>',
     "devtools": '<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 20L12 32l12 12M40 20l12 12-12 12"/><path d="M35 16L29 48"/></g>',
     "control-center": '<g fill="#fff"><rect x="10" y="16" width="44" height="14" rx="7"/><rect x="10" y="36" width="44" height="14" rx="7" opacity="0.55"/></g><circle cx="45" cy="23" r="5" fill="#7a1650"/><circle cx="19" cy="43" r="5" fill="#7a1650"/>',
     "updater": '<circle cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-width="5"/><path d="M32 20v18M24 31l8 9 8-9" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -22,7 +23,7 @@ GLYPHS = {
 }
 HUES = {  # dégradé (haut, bas) par application : tous dans la famille bordeaux/violet
     "settings": ("#e0245e", "#8e2de2"), "security": ("#d81b60", "#6a1b9a"), "recovery": ("#f4511e", "#c2185b"), "monitor": ("#2f80ed", "#8e2de2"),
-    "users": ("#e0245e", "#a01a63"), "files": ("#f59e0b", "#e0245e"), "notifications": ("#f57c00", "#d81b60"), "devtools": ("#7b2ff7", "#2f80ed"),
+    "users": ("#e0245e", "#a01a63"), "files": ("#f59e0b", "#e0245e"), "notifications": ("#f57c00", "#d81b60"), "devtools": ("#7b2ff7", "#2f80ed"), "debug": ("#d81b60", "#7b2ff7"),
     "control-center": ("#e0245e", "#7a1650"), "updater": ("#27ae60", "#2f80ed"), "store": ("#e0245e", "#f57c00"), "sysinfo": ("#2f80ed", "#6a1b9a"),
     "terminal": ("#2a1420", "#0a0709"), "welcome": ("#e0245e", "#8e2de2"),
 }

@@ -7,9 +7,14 @@ import os
 from typing import Any
 
 THEMES = ("burgundy", "red", "orange", "purple", "blue", "green", "light", "dark", "glass")
-PROFILES = ("balanced", "performance")
+PROFILES = ("balanced", "performance", "economy")
 LANGUAGES = ("auto", "fr", "en")
-LEVELS = ("urgent", "important", "normal", "info")
+LEVELS = ("critical", "urgent", "warning", "success", "normal", "info")
+LEVEL_ALIASES = {"important": "warning"}   # ancien nom du niveau « avertissement »
+TASKBAR_ALIGN = ("center", "left")
+TASKBAR_HIDING = ("none", "autohide")
+TASKBAR_OPACITY = ("adaptive", "translucent", "opaque")
+DEFAULT_PINNED = ("org.kde.dolphin.desktop", "firefox.desktop", "novara-store.desktop", "novara-terminal.desktop", "novara-settings.desktop")
 
 DEFAULTS: dict[str, Any] = {
     "theme": "burgundy",
@@ -19,7 +24,10 @@ DEFAULTS: dict[str, Any] = {
     "profile": "balanced",
     "language": "auto",
     "dnd": False,             # ne pas déranger
-    "notify_levels": {"urgent": True, "important": True, "normal": True, "info": True},
+    "auto_profile": True,     # au premier démarrage, choisit le profil selon le matériel détecté
+    "adaptive_tint": True,    # teinte du bureau dérivée des couleurs dominantes du fond d'écran
+    "notify_levels": {lv: True for lv in LEVELS},
+    "taskbar": {"align": "center", "hiding": "none", "height": 48, "opacity": "adaptive", "pinned": list(DEFAULT_PINNED)},
 }
 
 
@@ -45,11 +53,27 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
     for k in ("animations", "blur", "dnd"):
         if isinstance(data.get(k), bool):
             out[k] = data[k]
+    for k in ("auto_profile", "adaptive_tint"):
+        if isinstance(data.get(k), bool):
+            out[k] = data[k]
+    tb = data.get("taskbar")
+    if isinstance(tb, dict):
+        for key, allowed in (("align", TASKBAR_ALIGN), ("hiding", TASKBAR_HIDING), ("opacity", TASKBAR_OPACITY)):
+            if tb.get(key) in allowed:
+                out["taskbar"][key] = tb[key]
+        h = tb.get("height")
+        if isinstance(h, int) and not isinstance(h, bool):
+            out["taskbar"]["height"] = max(32, min(80, h))
+        pin = tb.get("pinned")
+        if isinstance(pin, list):
+            out["taskbar"]["pinned"] = [p for p in pin if isinstance(p, str) and p.endswith(".desktop") and "/" not in p and len(p) < 120][:30]
     nl = data.get("notify_levels")
     if isinstance(nl, dict):
         for lv in LEVELS:
             if isinstance(nl.get(lv), bool):
                 out["notify_levels"][lv] = nl[lv]
+        if isinstance(nl.get("important"), bool):          # ancien réglage
+            out["notify_levels"]["warning"] = nl["important"]
     return out
 
 

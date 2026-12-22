@@ -38,6 +38,17 @@ def helper(*args: str, stdin: str | None = None, timeout: int = 900) -> Result:
         return Result(False, 124, "", "délai dépassé")
 
 
+def helper_raw(path: str, *args: str, stdin: str | None = None, timeout: int = 60) -> Result:
+    """Comme helper() mais pour un autre exécutable privilégié déclaré dans polkit (ex. novara-debug-verify)."""
+    try:
+        p = subprocess.run(["pkexec", path, *args], input=stdin, capture_output=True, text=True, timeout=timeout, check=False)
+        return Result(p.returncode == 0, p.returncode, p.stdout, p.stderr)
+    except FileNotFoundError:
+        return Result(False, 127, "", "pkexec introuvable")
+    except subprocess.TimeoutExpired:
+        return Result(False, 124, "", "délai dépassé")
+
+
 def list_services(state: str = "running") -> list[dict[str, str]]:
     r = run(["systemctl", "list-units", "--type=service", f"--state={state}", "--no-legend", "--plain", "--no-pager"], timeout=15)
     out = []

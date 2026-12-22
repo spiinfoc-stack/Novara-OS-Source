@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Novara OS</vendor>
+  <action id="org.novara.debug-verify">
+    <description>Verify the Novara Debug access code</description>
+    <description xml:lang="fr">Vérifier le code d'accès de Novara Debug</description>
+    <message>Verifying the access code</message>
+    <icon_name>novara-logo</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/novara-debug-verify</annotate>
+  </action>
+</policyconfig>

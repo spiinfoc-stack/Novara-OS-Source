@@ -14,10 +14,11 @@ from PyQt5.QtGui import QColor, QIcon
 from PyQt5.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSlider, QTableWidget,
-    QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget, QDialog, QFormLayout, QDialogButtonBox,
+    QTableWidgetItem, QTabWidget, QSpinBox, QVBoxLayout, QWidget, QDialog, QFormLayout, QDialogButtonBox,
 )
 
-from . import (admin_core, controls, files_core, monitor_core, notify_core, recovery_core, security_core, settings,
+from . import (accounts_core, admin_core, debug_core, hwdetect, taskbar, tint,
+               admin_core, controls, files_core, monitor_core, notify_core, recovery_core, security_core, settings,
                store_core, sysinfo, themes, updater_core, users_core, __version__)
 from .i18n import _, set_language
 
@@ -25,7 +26,7 @@ THEME_LABELS = {
     "burgundy": "Burgundy", "red": "Red", "orange": "Orange", "purple": "Purple", "blue": "Blue",
     "green": "Green", "light": "Light", "dark": "Dark", "glass": "Liquid Glass",
 }
-LEVEL_LABELS = {"urgent": "Urgent", "important": "Important", "normal": "Normal", "info": "Information"}
+LEVEL_LABELS = {"urgent": "Urgent", "warning": "Warning", "critical": "Critical error", "success": "Success", "normal": "Normal", "info": "Information"}
 
 
 def apply_look(app: QApplication) -> dict:
@@ -166,7 +167,7 @@ class Updater(Base):
             n_sec = sum(1 for u in updates if u.is_security)
             self.status.setText(_("{n} update(s) available ({s} security).").format(n=len(updates), s=n_sec) if updates else _("The system is up to date."))
             if updates:
-                notify("important" if n_sec else "info", _("Updates available"), _("{n} update(s), {s} security").format(n=len(updates), s=n_sec), "updater")
+                notify("warning" if n_sec else "info", _("Updates available"), _("{n} update(s), {s} security").format(n=len(updates), s=n_sec), "updater")
         self.apply_btn.setEnabled(bool(updates))
         self.check_btn.setEnabled(True)
 
@@ -268,8 +269,17 @@ class Settings(Base):
         self.profile = QComboBox()
         self.profile.addItem(_("Balanced"), "balanced")
         self.profile.addItem(_("Performance (no animations or blur)"), "performance")
+        self.profile.addItem(_("Power saving (minimal effects, power-saver mode)"), "economy")
         self.profile.setCurrentIndex(settings.PROFILES.index(self.conf["profile"]))
         pf.addRow(_("Profile"), self.profile)
+        self.auto_profile = QCheckBox(_("Choose the profile automatically from this computer's hardware"))
+        self.auto_profile.setChecked(self.conf["auto_profile"])
+        pf.addRow(self.auto_profile)
+        self.detect_btn = QPushButton(_("Detect hardware"))
+        self.detect_lbl = QLabel("")
+        self.detect_lbl.setWordWrap(True)
+        self.detect_btn.clicked.connect(self.detect_hw)
+        pf.addRow(self.detect_btn, self.detect_lbl)
         hint = QLabel(_("The Performance profile disables animations and blur to save memory and CPU on older computers."))
         hint.setWordWrap(True)
         hint.setObjectName("muted")
@@ -286,18 +296,41 @@ class Settings(Base):
         gf.addRow(_("Language of Novara applications"), self.lang)
         tabs.addTab(lang, _("Language"))
 
-        dock = QWidget()
-        df = QFormLayout(dock)
-        dc = controls.read_dock_conf()
-        self.dock_pos = QComboBox()
-        for p in controls.DOCK_POSITIONS:
-            self.dock_pos.addItem(_({"bottom": "Bottom", "left": "Left", "right": "Right"}[p]), p)
-        self.dock_pos.setCurrentIndex(controls.DOCK_POSITIONS.index(dc["location"]))
-        self.dock_hide = QCheckBox(_("Hide automatically"))
-        self.dock_hide.setChecked(dc["hiding"] == "autohide")
-        df.addRow(_("Dock position"), self.dock_pos)
-        df.addRow(self.dock_hide)
-        tabs.addTab(dock, _("Dock"))
+        bar = QWidget()
+        bf = QFormLayout(bar)
+        tb = self.conf["taskbar"]
+        self.tb_align = QComboBox()
+        self.tb_align.addItem(_("Centered"), "center")
+        self.tb_align.addItem(_("Left"), "left")
+        self.tb_align.setCurrentIndex(settings.TASKBAR_ALIGN.index(tb["align"]))
+        self.tb_hide = QCheckBox(_("Hide automatically"))
+        self.tb_hide.setChecked(tb["hiding"] == "autohide")
+        self.tb_height = QSlider(Qt.Horizontal)
+        self.tb_height.setRange(32, 80)
+        self.tb_height.setValue(tb["height"])
+        self.tb_opacity = QComboBox()
+        for key, label in (("adaptive", "Adaptive"), ("translucent", "Translucent"), ("opaque", "Opaque")):
+            self.tb_opacity.addItem(_(label), key)
+        self.tb_opacity.setCurrentIndex(settings.TASKBAR_OPACITY.index(tb["opacity"]))
+        self.tint = QCheckBox(_("Liquid Glass theme: adapt colours to the wallpaper"))
+        self.tint.setChecked(self.conf["adaptive_tint"])
+        self.pinned = QListWidget()
+        for d in tb["pinned"]:
+            self.pinned.addItem(d)
+        pin_row = QHBoxLayout()
+        pin_add, pin_del = QPushButton(_("Pin an application…")), QPushButton(_("Unpin"))
+        pin_row.addWidget(pin_add)
+        pin_row.addWidget(pin_del)
+        pin_add.clicked.connect(self.pin_app)
+        pin_del.clicked.connect(lambda: self.pinned.takeItem(self.pinned.currentRow()))
+        bf.addRow(_("Alignment"), self.tb_align)
+        bf.addRow(self.tb_hide)
+        bf.addRow(_("Size"), self.tb_height)
+        bf.addRow(_("Transparency"), self.tb_opacity)
+        bf.addRow(self.tint)
+        bf.addRow(_("Pinned applications"), self.pinned)
+        bf.addRow(pin_row)
+        tabs.addTab(bar, _("Taskbar"))
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
@@ -306,17 +339,38 @@ class Settings(Base):
         self.root.addWidget(self.status)
         self.root.addWidget(self.apply_btn)
 
+    def detect_hw(self):
+        self.detect_lbl.setText(_("Detecting…"))
+        self.background(hwdetect.detect, self._detected)
+
+    def _detected(self, rec):
+        if isinstance(rec, Exception):
+            return self.detect_lbl.setText(_("Error: {err}").format(err=rec))
+        self.detect_lbl.setText(_("{mem} MiB RAM, {cores} core(s), hardware graphics: {gpu}. Recommended profile: {p}.").format(
+            mem=rec["mem_mb"], cores=rec["cores"], gpu=_("no") if rec["software_gpu"] else _("yes"), p=rec["profile"]))
+        i = settings.PROFILES.index(rec["profile"])
+        self.profile.setCurrentIndex(i)
+
+    def pin_app(self):
+        apps = [a for a in taskbar.installed_apps() if a not in [self.pinned.item(i).text() for i in range(self.pinned.count())]]
+        item, ok = QInputDialog.getItem(self, "Novara", _("Application to pin:"), apps, 0, False)
+        if ok and item:
+            self.pinned.addItem(item)
+
     def collect(self) -> dict:
         return {"theme": self.theme.currentData(), "transparency": self.transp.value(), "animations": self.anim.isChecked(),
                 "blur": self.blur.isChecked(), "profile": self.profile.currentData(), "language": self.lang.currentData(),
-                "dnd": self.conf["dnd"], "notify_levels": self.conf["notify_levels"]}
+                "dnd": self.conf["dnd"], "notify_levels": self.conf["notify_levels"],
+                "auto_profile": self.auto_profile.isChecked(), "adaptive_tint": self.tint.isChecked(),
+                "taskbar": {"align": self.tb_align.currentData(), "hiding": "autohide" if self.tb_hide.isChecked() else "none",
+                            "height": self.tb_height.value(), "opacity": self.tb_opacity.currentData(),
+                            "pinned": [self.pinned.item(i).text() for i in range(self.pinned.count())]}}
 
     def apply(self):
         self.conf = settings.save(self.collect())
         set_language(self.conf["language"])
         app = QApplication.instance()
         app.setStyleSheet(themes.stylesheet(self.conf["theme"], self.conf["transparency"], self.conf["animations"]))
-        controls.write_dock_conf(self.dock_pos.currentData(), "autohide" if self.dock_hide.isChecked() else "none")
         self.status.setText(_("Applying…"))
         self.apply_btn.setEnabled(False)
         self.background(self._do_apply, self._applied, self.conf)
@@ -324,6 +378,9 @@ class Settings(Base):
     @staticmethod
     def _do_apply(conf):
         res = themes.apply_theme(conf["theme"]) + themes.apply_profile(conf["profile"], conf["animations"], conf["blur"])
+        if conf["adaptive_tint"] and conf["theme"] == "glass":
+            res += tint.apply_from_wallpaper(themes.wallpaper_path(conf["theme"]))
+        res.append(taskbar.apply(conf["taskbar"]))
         return [r for r in res if not r.ok]
 
     def _applied(self, failures):
@@ -335,6 +392,270 @@ class Settings(Base):
         else:
             self.status.setText(_("Settings saved and applied. Reopen Novara applications to change their language."))
             notify("info", _("Settings applied"), _(THEME_LABELS[self.conf["theme"]]), "settings")
+
+
+
+# ---------------------------------------------------------------- Novara Debug
+class DebugWindow(Base):
+    """Diagnostic et tests de Novara OS, protégé par un code d'accès (voir debug_core). Mode lecture seule par défaut."""
+
+    def __init__(self):
+        super().__init__(_("Novara Debug"), (860, 620))
+        self.unlocked = False
+        self.gate = QWidget()
+        gl = QVBoxLayout(self.gate)
+        self.gate_msg = QLabel("")
+        self.gate_msg.setWordWrap(True)
+        self.pin = QLineEdit()
+        self.pin.setEchoMode(QLineEdit.Password)
+        self.pin2 = QLineEdit()
+        self.pin2.setEchoMode(QLineEdit.Password)
+        self.pin2.setPlaceholderText(_("Confirm the code"))
+        self.go = QPushButton("")
+        self.go.clicked.connect(self.gate_action)
+        self.pin.returnPressed.connect(self.gate_action)
+        for w in (self.gate_msg, self.pin, self.pin2, self.go):
+            gl.addWidget(w)
+        gl.addStretch(1)
+        self.root.addWidget(self.gate)
+        self.tabs = QTabWidget()
+        self.tabs.setVisible(False)
+        self.root.addWidget(self.tabs)
+        self.build_tabs()
+        self.refresh_gate()
+
+    # --- code d'accès
+    def refresh_gate(self):
+        if debug_core.is_set() or os.path.exists(debug_core.PIN_FILE):
+            self.mode = "verify"
+            self.gate_msg.setText(_("Enter the access code to use Novara Debug."))
+            self.pin2.setVisible(False)
+            self.go.setText(_("Unlock"))
+        else:
+            self.mode = "set"
+            self.gate_msg.setText(_("No access code is defined yet. Choose one (6 digits or more): an administrator authentication is required to save it."))
+            self.pin2.setVisible(True)
+            self.go.setText(_("Set the code…"))
+        self.pin.setPlaceholderText(_("Access code"))
+        self.pin.clear(); self.pin2.clear()
+        self.pin.setFocus()
+
+    def gate_action(self):
+        pin = self.pin.text()
+        if self.mode == "set":
+            if not debug_core.valid_pin(pin):
+                return self.show_error(_("The code must contain at least 6 digits."))
+            if pin != self.pin2.text():
+                return self.show_error(_("The codes do not match."))
+            self.go.setEnabled(False)
+            self.background(lambda: admin_core.helper("debug-pin-set", stdin=pin + "\n"), self._pin_set)
+        else:
+            self.go.setEnabled(False)
+            self.background(lambda: admin_core.helper_raw("/usr/libexec/novara-debug-verify", stdin=pin + "\n"), self._pin_checked)
+
+    def _pin_set(self, res):
+        self.go.setEnabled(True)
+        if isinstance(res, Exception) or not res.ok:
+            return self.show_error(_("Could not save the code: {err}").format(err=res if isinstance(res, Exception) else res.error))
+        debug_core.log_action("pin-set")
+        self.refresh_gate()
+
+    def _pin_checked(self, res):
+        self.go.setEnabled(True)
+        code = getattr(res, "returncode", 1)
+        if code == 0:
+            self.unlocked = True
+            debug_core.log_action("unlock")
+            self.gate.setVisible(False)
+            self.tabs.setVisible(True)
+            return
+        debug_core.log_action("unlock-failed", f"code {code}")
+        self.pin.clear()
+        self.show_error({3: _("Too many attempts. Try again later."), 4: _("No access code is defined.")}.get(code, _("Incorrect code.")))
+
+    # --- onglets
+    def build_tabs(self):
+        t = self.tabs
+        # Notifications
+        nt = QWidget(); nf = QFormLayout(nt)
+        self.n_level = QComboBox()
+        for lv in settings.LEVELS:
+            self.n_level.addItem(_(LEVEL_LABELS[lv]), lv)
+        self.n_title = QLineEdit(_("Test notification"))
+        self.n_body = QLineEdit(_("This is a test message."))
+        self.n_dur = QSpinBox()
+        self.n_dur.setRange(0, 600)
+        self.n_dur.setValue(6)
+        self.n_dur.setSuffix(" s")
+        self.n_dur.setSpecialValueText(_("until closed"))
+        send = QPushButton(_("Send now"))
+        send.clicked.connect(self.send_test)
+        allb = QPushButton(_("Send one of each level"))
+        allb.clicked.connect(self.send_all)
+        for lab, w in ((_("Level"), self.n_level), (_("Title"), self.n_title), (_("Message"), self.n_body), (_("Duration"), self.n_dur)):
+            nf.addRow(lab, w)
+        nf.addRow(send); nf.addRow(allb)
+        t.addTab(nt, _("Notifications"))
+        # Journaux
+        self.logs = QPlainTextEdit(); self.logs.setReadOnly(True)
+        lw = QWidget(); ll = QVBoxLayout(lw)
+        self.log_prio = QComboBox()
+        for p in ("err", "warning", "notice", "info"):
+            self.log_prio.addItem(p, p)
+        self.log_prio.setCurrentIndex(1)
+        lb = QPushButton(_("Refresh"))
+        lb.clicked.connect(self.load_logs)
+        ll.addWidget(self.log_prio); ll.addWidget(lb); ll.addWidget(self.logs)
+        t.addTab(lw, _("Logs"))
+        # Services et processus
+        self.svc = QPlainTextEdit(); self.svc.setReadOnly(True)
+        sw = QWidget(); sl = QVBoxLayout(sw)
+        sb = QPushButton(_("Refresh"))
+        sb.clicked.connect(self.load_services)
+        sl.addWidget(sb); sl.addWidget(self.svc)
+        t.addTab(sw, _("Services and processes"))
+        # Ressources
+        self.res = QPlainTextEdit(); self.res.setReadOnly(True)
+        rw = QWidget(); rl = QVBoxLayout(rw)
+        rb = QPushButton(_("Measure"))
+        rb.clicked.connect(self.load_resources)
+        rl.addWidget(rb); rl.addWidget(self.res)
+        t.addTab(rw, _("Resources"))
+        # Réseau et matériel
+        self.net = QPlainTextEdit(); self.net.setReadOnly(True)
+        nw = QWidget(); nl = QVBoxLayout(nw)
+        b1 = QPushButton(_("Network test"))
+        b1.clicked.connect(self.load_network)
+        b2 = QPushButton(_("Hardware information"))
+        b2.clicked.connect(self.load_hardware)
+        nl.addWidget(b1); nl.addWidget(b2); nl.addWidget(self.net)
+        t.addTab(nw, _("Network and hardware"))
+        # Composants Novara
+        cw = QWidget(); cl = QVBoxLayout(cw)
+        self.comp = QPlainTextEdit(); self.comp.setReadOnly(True)
+        row = QHBoxLayout()
+        for label, fn in ((_("Open Novara applications"), self.open_apps), (_("Lock screen test"), self.lock_test),
+                          (_("Taskbar status"), self.taskbar_status), (_("Accounts and photos"), self.accounts_status)):
+            b = QPushButton(label); b.clicked.connect(fn); row.addWidget(b)
+        cl.addLayout(row); cl.addWidget(self.comp)
+        t.addTab(cw, _("Components"))
+        # Rapport et journal des actions
+        pw = QWidget(); pl = QVBoxLayout(pw)
+        self.rep_lbl = QLabel(_("The report is read-only: it changes nothing on the system."))
+        self.rep_lbl.setWordWrap(True)
+        gb = QPushButton(_("Generate the full diagnostic report"))
+        gb.clicked.connect(self.make_report)
+        self.actlog = QPlainTextEdit(); self.actlog.setReadOnly(True)
+        lb2 = QPushButton(_("Show the action log"))
+        lb2.clicked.connect(self.show_actions)
+        cp = QPushButton(_("Change the access code…"))
+        cp.clicked.connect(self.change_pin)
+        for w in (self.rep_lbl, gb, lb2, cp, self.actlog):
+            pl.addWidget(w)
+        t.addTab(pw, _("Report and log"))
+
+    def run_text(self, box, action, fn):
+        debug_core.log_action(action)
+        box.setPlainText(_("Working…"))
+        self.background(fn, lambda r: box.setPlainText(str(r) if isinstance(r, Exception) else r))
+
+    def send_test(self):
+        lv, title, body, dur = self.n_level.currentData(), self.n_title.text(), self.n_body.text(), self.n_dur.value()
+        debug_core.log_action("notification-test", lv)
+        r = notify_core.send_timed(lv, title, body, "debug", dur * 1000)
+        if not r:
+            self.show_error(_("The notification service is not running."))
+
+    def send_all(self):
+        debug_core.log_action("notification-test-all")
+        for i, lv in enumerate(settings.LEVELS):
+            QTimer.singleShot(i * 700, lambda lv=lv: notify_core.send_timed(lv, _(LEVEL_LABELS[lv]), _("Level test"), "debug", 6000))
+
+    def load_logs(self):
+        self.run_text(self.logs, "logs", lambda: admin_core.journal(300, self.log_prio.currentData()))
+
+    def load_services(self):
+        def work():
+            failed = admin_core.failed_units()
+            svc = admin_core.list_services()
+            procs = [f"{p['pid']} {p['name']} {p['rss'] // 1048576} MiB" for p in monitor_core.top_by_memory(list(monitor_core.processes().values()), 15)]
+            out = ["# " + _("Failed units") + "\n" + ("\n".join(failed) or _("none")), "# " + _("Running services") + f" ({len(svc)})"]
+            out += [f"{s['unit']}  {s['sub']}  {s['description']}" for s in svc]
+            out += ["# " + _("Top processes")] + procs
+            return "\n".join(out)
+        self.run_text(self.svc, "services", work)
+
+    def load_resources(self):
+        def work():
+            from .runner import run
+            ps = run(["ps", "-eo", "pid,comm,%mem,%cpu", "--sort=-%mem"]).stdout.splitlines()[:16]
+            return "\n".join([run(["free", "-m"]).stdout, run(["df", "-h", "/"]).stdout, run(["uptime"]).stdout] + ps)
+        self.run_text(self.res, "resources", work)
+
+    def load_network(self):
+        def work():
+            from .runner import run
+            out = admin_core.network_report()
+            ping = run(["ping", "-c", "2", "-W", "3", "1.1.1.1"], timeout=15)
+            return "\n".join(f"## {k}\n{v}" for k, v in out.items()) + "\n## ping 1.1.1.1\n" + (ping.stdout or ping.error)
+        self.run_text(self.net, "network", work)
+
+    def load_hardware(self):
+        self.run_text(self.net, "hardware", lambda: "\n".join(f"## {k}\n{v}" for k, v in admin_core.hardware_report().items()))
+
+    def open_apps(self):
+        from .runner import run
+        debug_core.log_action("open-apps")
+        for a in ("settings", "monitor", "files", "security"):
+            QTimer.singleShot(0, lambda a=a: __import__("subprocess").Popen([f"/usr/bin/novara-{a}"]))
+        self.comp.setPlainText(_("Applications launched."))
+
+    def lock_test(self):
+        from .runner import run
+        debug_core.log_action("lock-test")
+        r = run(["loginctl", "lock-session"])
+        self.comp.setPlainText(_("Lock requested.") if r.ok else r.error)
+
+    def taskbar_status(self):
+        c = settings.load()["taskbar"]
+        self.comp.setPlainText("\n".join(f"{k}: {v}" for k, v in c.items()))
+
+    def accounts_status(self):
+        us = users_core.parse_passwd(monitor_core.read("/etc/passwd"), monitor_core.read("/etc/group"))
+        lines = []
+        for u in us:
+            face = f"/usr/share/sddm/faces/{u['name']}.face.icon"
+            lines.append(f"{u['name']}  ({u['gecos'] or '—'})  " + (_("photo set") if os.path.exists(face) else _("no photo")))
+        self.comp.setPlainText("\n".join(lines))
+
+    def make_report(self):
+        def work():
+            txt = debug_core.build_report()
+            d = os.path.expanduser("~/Documents")
+            os.makedirs(d, exist_ok=True)
+            p = os.path.join(d, "novara-diagnostic-" + __import__("time").strftime("%Y%m%d-%H%M%S") + ".txt")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(txt)
+            return _("Report saved: {p}").format(p=p)
+        debug_core.log_action("report")
+        self.rep_lbl.setText(_("Working…"))
+        self.background(work, lambda r: self.rep_lbl.setText(str(r)))
+
+    def show_actions(self):
+        try:
+            self.actlog.setPlainText(open(debug_core.action_log_path(), encoding="utf-8").read())
+        except OSError:
+            self.actlog.setPlainText(_("No action recorded."))
+
+    def change_pin(self):
+        pin, ok = QInputDialog.getText(self, "Novara", _("New access code (6 digits or more):"), QLineEdit.Password)
+        if not ok:
+            return
+        if not debug_core.valid_pin(pin):
+            return self.show_error(_("The code must contain at least 6 digits."))
+        debug_core.log_action("pin-change")
+        self.background(lambda: admin_core.helper("debug-pin-set", stdin=pin + "\n"),
+                        lambda r: self.show_error(_("Could not save the code: {err}").format(err=getattr(r, "error", r))) if isinstance(r, Exception) or not r.ok else None)
 
 
 # ---------------------------------------------------------------- Centre de contrôle
@@ -459,7 +780,7 @@ class Security(Base):
     def _fw_done(self, res):
         self.status.setText(_("Done.") if res_ok(res) else _("Failed: {err}").format(err=res_error(res)))
         if res_ok(res):
-            notify("important", _("Firewall setting changed"), "", "security")
+            notify("warning", _("Firewall setting changed"), "", "security")
         self.refresh()
 
     def allow_port(self):
@@ -592,13 +913,17 @@ class UserManager(Base):
         self.add = QPushButton(_("Add…"))
         self.pw = QPushButton(_("Change password…"))
         self.rm = QPushButton(_("Delete…"))
-        for b in (self.add, self.pw, self.rm):
+        self.photo = QPushButton(_("Profile photo…"))
+        self.dname = QPushButton(_("Display name…"))
+        for b in (self.add, self.pw, self.photo, self.dname, self.rm):
             row.addWidget(b)
         self.root.addLayout(row)
         self.root.addWidget(self.status)
         self.add.clicked.connect(self.add_user)
         self.pw.clicked.connect(self.change_pw)
         self.rm.clicked.connect(self.del_user)
+        self.photo.clicked.connect(self.change_photo)
+        self.dname.clicked.connect(self.change_dname)
         self.refresh()
 
     def refresh(self):
@@ -636,6 +961,30 @@ class UserManager(Base):
         if not good:
             return self.show_error(_("Password too short or too weak (8+ characters, mixed case and a digit)."))
         self.background(lambda: admin_core.helper("user-passwd", u["name"], stdin=pw + "\n"), self._done)
+
+    def change_photo(self):
+        u = self.selected()
+        if not u:
+            return
+        path, _f = QFileDialog.getOpenFileName(self, _("Choose a picture"), os.path.expanduser("~"), _("Images (*.png *.jpg *.jpeg *.bmp *.webp)"))
+        if not path:
+            return
+        try:
+            png = accounts_core.avatar_png(path)
+        except (ValueError, OSError) as exc:
+            return self.show_error(_("This picture cannot be used: {err}").format(err=exc))
+        self.background(lambda: accounts_core.set_photo(u["name"], png), self._done)
+
+    def change_dname(self):
+        u = self.selected()
+        if not u:
+            return
+        name, ok = QInputDialog.getText(self, "Novara", _("Display name for {u}:").format(u=u["name"]), QLineEdit.Normal, u["gecos"])
+        if not ok:
+            return
+        if not accounts_core.valid_display_name(name):
+            return self.show_error(_("Invalid display name (1 to 64 characters, no colon or comma)."))
+        self.background(lambda: accounts_core.set_display_name(u["name"], name), self._done)
 
     def del_user(self):
         u = self.selected()
@@ -904,7 +1253,7 @@ class Welcome(Base):
 class Toast(QWidget):
     OPEN: list["Toast"] = []
 
-    def __init__(self, level: str, title: str, body: str):
+    def __init__(self, level: str, title: str, body: str, timeout_ms: int | None = None):
         super().__init__(None, Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         color = notify_core.LEVELS[level]["color"]
         t = themes.THEMES[settings.load()["theme"]]
@@ -923,7 +1272,7 @@ class Toast(QWidget):
         self.setFixedWidth(360)
         self.adjustSize()
         self.level = level
-        timeout = notify_core.LEVELS[level]["timeout_ms"]
+        timeout = notify_core.LEVELS[level]["timeout_ms"] if timeout_ms is None else max(0, min(600000, timeout_ms))
         if timeout:
             QTimer.singleShot(timeout, self.close)
 
@@ -968,6 +1317,16 @@ class NotificationService(QObject):
         self._next += 1
         return self._next - 1
 
+    @pyqtSlot(str, str, str, str, int, result=int)
+    def SendTimed(self, level, title, body, app, timeout_ms):
+        """Comme Send, avec une durée d'affichage choisie (ms ; 0 = jusqu'à fermeture). Utilisé par Novara Debug."""
+        level = notify_core.normalize_level(level)
+        notify_core.record(level, title, body, app)
+        if notify_core.should_show(level, settings.load()):
+            Toast(level, title, body, timeout_ms).present()
+        self._next += 1
+        return self._next - 1
+
 
 def run_daemon(app: QApplication) -> int:
     from PyQt5.QtDBus import QDBusConnection
@@ -984,7 +1343,7 @@ def run_daemon(app: QApplication) -> int:
 WINDOWS = {
     "sysinfo": SystemInfo, "updater": Updater, "store": Store, "control-center": ControlCenter, "settings": Settings,
     "security": Security, "recovery": Recovery, "monitor": Monitor, "users": UserManager, "files": FileManager,
-    "notifications": NotificationsApp, "devtools": DevTools,
+    "notifications": NotificationsApp, "devtools": DevTools, "debug": DebugWindow
 }
 
 

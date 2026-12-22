@@ -10,10 +10,12 @@ from typing import Any
 from . import settings
 
 LEVELS: dict[str, dict[str, Any]] = {
-    "urgent":    {"color": "#d32f2f", "timeout_ms": 0,     "rank": 0},   # reste affichée jusqu'à fermeture
-    "important": {"color": "#f57c00", "timeout_ms": 15000, "rank": 1},
-    "normal":    {"color": "#2f80ed", "timeout_ms": 8000,  "rank": 2},
-    "info":      {"color": "#27ae60", "timeout_ms": 5000,  "rank": 3},
+    "critical": {"color": "#b71c1c", "timeout_ms": 0,     "rank": 0},   # erreur critique : reste affichée
+    "urgent":   {"color": "#d32f2f", "timeout_ms": 0,     "rank": 1},   # urgence : reste affichée jusqu'à fermeture
+    "warning":  {"color": "#f57c00", "timeout_ms": 15000, "rank": 2},   # avertissement
+    "success":  {"color": "#2e9e5b", "timeout_ms": 6000,  "rank": 3},
+    "normal":   {"color": "#2f80ed", "timeout_ms": 8000,  "rank": 4},
+    "info":     {"color": "#7a8aa0", "timeout_ms": 5000,  "rank": 5},
 }
 MAX_HISTORY = 500
 DBUS_SERVICE = "org.novara.Notifications"
@@ -26,6 +28,7 @@ def history_path() -> str:
 
 
 def normalize_level(level: str) -> str:
+    level = settings.LEVEL_ALIASES.get(level, level)
     return level if level in LEVELS else "normal"
 
 
@@ -34,7 +37,7 @@ def should_show(level: str, conf: dict[str, Any]) -> bool:
     level = normalize_level(level)
     if not conf.get("notify_levels", {}).get(level, True):
         return False
-    if conf.get("dnd") and level != "urgent":
+    if conf.get("dnd") and level not in ("urgent", "critical"):
         return False
     return True
 
@@ -83,6 +86,17 @@ def send(level: str, title: str, body: str = "", app: str = "novara") -> bool:
     from .runner import run
     r = run(["gdbus", "call", "--session", "--dest", DBUS_SERVICE, "--object-path", DBUS_PATH,
              "--method", f"{DBUS_SERVICE}.Send", normalize_level(level), title, body, app], timeout=10)
+    if not r.ok:
+        record(level, title, body, app)
+    return r.ok
+
+
+def send_timed(level: str, title: str, body: str = "", app: str = "novara", timeout_ms: int = 6000) -> bool:
+    """Comme send() avec une durée d'affichage (ms ; 0 = jusqu'à fermeture)."""
+    from .runner import run
+    timeout_ms = max(0, min(600000, int(timeout_ms)))
+    r = run(["gdbus", "call", "--session", "--dest", DBUS_SERVICE, "--object-path", DBUS_PATH,
+             "--method", f"{DBUS_SERVICE}.SendTimed", normalize_level(level), title, body, app, str(timeout_ms)], timeout=10)
     if not r.ok:
         record(level, title, body, app)
     return r.ok

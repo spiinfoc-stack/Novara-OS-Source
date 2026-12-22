@@ -227,9 +227,9 @@ class ThemeTests(unittest.TestCase):
 
 class NotifyTests(unittest.TestCase):
     def test_levels_and_dnd(self):
-        self.assertEqual(set(notify_core.LEVELS), {"urgent", "important", "normal", "info"})
+        self.assertEqual(set(notify_core.LEVELS), {"critical", "urgent", "warning", "success", "normal", "info"})
         colors = {v["color"] for v in notify_core.LEVELS.values()}
-        self.assertEqual(len(colors), 4, "chaque niveau a une couleur distincte")
+        self.assertEqual(len(colors), 6, "chaque niveau a une couleur distincte")
         conf = settings.validate({})
         self.assertTrue(notify_core.should_show("info", conf))
         conf["dnd"] = True
@@ -363,3 +363,87 @@ class FilesRecoveryTests(unittest.TestCase):
         ids = {a.id for a in recovery_core.ACTIONS}
         self.assertEqual(len(ids), len(recovery_core.ACTIONS))
         self.assertFalse(recovery_core.run_action("nonexistent").ok)
+
+
+# ----------------------------------------------------------------------------------------------- Phase 3
+import tempfile  # noqa: E402
+
+from novara import accounts_core, debug_core, hwdetect, taskbar, tint  # noqa: E402
+
+
+class Phase3Tests(unittest.TestCase):
+    def test_debug_pin_hash_verify_lockout(self):
+        self.assertTrue(debug_core.valid_pin("123456"))
+        for bad in ("12345", "abcdef", "", "12 456", "1" * 33):
+            self.assertFalse(debug_core.valid_pin(bad))
+        with tempfile.TemporaryDirectory() as d:
+            pf, sf = os.path.join(d, "pin"), os.path.join(d, "state.json")
+            self.assertEqual(debug_core.verify("246810", pf, sf), "unset")
+            debug_core.write_pin("246810", pf)
+            self.assertEqual(oct(os.stat(pf).st_mode & 0o777), "0o600")
+            self.assertNotIn("246810", open(pf).read())
+            self.assertEqual(debug_core.verify("246810", pf, sf, now=1000), "ok")
+            for i in range(debug_core.MAX_FAILS):
+                self.assertEqual(debug_core.verify("000000", pf, sf, now=1000 + i), "wrong")
+            self.assertEqual(debug_core.verify("246810", pf, sf, now=1010), "locked")
+            self.assertEqual(debug_core.verify("246810", pf, sf, now=1000 + 4 + 31), "ok")
+        self.assertEqual(debug_core.lock_delay(4), 0)
+        self.assertEqual(debug_core.lock_delay(5), 30)
+        self.assertEqual(debug_core.lock_delay(6), 60)
+        self.assertEqual(debug_core.lock_delay(99), 3600)
+        with self.assertRaises(ValueError):
+            debug_core.write_pin("12", "/nonexistent/x")
+
+    def test_no_default_pin_in_repo(self):
+        """Aucun code Debug ni empreinte livrés avec le produit."""
+        for root, _d, files in os.walk(os.path.join(REPO, "overlay")):
+            for f in files:
+                if f.endswith((".pyc", ".svg", ".png")):
+                    continue
+                txt = open(os.path.join(root, f), encoding="utf-8", errors="ignore").read()
+                self.assertNotIn("972350", txt, f)
+                self.assertNotIn("scrypt$16384", txt, f)
+        self.assertFalse(os.path.exists(os.path.join(REPO, "overlay", "etc", "novara", "debug-pin")))
+
+    def test_debug_action_log_has_no_secret(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "a.log")
+            debug_core.log_action("unlock", "ok", p, now=0)
+            self.assertIn("unlock", open(p).read())
+
+    def test_display_name_validation(self):
+        self.assertTrue(accounts_core.valid_display_name("Mathys D."))
+        for bad in ("", "a:b", "a,b", "x" * 65, "line\nbreak"):
+            self.assertFalse(accounts_core.valid_display_name(bad))
+
+    def test_hwdetect_recommend(self):
+        self.assertEqual(hwdetect.recommend(2048, 2, True)["profile"], "performance")
+        self.assertEqual(hwdetect.recommend(8192, 4, False)["profile"], "balanced")
+        self.assertFalse(hwdetect.recommend(2048, 2, True)["blur"])
+        self.assertEqual(hwdetect.mem_total_mb("MemTotal:        8000000 kB\n"), 7812)
+
+    def test_taskbar_render(self):
+        tpl = open(os.path.join(REPO, "overlay/usr/share/novara/layout/novara-layout.js"), encoding="utf-8").read()
+        out = taskbar.render(tpl, settings.load()["taskbar"])
+        code = "\n".join(l for l in out.splitlines() if not l.strip().startswith("//"))
+        self.assertNotRegex(code, r"@[A-Z]+@")
+        self.assertIn("applications:", out)
+        bad = taskbar.render("@HIDING@|@ALIGN@|@LOCATION@", {"hiding": "x;rm", "align": "x", "height": 5, "opacity": "?", "pinned": ["a'b.desktop"]}, "evil")
+        self.assertEqual(bad, "none|center|bottom")
+
+    def test_tint(self):
+        px = [(200, 20, 60)] * 50 + [(10, 10, 10)] * 5
+        c = tint.dominant_color(px)
+        self.assertGreater(c[0], c[1])
+        pal = tint.palette_from(c)
+        self.assertTrue(pal)
+
+    def test_polkit_debug_policy(self):
+        import xml.dom.minidom
+        d = xml.dom.minidom.parse(os.path.join(REPO, "overlay/usr/share/polkit-1/actions/org.novara.debug.policy"))
+        self.assertIn("org.novara.debug-verify", d.toxml())
+
+    def test_sddm_lists_only_real_users(self):
+        t = open(os.path.join(REPO, "overlay/etc/sddm.conf.d/zz-novara.conf")).read()
+        self.assertIn("MinimumUid=1000", t)
+        self.assertIn("MaximumUid=59999", t)
