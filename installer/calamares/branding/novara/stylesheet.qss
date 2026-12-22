@@ -23,3 +23,6 @@ QDialog, QMessageBox { background-color: #0a0709; }
 QListWidget, QListWidget QLabel, QListView QLabel { color: #f2e8ec; background-color: transparent; }
 QListWidget::item { color: #f2e8ec; }
 QLabel { color: #f4ecef; }
+/* Liste des prérequis : Calamares dessine le texte en NOIR (ResultDelegate, non configurable) ;
+   on donne donc à cette liste un fond clair rosé pour qu'il reste parfaitement lisible. */
+ResultsListWidget QListView { background-color: #f1e4ea; border: 1px solid #3a1a2c; border-radius: 8px; }
