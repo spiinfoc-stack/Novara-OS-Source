@@ -55,7 +55,7 @@ def run(name, iso, out, disk, net):
                 vm.click(*NEXT); vm.wait(10); vm.shot("editeur")
                 vm.click(332, 657); vm.wait(4); vm.shot("dialogue-nouvelle-table")
                 vm.key("ret"); vm.wait(4); vm.shot("table-creee")
-                vm.click(400, 165); vm.wait(2); vm.click(1003, 657); vm.wait(4); vm.shot("dialogue-creer")
+                vm.click(260, 199); vm.wait(2); vm.shot("ligne-choisie"); vm.click(1003, 657); vm.wait(4); vm.shot("dialogue-creer")
                 res.append(("calibrage éditeur manuel (captures)", vm.alive(), ""))
             if name == "manual":
                 vm.wait(5); vm.click(*MANUAL); vm.wait(4); vm.shot("manuel-choisi")
