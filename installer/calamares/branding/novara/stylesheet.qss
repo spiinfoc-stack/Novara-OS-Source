@@ -22,3 +22,4 @@ QDialog, QMessageBox { background-color: #0a0709; }
 /* Liste des prérequis (page Bienvenue) : texte clair sur fond sombre */
 QListWidget, QListWidget QLabel, QListView QLabel { color: #f2e8ec; background-color: transparent; }
 QListWidget::item { color: #f2e8ec; }
+QLabel { color: #f4ecef; }

@@ -61,3 +61,13 @@ Les journaux et captures du dernier run sont publiés sur la branche `ci-logs` ;
 - Chiffrement LUKS automatique désactivé (non testé). Partitionnement manuel, BIOS (non UEFI), installation hors ligne : non testés.
 - L'icône du bureau live s'appelle encore « Installer Novara OS 24.04 LTS » (reste de Kubuntu), la page « Customize » de la barre latérale n'est pas traduite, les boutons Debug/À propos sont visibles.
 - Test de mot de passe : seul un compte jetable `testnovara` existe dans le test, jamais dans le produit.
+
+## M3 : installateur sobre, applications, thèmes, notifications (CI du 22/12/2026, commit c91cfae)
+
+Vérifié en CI (QEMU/UEFI, voir `docs/test-results/`) :
+- Nouvel installateur (barre latérale QML à progression, diaporama encadré) : affiché et navigable ; installation complète + redémarrage + première connexion OK ; 25/25 contrôles disque.
+- Test fonctionnel dans la VM installée : 76 contrôles réussis / 2 échecs (`systemd-running` : état « starting » car mesuré pendant le démarrage ; `http-ubuntu-archive` : échec de la requête Python, corrigé par un nouveau contrôle avec journal d'erreur). 13 applications ouvertes, 4 niveaux de notification, 9 thèmes appliqués, polkit/helper, FR, audio (périphérique + pipewire).
+- Scénarios installateur (`docs/test-results/installer-scenarios.md`) : sans disque → installation **bloquée** (contrôle conservé, c'est le message « pas de partition / espace insuffisant » vu en capture : la VM du test de démarrage n'a volontairement aucun disque) ; disque vierge 24 Gio détecté (vda) ; **hors ligne** → navigation jusqu'à Partitions possible (Internet n'est qu'un avertissement) ; NAT OK ; éditeur manuel affiché (capture, installation manuelle complète non testée).
+- Mesures VM (pas des machines réelles) : `vm-measures.json`. La comparaison Équilibré/Performances de ce run était faussée (applications ouvertes) ; corrigée dans le script, à re-mesurer.
+
+Corrections en cours de validation : texte des prérequis illisible (sombre sur sombre), fond blanc autour du diaporama, GRUB masqué (démarrage direct, Échap affiche le menu).

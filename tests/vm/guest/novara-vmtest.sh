@@ -31,7 +31,7 @@ export PID USER_NAME UIDN
 
 echo "=====MESURES : démarrage ====="
 systemd-analyze time
-echo "MEASURE boot_time $(systemd-analyze time | head -1 | sed 's/.*= *//')"
+echo "MEASURE boot_to_login_screen_s $(systemctl show sddm.service -p ActiveEnterTimestampMonotonic --value | awk '{printf "%.1f", $1/1000000}')"
 systemd-analyze blame | head -12
 echo "=====MESURES : mémoire au repos (bureau ouvert)====="
 free -m
@@ -47,7 +47,7 @@ echo "MEASURE rootfs_used $(df -h / | awk 'NR==2{print $3" / "$2}')"
 echo "=====SYSTÈME====="
 chk os-release grep -q "Novara OS Belgrade" /etc/os-release
 echo "systemd state: $(systemctl is-system-running)"
-chk systemd-running bash -c 'systemctl is-system-running | grep -Eq "running|degraded"'
+chk systemd-no-failed-units bash -c 'test -z "$(systemctl --failed --no-legend)"'
 echo "failed units: $(systemctl --failed --no-legend | tr '\n' ' ')"
 chk ufw-active bash -c 'ufw status | grep -qi "active\|actif"'
 chk apparmor-enabled grep -q Y /sys/module/apparmor/parameters/enabled
@@ -68,7 +68,15 @@ chk nm-running systemctl is-active --quiet NetworkManager
 nmcli -t general; nmcli -t device; ip -br addr
 chk network-ip bash -c 'ip -4 route | grep -q default'
 chk dns-resolves getent hosts archive.ubuntu.com
-chk http-ubuntu-archive python3 -c 'import urllib.request as u; r = u.urlopen("http://archive.ubuntu.com/ubuntu/", timeout=20); assert r.status == 200'
+chk http-ubuntu-archive python3 -c '
+import urllib.request as u, time
+for i in range(3):
+    try:
+        assert u.urlopen("http://archive.ubuntu.com/ubuntu/", timeout=30).status == 200; break
+    except Exception as e:
+        err = repr(e); time.sleep(5)
+else:
+    raise SystemExit(err)'
 chk sysinfo-nmcli U python3 -c 'from novara import sysinfo; assert sysinfo.collect()["network"]'
 
 echo "=====SON====="

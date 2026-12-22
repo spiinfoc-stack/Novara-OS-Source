@@ -1,0 +1,13 @@
+{
+  "boot_time": "",
+  "mem_used_mb_balanced": "1232",
+  "mem_available_mb_balanced": "4682",
+  "processes": "188",
+  "cpu_idle_pct_balanced": "100",
+  "rootfs_used": "8,5G / 23G",
+  "mem_used_mb_balanced_after_apps": "1349",
+  "mem_used_mb_performance": "1328",
+  "mem_available_mb_performance": "4586",
+  "checks_pass": "76",
+  "checks_fail": "2"
+}

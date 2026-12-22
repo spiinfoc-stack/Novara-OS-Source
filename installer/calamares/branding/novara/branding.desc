@@ -2,7 +2,7 @@
 componentName:  novara
 windowExpanding: fullscreen
 
-welcomeStyleCalamares: true
+welcomeStyleCalamares: false
 welcomeExpandingLogo: true
 
 strings:

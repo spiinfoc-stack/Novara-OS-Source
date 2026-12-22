@@ -127,3 +127,5 @@ chmod 0755 /usr/libexec/novara-admin-helper /usr/bin/novara-* /usr/bin/calamares
 # Session live et nouveaux comptes : palette sombre Novara dès le départ (l'installateur Calamares en hérite : texte clair sur fond sombre)
 mkdir -p /etc/skel/.config
 cp -f /usr/share/color-schemes/Novara.colors /etc/skel/.config/kdeglobals
+# Palette sombre système (lue aussi par Calamares lancé en root via sudo) : texte clair partout
+cp -f /usr/share/color-schemes/Novara.colors /etc/xdg/kdeglobals
