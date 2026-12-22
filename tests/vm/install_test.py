@@ -30,7 +30,7 @@ TEST_PASSWORD = "novaratest26"
 KEYMAP = {c: [c] for c in "bcdefghijklnopqrstuvxy"}
 KEYMAP.update({"a": ["q"], "q": ["a"], "z": ["w"], "w": ["z"], "m": ["semicolon"]})
 KEYMAP.update({d: ["shift", d] for d in "0123456789"})
-KEYMAP.update({" ": ["spc"], "-": ["6"], ".": ["shift", "semicolon"]})
+KEYMAP.update({" ": ["spc"], "-": ["6"], ".": ["shift", "comma"], "/": ["shift", "dot"]})
 
 
 def sh(cmd, check=True, **kw):
@@ -273,12 +273,34 @@ def host_checks(raw, outdir, user):
     return results
 
 
+def manual_partitioning(vm, expect):
+    """Éditeur manuel : nouvelle table GPT, EFI fat32 512 Mio sur /boot/efi, racine ext4 sur / (coordonnées calibrées en CI)."""
+    NEXT = (1091, 775)
+    vm.click(343, 130); vm.wait(3); vm.click(*NEXT); vm.wait(10); vm.shot("manuel-editeur")
+    vm.click(332, 657); vm.wait(4); vm.shot("manuel-nouvelle-table")
+    vm.click(734, 442); vm.wait(4); vm.shot("manuel-table-gpt")
+    # 1) partition EFI
+    vm.click(260, 199); vm.wait(2); vm.click(1003, 657); vm.wait(4)
+    vm.click(470, 130); vm.key("ctrl", "q"); vm.key("home"); vm.key("shift", "end"); vm.type("512")
+    vm.click(457, 239); vm.wait(2); vm.key("down"); vm.key("down"); vm.key("down"); vm.key("ret"); vm.wait(2)
+    vm.click(700, 328); vm.key("ctrl", "q"); vm.type("/boot/efi"); vm.wait(1)
+    vm.shot("manuel-efi-formulaire")
+    vm.click(834, 695); vm.wait(4); vm.shot("manuel-efi-creee")
+    # 2) partition racine sur l'espace libre restant
+    vm.click(260, 225); vm.wait(2); vm.shot("manuel-espace-libre"); vm.click(1003, 657); vm.wait(4)
+    vm.click(700, 343); vm.key("ctrl", "q"); vm.type("/"); vm.wait(1)
+    vm.shot("manuel-racine-formulaire")
+    vm.click(834, 695); vm.wait(4); vm.shot("manuel-racine-creee")
+    vm.click(*NEXT); vm.wait(10); vm.shot("manuel-apres-suivant")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("iso")
     ap.add_argument("outdir")
     ap.add_argument("--install-timeout", type=int, default=2700)
     ap.add_argument("--user", default="testnovara")
+    ap.add_argument("--manual", action="store_true", help="partitionnement manuel : GPT, EFI fat32 /boot/efi 512 Mio, racine ext4 /")
     ap.add_argument("--stop-at", choices=["summary", "full"], default="full")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
@@ -339,10 +361,13 @@ def main():
             vm.shot(f"page-{target.lower()}")
             expect(target, "navigation")
         vm.wait(6)
-        vm.click(343, 65)       # libellé « Effacer le disque »
-        vm.wait(4)
-        vm.shot("partitions-effacer-le-disque")
-        vm.click(*NEXT)
+        if a.manual:
+            manual_partitioning(vm, expect)
+        else:
+            vm.click(343, 65)       # libellé « Effacer le disque »
+            vm.wait(4)
+            vm.shot("partitions-effacer-le-disque")
+            vm.click(*NEXT)
         vm.wait(10)
         vm.shot("page-utilisateurs-vide")
         expect("Utilisateurs", "partitionnement accepté")

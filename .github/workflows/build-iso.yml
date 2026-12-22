@@ -110,6 +110,18 @@ jobs:
           sudo chmod 666 /dev/kvm 2>/dev/null || true
           mkdir -p logs/install
           python3 tests/vm/install_test.py dist/Novara-OS-Belgrade-amd64.iso logs/install --stop-at ${INSTALL_STOP_AT:-full} 2>&1 | tee install-test.log
+      - name: Install test in QEMU (manual partitioning) (full installation, reboot, first login)
+        id: install_manual
+        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
+        timeout-minutes: 80
+        run: |
+          sudo rm -rf work
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+          mkdir -p logs/install-manual
+          python3 tests/vm/install_test.py dist/Novara-OS-Belgrade-amd64.iso logs/install-manual --stop-at ${INSTALL_STOP_AT:-full} ${INSTALL_MANUAL:+--manual} 2>&1 | tee install-manual-test.log
+        env:
+          INSTALL_MANUAL: '1'
       - name: Collect results
         if: always()
         run: |
@@ -117,6 +129,7 @@ jobs:
           cp -f build-full.log boot-test.log install-test.log results/ 2>/dev/null || true
           cp -f logs/install/*.png logs/install/*.md logs/install/*.json logs/install/*.txt logs/install/*.log results/ 2>/dev/null || true
           cp -f logs/*.log logs/*.png results/ 2>/dev/null || true
+          for f in logs/install-manual/*.png logs/install-manual/*.md logs/install-manual/*.json logs/install-manual/*.log; do [ -f "$f" ] && cp "$f" "results/manual-$(basename $f)"; done; cp -f install-manual-test.log results/ 2>/dev/null || true
           cp -f logs/scenarios/*.png logs/scenarios/*.md scenarios-test.log results/ 2>/dev/null || true
           mkdir -p results/live-logs && cp -rf logs/install/live-logs/. results/live-logs/ 2>/dev/null || true
           ls -la dist 2>/dev/null > results/dist-listing.txt || true
@@ -130,7 +143,7 @@ jobs:
           git init -q -b ci-logs
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA} build=${{ steps.build.outcome }} boot=${{ steps.boot.outcome }} install=${{ steps.install.outcome }} scenarios=${{ steps.scenarios.outcome }}" > STATUS.txt
+          echo "run=${GITHUB_RUN_ID} sha=${GITHUB_SHA} build=${{ steps.build.outcome }} boot=${{ steps.boot.outcome }} install=${{ steps.install.outcome }} scenarios=${{ steps.scenarios.outcome }} install_manual=${{ steps.install_manual.outcome }}" > STATUS.txt
           git add -A
           git commit -q -m "CI results for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs

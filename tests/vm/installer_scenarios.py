@@ -75,7 +75,7 @@ def main():
     iso, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     lines, bad = ["# Scénarios de l'installateur\n"], 0
-    for name, disk, net in (("nodisk", False, True), ("offline", True, False), ("nat", True, True), ("manual", True, True), ("manualcal", True, True)):
+    for name, disk, net in (("nodisk", False, True), ("offline", True, False), ("nat", True, True), ("manual", True, True)):
         lines.append(f"\n## {name} (disque={'oui' if disk else 'non'}, réseau={'NAT' if net else 'aucun'})\n")
         try:
             res = run(name, iso, out, disk, net)
