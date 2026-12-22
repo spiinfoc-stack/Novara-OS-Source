@@ -24,3 +24,17 @@ Règle : un jalon n'est « terminé » que lorsque son test passe en CI ou en VM
 - GitHub Actions : pas de Wi-Fi ni de Bluetooth réels, pas de matériel d'origine ; ces tests restent manuels.
 - Une installation complète pilotée par clics dans QEMU dure plus de 20 minutes par essai : c'est le jalon M2.
 - Le mode « liquid glass » dépend de KWin 5.27 : flou et transparence seulement, pas d'effet de verre réel.
+
+
+## Ordre de priorité (directives du 22/12/2026) — remplace l'ordre des jalons ci-dessus
+
+1. **Phase 1 — Installateur Novara terminé** (en cours) : identité sombre validée, FR/EN, disques, partitionnement auto/manuel, UEFI (+ BIOS si possible), hors ligne/NAT, crédits « Novara Développement Team » (diapositive 4 ; l'attribution Calamares/GPL est conservée), suppression des traces visibles de Kubuntu, puis installation VM complète + redémarrage + première connexion.
+2. **Phase 2 — Novara Update** : dépôt APT Novara signé, canaux Beta/Stable/Security, application Update (historique, nouveautés, auto-update, redémarrage), migration depuis les bêtas, test de montée de version sans perte de données. Aucune mise à jour non signée.
+3. **Dernières traces Kubuntu** (métadonnées, menus, fonds d'écran du live), en conservant licences et attributions.
+4. **Phase 3 — Optimisation** : profils Équilibré / Performances / Économie, effets désactivables, mesures réelles seulement.
+5. **Phase 4 — Format .novos** : spécification, intégrité, chiffrement authentifié (AES-256-GCM ou ChaCha20-Poly1305), gestion des clés, outil d'inspection ; ne remplace pas les mécanismes Linux ; modèle de menace explicite.
+6. **Phase 5 — Applications Novara** (déjà largement amorcées : 13 apps ouvertes et testées en VM).
+7. **Outils admin/développeur** (polkit).
+8. **Validation globale**, ISO stable de référence conservée.
+
+Règle : une phase n'est validée qu'après tests réels en CI. Rien n'est annoncé terminé sans test.

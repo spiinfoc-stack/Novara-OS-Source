@@ -52,4 +52,5 @@ Presentation {
     Slide { Loader { anchors.fill: parent; sourceComponent: framed; onLoaded: item.src = "slide1.png" } }
     Slide { Loader { anchors.fill: parent; sourceComponent: framed; onLoaded: item.src = "slide2.png" } }
     Slide { Loader { anchors.fill: parent; sourceComponent: framed; onLoaded: item.src = "slide3.png" } }
+    Slide { Loader { anchors.fill: parent; sourceComponent: framed; onLoaded: item.src = "slide4.png" } }
 }

@@ -29,7 +29,7 @@ log "Images de l'installateur (logo, icône, accueil, diaporama)"
 rsvg-convert -w 256 -h 256 "${SRC}/novara-logo.svg" -o "${OUT}/installer/logo.png"
 rsvg-convert -w 64 -h 64 "${SRC}/novara-logo.svg" -o "${OUT}/installer/icon.png"
 rsvg-convert -w 240 -h 240 "${SRC}/novara-logo.svg" -o "${OUT}/installer/welcome.png"
-for n in 1 2 3; do rsvg-convert -w 1280 -h 720 "${SRC}/installer/slide${n}.svg" -o "${OUT}/installer/slide${n}.png"; done
+for n in 1 2 3 4; do rsvg-convert -w 1280 -h 720 "${SRC}/installer/slide${n}.svg" -o "${OUT}/installer/slide${n}.png"; done
 
 log "Indicateur de chargement Plymouth (cercle tournant : petits points blancs)"
 convert -size 12x12 xc:none -fill "#ffffff" -draw "circle 6,6 6,1" "${OUT}/plymouth/spin-dot.png"
