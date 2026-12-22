@@ -56,6 +56,10 @@ def run(name, iso, out, disk, net):
                 vm.click(332, 657); vm.wait(4); vm.shot("dialogue-nouvelle-table")
                 vm.key("ret"); vm.wait(4); vm.shot("table-creee")
                 vm.click(260, 199); vm.wait(2); vm.shot("ligne-choisie"); vm.click(1003, 657); vm.wait(4); vm.shot("dialogue-creer")
+                vm.click(470, 130); vm.key("ctrl", "a"); vm.type("512"); vm.wait(1); vm.shot("taille-512")
+                vm.click(457, 239); vm.wait(2); vm.shot("liste-systemes-fichiers")
+                vm.type("fat"); vm.key("ret"); vm.wait(2); vm.shot("fat-choisi")
+                vm.click(700, 343); vm.wait(2); vm.shot("liste-points-montage")
                 res.append(("calibrage éditeur manuel (captures)", vm.alive(), ""))
             if name == "manual":
                 vm.wait(5); vm.click(*MANUAL); vm.wait(4); vm.shot("manuel-choisi")
