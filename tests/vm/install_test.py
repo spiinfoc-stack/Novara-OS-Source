@@ -284,6 +284,7 @@ def manual_partitioning(vm, expect):
     vm.click(470, 130); vm.key("ctrl", "q"); vm.key("home"); vm.key("shift", "end"); vm.type("512")
     vm.click(457, 239); vm.wait(2); vm.key("down"); vm.key("down"); vm.key("down"); vm.key("ret"); vm.wait(2)
     vm.click(700, 328); vm.key("ctrl", "q"); vm.type("/boot/efi"); vm.wait(1)
+    vm.click(413, 437); vm.wait(1)      # indicateur « amorçage » (ESP) : exigé par l'installateur pour démarrer en UEFI
     vm.shot("manuel-efi-formulaire")
     vm.click(834, 695); vm.wait(4); vm.shot("manuel-efi-creee")
     # 2) partition racine sur l'espace libre restant
