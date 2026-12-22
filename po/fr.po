@@ -597,3 +597,9 @@ msgstr "{n} mise(s) à jour disponible(s) dont {s} de sécurité."
 msgid "{n} update(s), {s} security"
 msgstr "{n} mise(s) à jour, {s} de sécurité"
 
+
+msgid "Novara OS Belgrade — developed by Novara Développement Team.\nBuilt on Ubuntu, KDE Plasma and Calamares (free software, licences preserved)."
+msgstr "Novara OS Belgrade — développé par Novara Développement Team.\nBasé sur Ubuntu, KDE Plasma et Calamares (logiciels libres, licences conservées)."
+
+msgid "Developed by Novara Développement Team"
+msgstr "Développé par Novara Développement Team"

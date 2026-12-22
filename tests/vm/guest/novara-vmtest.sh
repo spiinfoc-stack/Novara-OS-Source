@@ -46,6 +46,13 @@ echo "MEASURE rootfs_used $(df -h / | awk 'NR==2{print $3" / "$2}')"
 
 echo "=====SYSTÈME====="
 chk os-release grep -q "Novara OS Belgrade" /etc/os-release
+chk credits-novara grep -q "Novara Développement Team" /usr/lib/python3/dist-packages/novara/ui.py
+# Audit : aucune entrée de menu VISIBLE ne mentionne Kubuntu (les licences/attributions système restent)
+KUB=$(grep -il kubuntu /usr/share/applications/*.desktop 2>/dev/null | while read -r d; do grep -qiE '^(NoDisplay|Hidden)=true' "$d" || { grep -iE '^(Name|Comment|GenericName)(\[[a-z_A-Z@]+\])?=.*kubuntu' "$d" >/dev/null && echo "$d"; }; done)
+echo "Entrées de menu visibles mentionnant Kubuntu : ${KUB:-aucune}"
+chk no-kubuntu-in-visible-menus test -z "$KUB"
+chk os-release-not-kubuntu bash -c '! grep -qi "^\(NAME\|PRETTY_NAME\)=.*kubuntu" /etc/os-release'
+echo "INFO traces Kubuntu restantes (métadonnées, hors menus) : $(grep -rIil kubuntu /etc /usr/share/applications /usr/share/plasma 2>/dev/null | head -15 | tr '\n' ' ')"
 echo "systemd state: $(systemctl is-system-running)"
 chk systemd-no-failed-units bash -c 'test -z "$(systemctl --failed --no-legend)"'
 echo "failed units: $(systemctl --failed --no-legend | tr '\n' ' ')"

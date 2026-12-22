@@ -105,6 +105,10 @@ class SystemInfo(Base):
         self.text = QPlainTextEdit()
         self.text.setReadOnly(True)
         self.root.addWidget(self.text)
+        about = QLabel(_("Novara OS Belgrade — developed by Novara Développement Team.\nBuilt on Ubuntu, KDE Plasma and Calamares (free software, licences preserved)."))
+        about.setObjectName("muted")
+        about.setWordWrap(True)
+        self.root.addWidget(about)
         btn = QPushButton(_("Refresh"))
         btn.clicked.connect(self.refresh)
         self.root.addWidget(btn)
@@ -877,6 +881,9 @@ class Welcome(Base):
         info = sysinfo.collect()
         self.root.addWidget(QLabel(f"Novara OS {__version__} — {info['kernel']}"))
         self.root.addWidget(QLabel(_("Your system is ready. A few useful shortcuts:")))
+        credit = QLabel(_("Developed by Novara Développement Team"))
+        credit.setObjectName("muted")
+        self.root.addWidget(credit)
         for label, cmd in ((_("Control Center"), "novara-control-center"), (_("Settings"), "novara-settings"), (_("Updates"), "novara-updater"),
                            (_("Store"), "novara-store"), (_("System Information"), "novara-sysinfo")):
             b = QPushButton(label)

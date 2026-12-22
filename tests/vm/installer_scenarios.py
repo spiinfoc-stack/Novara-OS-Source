@@ -50,6 +50,13 @@ def run(name, iso, out, disk, net):
             for target in ("Emplacement", "Clavier", "Partitions"):
                 vm.click(*NEXT); vm.wait(8); vm.shot(target.lower())
                 res.append((f"page « {target} » atteinte" + (" sans Internet" if not net else ""), vm.page == it.PAGES.index(target), ""))
+            if name == "manualcal":
+                vm.wait(5); vm.click(*MANUAL); vm.wait(3)
+                vm.click(*NEXT); vm.wait(10); vm.shot("editeur")
+                vm.click(332, 657); vm.wait(4); vm.shot("dialogue-nouvelle-table")
+                vm.key("ret"); vm.wait(4); vm.shot("table-creee")
+                vm.click(400, 165); vm.wait(2); vm.click(1003, 657); vm.wait(4); vm.shot("dialogue-creer")
+                res.append(("calibrage éditeur manuel (captures)", vm.alive(), ""))
             if name == "manual":
                 vm.wait(5); vm.click(*MANUAL); vm.wait(4); vm.shot("manuel-choisi")
                 vm.click(*NEXT); vm.wait(10); vm.shot("editeur-manuel")
@@ -63,7 +70,7 @@ def main():
     iso, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     lines, bad = ["# Scénarios de l'installateur\n"], 0
-    for name, disk, net in (("nodisk", False, True), ("offline", True, False), ("nat", True, True), ("manual", True, True)):
+    for name, disk, net in (("nodisk", False, True), ("offline", True, False), ("nat", True, True), ("manual", True, True), ("manualcal", True, True)):
         lines.append(f"\n## {name} (disque={'oui' if disk else 'non'}, réseau={'NAT' if net else 'aucun'})\n")
         try:
             res = run(name, iso, out, disk, net)
