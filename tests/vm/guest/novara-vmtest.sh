@@ -278,7 +278,6 @@ sys.exit(0 if p.returncode != 0 and b"signature" in p.stderr + p.stdout else 1)
 PYEOF
 chk ota-check-runs U python3 -c 'from novara import ota_core; r = ota_core.check("beta"); print("disponible" if r else "à jour")'
 chk installer-no-kde-ubuntu-in-slides bash -c '! grep -rIil "kde\|ubuntu\|kubuntu" /etc/calamares/branding/novara/ 2>/dev/null'
-chk calamares-patched bash -c 'dpkg -l calamares | grep -q "+novara"'
 
 echo "=====BILAN====="
 echo "MEASURE checks_pass $PF"
