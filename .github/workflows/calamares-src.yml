@@ -16,6 +16,7 @@ jobs:
           mkdir -p ../out
           f=$(find . -name ResultsListWidget.cpp | head -1)
           [ -n "$f" ] && cp "$f" ../out/ResultsListWidget.cpp; g=$(find . -name ResultDelegate.cpp | head -1); [ -n "$g" ] && cp "$g" ../out/ResultDelegate.cpp
+          for n in CalamaresWindow.cpp ExecutionViewStep.cpp ViewManager.cpp Branding.cpp ProgressTreeModel.cpp; do h=$(find . -name "$n" | head -1); [ -n "$h" ] && cp "$h" ../out/"$n"; done
           cd ../out && ls > LIST.txt
       - run: |
           cd out && git init -q -b ci-calamares && git config user.name gha && git config user.email a@b.c
