@@ -215,9 +215,9 @@ jobs:
           set -x
           TAG="belgrade-1.0-beta-${GITHUB_SHA::7}"
           df -h / | tail -1
-          rm -rf work extra-debs calamares-debs   # libère le disque (l'ISO grossit : éviter les copies)
+          sudo rm -rf work extra-debs calamares-debs   # libère le disque
           mkdir -p rel && cd rel
-          mv ../dist/Novara-OS-Belgrade-amd64.iso . && cp ../dist/Novara-OS-Belgrade-amd64.iso.sha256 .
+          cp ../dist/Novara-OS-Belgrade-amd64.iso . && cp ../dist/Novara-OS-Belgrade-amd64.iso.sha256 .
           df -h / | tail -1
           split -b 1900M -d -a 2 Novara-OS-Belgrade-amd64.iso Novara-OS-Belgrade-amd64.iso.part
           rm Novara-OS-Belgrade-amd64.iso
