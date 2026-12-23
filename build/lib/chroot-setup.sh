@@ -63,7 +63,6 @@ rm -f /etc/sddm.conf.d/10-novara.conf
 echo "== Calamares patché Novara (installation plein écran) =="
 if compgen -G "/tmp/novara-debs/calamares_*.deb" >/dev/null; then
   dpkg -i /tmp/novara-debs/calamares_*.deb || apt-get -f install -y
-  apt-mark hold calamares
   dpkg -l calamares | tail -1
 else
   echo "ATTENTION : Calamares non patché" >&2
