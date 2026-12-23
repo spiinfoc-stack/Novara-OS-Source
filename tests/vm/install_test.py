@@ -146,9 +146,21 @@ def sidebar_page(ppm_path):
         if r >= 200 and g < 70:
             fill.append(y)
     if not core or not fill:
-        return None
+        return fullscreen_install_page(pix, w, h)
     yc = sum(core) / len(core)
     return max(0, round((yc - (min(fill) + 5.5)) / 46))
+
+
+def fullscreen_install_page(pix, w, h):
+    """Pendant l'installation, Calamares (patché Novara) masque la barre latérale : écran plein, barre de progression en bas.
+    Reconnu à la barre de progression (dégradé rose→violet) tout en bas à gauche et à l'absence de rail latéral."""
+    y = h - 18
+    for x in range(8, 60, 4):
+        o = (y * w + x) * 3
+        r, g, b = pix[o], pix[o + 1], pix[o + 2]
+        if r >= 120 and b >= 70 and g < 80 and r > g + 60:
+            return PAGES.index("Installer")
+    return None
 
 
 def inject_guest_tests(raw, user):
