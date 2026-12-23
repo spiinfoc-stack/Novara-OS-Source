@@ -1,0 +1,7 @@
+Branding.cpp
+CalamaresWindow.cpp
+ExecutionViewStep.cpp
+LIST.txt
+ResultDelegate.cpp
+ResultsListWidget.cpp
+ViewManager.cpp
