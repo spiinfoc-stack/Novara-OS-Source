@@ -22,3 +22,9 @@ Le code fourni par l'équipe n'est **ni écrit dans le dépôt, ni stocké sous 
 - Opacité du panneau : propriété de script Plasma non garantie (enveloppée dans try/catch).
 - Aucun gain de performance entre profils démontré à ce jour ; seules les mesures réelles du test invité seront publiées.
 - Plymouth, GRUB, écrans d'arrêt/redémarrage : captures à ajouter. Matériel réel, BIOS, Wi-Fi : non testés.
+
+## Ajouts du 23/12/2026
+- Diaporama d'installation : mention « Basé sur Ubuntu, KDE Plasma et Calamares » retirée (le crédit GPL reste dans « À propos » de Calamares) ; contrôle statique `test-repo.sh` + guest.
+- Installation plein écran : Calamares d'Ubuntu reconstruit avec un patch (`installer/calamares-patch/apply.sh`) qui masque la barre latérale et la navigation pendant l'étape d'installation ; le diaporama remplit l'écran ; reste la barre de progression avec pourcentage (étiquette et bouton de journal masqués). **Vérification : captures `install-13..15` de la CI.**
+- Clavier visuel : bouton retiré de l'écran de verrouillage et remplacé par un bouton Accessibilité (clavier visuel disponible, **désactivé par défaut**). Écran de connexion SDDM : pas de clavier visuel (non prévu dans ce thème).
+- Novara Update : voir docs/UPDATE.md.

@@ -447,3 +447,134 @@ class Phase3Tests(unittest.TestCase):
         t = open(os.path.join(REPO, "overlay/etc/sddm.conf.d/zz-novara.conf")).read()
         self.assertIn("MinimumUid=1000", t)
         self.assertIn("MaximumUid=59999", t)
+
+
+# ----------------------------------------------------------------------------------------------- Novara Update (OTA)
+import gzip as _gzip  # noqa: E402
+import io as _io  # noqa: E402
+import shutil as _shutil  # noqa: E402
+import tarfile as _tarfile  # noqa: E402
+
+from novara import ota_core  # noqa: E402
+
+
+def _make_bundle(tmp, files, build=5, sign_key=None, tamper=False, base=0, removed=()):
+    buf = _io.BytesIO()
+    with _gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz, _tarfile.open(fileobj=gz, mode="w") as t:
+        for n, d in files.items():
+            ti = _tarfile.TarInfo(n)
+            ti.size, ti.mode = len(d), 0o644
+            t.addfile(ti, _io.BytesIO(d))
+    payload = buf.getvalue()
+    man = {"build": build, "commit": "x", "date": "d", "min_base_build": base, "archive_sha256": ota_core.sha256(payload),
+           "files": {n: ota_core.sha256(d) for n, d in files.items()}, "removed": list(removed)}
+    mb = json.dumps(man).encode()
+    sig_path = os.path.join(tmp, "sig")
+    open(os.path.join(tmp, "m"), "wb").write(mb)
+    subprocess.run(["openssl", "pkeyutl", "-sign", "-inkey", sign_key, "-rawin", "-in", os.path.join(tmp, "m"), "-out", sig_path], check=True)
+    sig = open(sig_path, "rb").read()
+    if tamper:
+        payload = payload + b"x"
+    out = _io.BytesIO()
+    with _tarfile.open(fileobj=out, mode="w") as t:
+        for n, d in (("manifest.json", mb), ("manifest.json.sig", sig), ("payload.tar.gz", payload)):
+            ti = _tarfile.TarInfo(n)
+            ti.size = len(d)
+            t.addfile(ti, _io.BytesIO(d))
+    return out.getvalue()
+
+
+@unittest.skipUnless(_shutil.which("openssl"), "openssl requis")
+class OtaTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(_shutil.rmtree, self.tmp, True)
+        self.key, self.pub, self.other = (os.path.join(self.tmp, n) for n in ("k.pem", "p.pem", "o.pem"))
+        subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", self.key], check=True, capture_output=True)
+        subprocess.run(["openssl", "pkey", "-in", self.key, "-pubout", "-out", self.pub], check=True, capture_output=True)
+        subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", self.other], check=True, capture_output=True)
+        self.root = os.path.join(self.tmp, "root")
+        self.state = os.path.join(self.tmp, "state")
+        os.makedirs(os.path.join(self.root, "usr/share/novara"))
+        open(os.path.join(self.root, "usr/share/novara/old.txt"), "w").write("ancien")
+        self.files = {"usr/share/novara/old.txt": b"nouveau", "usr/share/novara/new.txt": b"x", "usr/bin/novara-demo": b"#!/bin/sh\n"}
+
+    def apply(self, raw, current=3):
+        return ota_core.apply_bundle(raw, self.root, self.pub, self.state, current)
+
+    def test_apply_and_rollback(self):
+        res = self.apply(_make_bundle(self.tmp, self.files, 5, self.key))
+        self.assertEqual(res["build"], 5)
+        self.assertEqual(open(os.path.join(self.root, "usr/share/novara/old.txt")).read(), "nouveau")
+        self.assertEqual(oct(os.stat(os.path.join(self.root, "usr/bin/novara-demo")).st_mode & 0o7777), "0o644")
+        ota_core.rollback(self.root, self.state)
+        self.assertEqual(open(os.path.join(self.root, "usr/share/novara/old.txt")).read(), "ancien")
+
+    def test_refuses_wrong_signature(self):
+        with self.assertRaisesRegex(ValueError, "signature"):
+            self.apply(_make_bundle(self.tmp, self.files, 5, self.other))
+        self.assertEqual(open(os.path.join(self.root, "usr/share/novara/old.txt")).read(), "ancien")
+
+    def test_refuses_missing_public_key(self):
+        with self.assertRaisesRegex(ValueError, "signature"):
+            ota_core.apply_bundle(_make_bundle(self.tmp, self.files, 5, self.key), self.root, os.path.join(self.tmp, "absent.pem"), self.state, 3)
+
+    def test_refuses_tampered_payload(self):
+        with self.assertRaisesRegex(ValueError, "contrôle"):
+            self.apply(_make_bundle(self.tmp, self.files, 5, self.key, tamper=True))
+
+    def test_refuses_not_newer_and_too_old_base(self):
+        with self.assertRaisesRegex(ValueError, "plus récente"):
+            self.apply(_make_bundle(self.tmp, self.files, 3, self.key), current=3)
+        with self.assertRaisesRegex(ValueError, "ISO"):
+            self.apply(_make_bundle(self.tmp, self.files, 9, self.key, base=7), current=3)
+
+    def test_refuses_forbidden_paths(self):
+        for bad in ("etc/passwd", "usr/share/novara/../../etc/passwd", "/etc/shadow", "usr/share/novara/update-pubkey.pem",
+                    "etc/novara/debug-pin", "usr/bin/sudo", "usr/share/novara//x"):
+            with self.assertRaisesRegex(ValueError, "chemin"):
+                self.apply(_make_bundle(self.tmp, {bad: b"x"}, 5, self.key))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "etc/passwd")))
+
+    def test_refuses_symlink_destination(self):
+        os.symlink("/etc/hostname", os.path.join(self.root, "usr/share/novara/new.txt"))
+        with self.assertRaisesRegex(ValueError, "symbolique"):
+            self.apply(_make_bundle(self.tmp, self.files, 5, self.key))
+
+    def test_find_latest_and_channels(self):
+        def rel(tag, pre, n, complete=True):
+            kinds = ["tar.gz", "manifest.json", "manifest.json.sig"][: 3 if complete else 2]
+            return {"tag_name": tag, "prerelease": pre, "assets": [{"name": f"novara-update-b{n}.{k}", "browser_download_url": f"https://github.com/x/{n}.{k}"} for k in kinds]}
+        rels = [rel("a", True, 7), rel("b", False, 5), rel("c", True, 9, complete=False)]
+        self.assertEqual(ota_core.find_latest(rels, "beta", 4)["build"], 7)
+        self.assertEqual(ota_core.find_latest(rels, "stable", 4)["build"], 5)
+        self.assertIsNone(ota_core.find_latest(rels, "beta", 7))
+        self.assertIsNone(ota_core.find_latest([], "beta", 0))
+
+    def test_url_allowlist(self):
+        self.assertTrue(ota_core.check_url_ok("https://github.com/a/b"))
+        for bad in ("http://github.com/a", "https://evil.example/x", "file:///etc/passwd", "https://github.com.evil.example/x"):
+            self.assertFalse(ota_core.check_url_ok(bad))
+
+    def test_product_pubkey_shipped_and_private_key_absent(self):
+        pub = os.path.join(REPO, "overlay/usr/share/novara/update-pubkey.pem")
+        self.assertIn("BEGIN PUBLIC KEY", open(pub).read())
+        marker = "-----BEGIN " + "PRIVATE KEY-----"
+        for sub in ("overlay", "build", "installer", "docs", "tools", "keys", ".github"):
+            for root, _d, fs in os.walk(os.path.join(REPO, sub)):
+                for f in fs:
+                    try:
+                        txt = open(os.path.join(root, f), encoding="utf-8").read()
+                    except (OSError, UnicodeDecodeError):
+                        continue
+                    self.assertNotIn(marker, txt, f)
+
+    def test_make_update_builds_verifiable_manifest(self):
+        out = os.path.join(self.tmp, "out")
+        subprocess.run([sys.executable, os.path.join(REPO, "tools/make_update.py"), "12", "abc", "2026-12-23", out], check=True, capture_output=True)
+        man = json.load(open(os.path.join(out, "novara-update-b12.manifest.json")))
+        self.assertEqual(man["build"], 12)
+        self.assertTrue(all(ota_core.safe_path(f) for f in man["files"]))
+        self.assertNotIn("usr/share/novara/update-pubkey.pem", man["files"])
+        self.assertIn("usr/share/novara/build-info.json", man["files"])
+        self.assertEqual(ota_core.sha256(open(os.path.join(out, "novara-update-b12.tar.gz"), "rb").read()), man["archive_sha256"])

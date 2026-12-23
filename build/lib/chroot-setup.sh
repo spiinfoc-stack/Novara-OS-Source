@@ -60,6 +60,15 @@ fi
 echo "== SDDM : thème Novara via /etc/sddm.conf.d/zz-novara.conf (overlay) =="
 rm -f /etc/sddm.conf.d/10-novara.conf
 
+echo "== Calamares patché Novara (installation plein écran) =="
+if compgen -G "/tmp/novara-debs/calamares_*.deb" >/dev/null; then
+  dpkg -i /tmp/novara-debs/calamares_*.deb || apt-get -f install -y
+  apt-mark hold calamares
+  dpkg -l calamares | tail -1
+else
+  echo "ATTENTION : Calamares non patché" >&2
+fi
+
 echo "== Calamares : branding Novara (les autres modules de Kubuntu sont conservés) =="
 if [[ -f /etc/calamares/settings.conf ]]; then
   sed -i -E 's/^branding:.*/branding: novara/' /etc/calamares/settings.conf
@@ -192,6 +201,60 @@ QMLEOF
   LS="${NLAF}/contents/lockscreen/LockScreenUi.qml"
   if [[ -f "${LS}" ]] && grep -q 'id: clock' "${LS}"; then
     sed -i '0,/id: clock/s//id: clock\n                scale: 1.6\n                transformOrigin: Item.Center/' "${LS}"
+  fi
+  # Clavier visuel : retiré de la barre du bas ; remplacé par un menu Accessibilité (désactivé par défaut, comme sous Windows)
+  if [[ -f "${LS}" ]]; then
+    python3 - "${LS}" <<'PYEOF'
+import re, sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+old_vis = "visible: inputPanel.status == Loader.Ready"
+if old_vis in s and "id: footer" in s:
+    s = s.replace(old_vis, "visible: false", 1)   # bouton « Virtual Keyboard » d'origine masqué
+    panel = """
+        Rectangle {
+            id: novaraA11yPanel
+            visible: false
+            anchors.left: parent.left
+            anchors.bottom: footer.top
+            anchors.margins: PlasmaCore.Units.largeSpacing
+            width: a11yRow.implicitWidth + PlasmaCore.Units.largeSpacing * 2
+            height: a11yRow.implicitHeight + PlasmaCore.Units.largeSpacing
+            radius: 10
+            color: Qt.rgba(0.08, 0.04, 0.07, 0.92)
+            border.color: Qt.rgba(1, 1, 1, 0.18)
+            RowLayout {
+                id: a11yRow
+                anchors.centerIn: parent
+                PlasmaComponents3.ToolButton {
+                    text: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Virtual Keyboard")
+                    icon.name: inputPanel.keyboardActive ? "input-keyboard-virtual-on" : "input-keyboard-virtual-off"
+                    enabled: inputPanel.status == Loader.Ready
+                    onClicked: {
+                        mainBlock.mainPasswordBox.forceActiveFocus();
+                        inputPanel.showHide()
+                    }
+                }
+            }
+        }
+
+"""
+    s = s.replace("        RowLayout {\n            id: footer", panel + "        RowLayout {\n            id: footer", 1)
+    btn = """            PlasmaComponents3.ToolButton {
+                focusPolicy: Qt.TabFocus
+                Accessible.name: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Accessibility")
+                icon.name: "preferences-desktop-accessibility"
+                onClicked: novaraA11yPanel.visible = !novaraA11yPanel.visible
+            }
+
+            Battery {}"""
+    s = s.replace("            Battery {}", btn, 1)
+    open(p, "w", encoding="utf-8").write(s)
+    print("verrouillage : menu Accessibilité ajouté")
+else:
+    print("ATTENTION : structure du verrouillage inattendue, clavier visuel non remplacé", file=sys.stderr)
+PYEOF
+    grep -q novaraA11yPanel "${LS}" || echo "ATTENTION : patch accessibilité absent" >&2
   fi
   # Aucune mention « KDE » visible dans le thème dérivé (le texte « Plasma made by KDE » était dans l'ancien splash, supprimé ci-dessus)
   grep -rIl 'Plasma made by KDE' "${NLAF}" && echo "ATTENTION : mention KDE restante dans org.novara.desktop" >&2 || true

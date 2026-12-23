@@ -41,3 +41,5 @@ Règle : une phase n'est validée qu'après tests réels en CI. Rien n'est annon
 
 ## Phase 3 (identité, démarrage, optimisation) — EN COURS
 Code écrit le 22/12/2026, validation CI en attente. Détail et limites : docs/PHASE3.md.
+
+Novara Update (OTA, build vs publications GitHub, signature Ed25519) : implémenté le 23/12/2026, **en attente de validation** (docs/UPDATE.md).

@@ -8,6 +8,6 @@
   <text x="640" y="320" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="46" font-weight="600" fill="#ffffff">Novara OS Belgrade</text>
   <rect x="440" y="352" width="400" height="3" fill="url(#line)"/>
   <text x="640" y="410" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="26" fill="#e9d3de">Développé par Novara Développement Team</text>
-  <text x="640" y="470" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#a98a99">Basé sur Ubuntu, KDE Plasma et Calamares · Based on Ubuntu, KDE Plasma and Calamares · Logiciels libres</text>
+  <text x="640" y="470" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#a98a99">Logiciels libres · Free software</text>
   <g transform="translate(560,600)"><circle cx="20" cy="10" r="3" fill="#5a3a4a"/><circle cx="60" cy="10" r="3" fill="#5a3a4a"/><circle cx="100" cy="10" r="5" fill="#ff4d8d"/></g>
 </svg>

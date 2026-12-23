@@ -17,7 +17,7 @@ from PyQt5.QtWidgets import (
     QTableWidgetItem, QTabWidget, QSpinBox, QVBoxLayout, QWidget, QDialog, QFormLayout, QDialogButtonBox,
 )
 
-from . import (accounts_core, admin_core, debug_core, hwdetect, taskbar, tint,
+from . import (accounts_core, ota_core, admin_core, debug_core, hwdetect, taskbar, tint,
                admin_core, controls, files_core, monitor_core, notify_core, recovery_core, security_core, settings,
                store_core, sysinfo, themes, updater_core, users_core, __version__)
 from .i18n import _, set_language
@@ -120,6 +120,11 @@ class SystemInfo(Base):
 
 
 # ---------------------------------------------------------------- Mises à jour
+def _ota_run(bundle: bytes):
+    """Envoie le lot téléchargé au helper root (il revérifie tout : signature, sommes, chemins)."""
+    return admin_core.helper("ota-apply", stdin=bundle)
+
+
 class Updater(Base):
     def __init__(self):
         super().__init__(_("Updates"))
@@ -139,10 +144,73 @@ class Updater(Base):
         for w in (self.status, self.auto, self.list, self.log):
             self.root.addWidget(w)
         self.root.addLayout(row)
+        # --- Novara Update : mises à jour de Novara lui-même, sans réinstallation
+        self.ota_label = QLabel("")
+        self.ota_label.setWordWrap(True)
+        self.ota_found = None
+        orow = QHBoxLayout()
+        self.ota_check = QPushButton(_("Check for a Novara update"))
+        self.ota_install = QPushButton(_("Install the Novara update"))
+        self.ota_install.setEnabled(False)
+        self.ota_undo = QPushButton(_("Undo the last Novara update"))
+        for w in (self.ota_check, self.ota_install, self.ota_undo):
+            orow.addWidget(w)
+        self.root.addWidget(self.ota_label)
+        self.root.addLayout(orow)
+        self.ota_check.clicked.connect(self.ota_do_check)
+        self.ota_install.clicked.connect(self.ota_do_install)
+        self.ota_undo.clicked.connect(self.ota_do_undo)
+        self.ota_show_local()
         self.check_btn.clicked.connect(self.check)
         self.apply_btn.clicked.connect(self.apply)
         on = security_core.auto_updates_enabled(security_core.read_file("/etc/apt/apt.conf.d/20auto-upgrades"))
         self.auto.setText(_("Automatic security updates: on") if on else _("Automatic security updates: off"))
+
+    def ota_show_local(self, extra: str = ""):
+        info = ota_core.local_info()
+        self.ota_label.setText(_("Novara system: build {b} ({d}), channel {c}.").format(b=info.get("build", 0), d=(info.get("date") or "?")[:10], c=settings.load()["update_channel"]) + (" " + extra if extra else ""))
+
+    def ota_do_check(self):
+        self.ota_check.setEnabled(False)
+        self.ota_label.setText(_("Looking for a Novara update…"))
+        self.background(lambda: ota_core.check(settings.load()["update_channel"]), self._ota_checked)
+
+    def _ota_checked(self, res):
+        self.ota_check.setEnabled(True)
+        if isinstance(res, Exception):
+            return self.ota_show_local(_("Check failed: {err}").format(err=res))
+        self.ota_found = res
+        if res is None:
+            self.ota_install.setEnabled(False)
+            return self.ota_show_local(_("Novara is up to date."))
+        self.ota_install.setEnabled(True)
+        self.ota_show_local(_("Build {b} is available ({t}).").format(b=res["build"], t=res["tag"]))
+
+    def ota_do_install(self):
+        if not self.ota_found or not self.confirm(_("Download and install Novara build {b}? The update is verified (signature) and can be undone.").format(b=self.ota_found["build"])):
+            return
+        found = self.ota_found
+        self.ota_install.setEnabled(False)
+        self.ota_label.setText(_("Downloading and verifying…"))
+
+        def work():
+            bundle = ota_core.download_bundle(found)
+            return _ota_run(bundle)
+        self.background(work, self._ota_installed)
+
+    def _ota_installed(self, res):
+        if isinstance(res, Exception) or not res.ok:
+            self.ota_show_local(_("Update refused or failed: {err}").format(err=res if isinstance(res, Exception) else res.error))
+            notify("urgent", _("Novara update failed"), str(res)[:200], "updater")
+            return
+        self.ota_found = None
+        self.ota_show_local(_("Update installed. Close and reopen the Novara applications, or log out and back in, to use the new version."))
+        notify("success", _("Novara updated"), _("Log out and back in to finish."), "updater")
+
+    def ota_do_undo(self):
+        if not self.confirm(_("Undo the last Novara update?")):
+            return
+        self.background(lambda: admin_core.helper("ota-rollback"), lambda r: self.ota_show_local(_("Previous version restored.") if res_ok(r) else _("Undo failed: {err}").format(err=res_error(r))))
 
     def check(self):
         self.status.setText(_("Refreshing package indexes (authentication required)…"))

@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+"""Vérification silencieuse d'une nouvelle version de Novara (une requête GET vers l'API GitHub Releases, rien n'est envoyé).
+Notifie seulement si une version signée plus récente existe. Désactivable : Réglages > Mises à jour (auto_check_novara_updates)."""
+import sys
+
+from novara import notify_core, ota_core, settings
+from novara.i18n import _, set_language
+
+conf = settings.load()
+if not conf.get("auto_check_novara_updates", True):
+    sys.exit(0)
+set_language(conf["language"])
+try:
+    found = ota_core.check(conf["update_channel"])
+except Exception as exc:  # noqa: BLE001  (hors ligne, limite d'API : on réessaiera à la prochaine session)
+    print(f"novara-update-check : {exc}", file=sys.stderr)
+    sys.exit(0)
+if found:
+    notify_core.send("info", _("Novara update available"), _("Build {b} is available. Open Updates to install it.").format(b=found["build"]), "updater")

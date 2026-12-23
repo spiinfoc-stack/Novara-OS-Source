@@ -45,4 +45,8 @@ if grep -rniE "(password|passwd)\s*[:=]\s*['\"][^'\"]+['\"]" --include='*.sh' --
 if grep -rniE "(telemetry|analytics|google-analytics|sentry)" build overlay installer 2>/dev/null | grep -viE "aucune télémétrie|no hidden|no telemetry"; then
   ko "référence de télémétrie"; else ok "aucune télémétrie"; fi
 
+# Diaporama et branding de l'installateur : aucune mention visible de KDE / Kubuntu / Ubuntu / Plasma.
+if grep -rniE "kde|kubuntu|ubuntu|plasma" overlay/usr/share/novara/branding/installer installer/calamares/branding/novara 2>/dev/null; then
+  ko "mention KDE/Ubuntu dans le diaporama ou le branding de l'installateur"; else ok "diaporama sans mention KDE/Ubuntu"; fi
+
 echo; (( fails == 0 )) && echo "Tous les contrôles passent." || { echo "${fails} échec(s)."; exit 1; }

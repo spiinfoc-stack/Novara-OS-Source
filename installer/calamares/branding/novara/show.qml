@@ -1,7 +1,7 @@
 import QtQuick 2.0
 import calamares.slideshow 1.0
 
-/* Diaporama de l'installation : image 16:9 encadrée, plus petite que le panneau, sur fond sombre dégradé. */
+/* Diaporama de l'installation en plein écran, sur fond sombre. */
 Presentation {
     id: presentation
 
@@ -24,27 +24,18 @@ Presentation {
         }
     }
 
+    // Plein écran : l'image remplit toute la zone (pendant l'installation Calamares masque la barre latérale
+    // et la navigation, ne reste que la barre de progression avec son pourcentage).
     Component {
         id: framed
         Item {
             property alias src: pic.source
             anchors.fill: parent
-            Rectangle {
-                id: frame
-                anchors.centerIn: parent
-                width: Math.min(640, parent.width * 0.62)
-                height: width * 9 / 16
-                color: "#050305"
-                radius: 10
-                border.color: "#3a1a2c"
-                border.width: 1
-                Image {
-                    id: pic
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                }
+            Image {
+                id: pic
+                anchors.fill: parent
+                fillMode: Image.PreserveAspectCrop
+                smooth: true
             }
         }
     }

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Novara update check
+Name[fr]=Vérification des mises à jour Novara
+Exec=novara-update-check
+X-KDE-autostart-after=panel
+X-KDE-autostart-phase=2
+X-GNOME-Autostart-Delay=90
+NoDisplay=true

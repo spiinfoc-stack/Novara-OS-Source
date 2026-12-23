@@ -30,7 +30,9 @@ def helper(*args: str, stdin: str | None = None, timeout: int = 900) -> Result:
     """Exécute le helper via pkexec. `stdin` (ex. mot de passe) n'est jamais journalisé."""
     cmd = ["pkexec", HELPER, *args]
     try:
-        p = subprocess.run(cmd, input=stdin, capture_output=True, text=True, timeout=timeout, check=False)
+        p = subprocess.run(cmd, input=stdin, capture_output=True, text=isinstance(stdin, str) or stdin is None, timeout=timeout, check=False)
+        if isinstance(p.stdout, bytes):
+            p.stdout, p.stderr = p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
         return Result(p.returncode == 0, p.returncode, p.stdout, p.stderr)
     except FileNotFoundError:
         return Result(False, 127, "", "pkexec introuvable")

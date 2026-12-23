@@ -25,6 +25,8 @@ DEFAULTS: dict[str, Any] = {
     "language": "auto",
     "dnd": False,             # ne pas déranger
     "auto_profile": True,     # au premier démarrage, choisit le profil selon le matériel détecté
+    "update_channel": "beta",  # beta (toutes les publications) ou stable (versions non marquées pré-version)
+    "auto_check_novara_updates": True,   # une requête GET vers l'API GitHub Releases à l'ouverture de session (aucune donnée envoyée)
     "adaptive_tint": True,    # teinte du bureau dérivée des couleurs dominantes du fond d'écran
     "notify_levels": {lv: True for lv in LEVELS},
     "taskbar": {"align": "center", "hiding": "none", "height": 48, "opacity": "adaptive", "pinned": list(DEFAULT_PINNED)},
@@ -53,7 +55,9 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
     for k in ("animations", "blur", "dnd"):
         if isinstance(data.get(k), bool):
             out[k] = data[k]
-    for k in ("auto_profile", "adaptive_tint"):
+    if data.get("update_channel") in ("beta", "stable"):
+        out["update_channel"] = data["update_channel"]
+    for k in ("auto_profile", "adaptive_tint", "auto_check_novara_updates"):
         if isinstance(data.get(k), bool):
             out[k] = data[k]
     tb = data.get("taskbar")

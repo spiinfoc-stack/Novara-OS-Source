@@ -834,3 +834,63 @@ msgstr "Envoyer un message de chaque niveau"
 
 msgid "Set the code…"
 msgstr "Définir le code…"
+
+msgid "Check for a Novara update"
+msgstr "Rechercher une mise à jour de Novara"
+
+msgid "Install the Novara update"
+msgstr "Installer la mise à jour de Novara"
+
+msgid "Undo the last Novara update"
+msgstr "Annuler la dernière mise à jour de Novara"
+
+msgid "Novara system: build {b} ({d}), channel {c}."
+msgstr "Système Novara : build {b} ({d}), canal {c}."
+
+msgid "Looking for a Novara update…"
+msgstr "Recherche d'une mise à jour de Novara…"
+
+msgid "Check failed: {err}"
+msgstr "Échec de la vérification : {err}"
+
+msgid "Novara is up to date."
+msgstr "Novara est à jour."
+
+msgid "Build {b} is available ({t})."
+msgstr "Le build {b} est disponible ({t})."
+
+msgid "Download and install Novara build {b}? The update is verified (signature) and can be undone."
+msgstr "Télécharger et installer le build {b} de Novara ? La mise à jour est vérifiée (signature) et peut être annulée."
+
+msgid "Downloading and verifying…"
+msgstr "Téléchargement et vérification…"
+
+msgid "Update refused or failed: {err}"
+msgstr "Mise à jour refusée ou échouée : {err}"
+
+msgid "Novara update failed"
+msgstr "Échec de la mise à jour de Novara"
+
+msgid "Update installed. Close and reopen the Novara applications, or log out and back in, to use the new version."
+msgstr "Mise à jour installée. Fermez et rouvrez les applications Novara, ou déconnectez-vous puis reconnectez-vous, pour utiliser la nouvelle version."
+
+msgid "Novara updated"
+msgstr "Novara mis à jour"
+
+msgid "Log out and back in to finish."
+msgstr "Déconnectez-vous puis reconnectez-vous pour terminer."
+
+msgid "Undo the last Novara update?"
+msgstr "Annuler la dernière mise à jour de Novara ?"
+
+msgid "Previous version restored."
+msgstr "Version précédente restaurée."
+
+msgid "Undo failed: {err}"
+msgstr "Annulation impossible : {err}"
+
+msgid "Novara update available"
+msgstr "Mise à jour de Novara disponible"
+
+msgid "Build {b} is available. Open Updates to install it."
+msgstr "Le build {b} est disponible. Ouvrez Mises à jour pour l'installer."

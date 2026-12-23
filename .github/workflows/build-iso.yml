@@ -52,12 +52,55 @@ jobs:
           git commit -q -m "Test results for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-logs-tests
 
+  calamares-deb:
+    # Calamares d'Ubuntu 24.04 + patch Novara (installation en plein écran). Reconstruit seulement si le patch change.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore patched Calamares cache
+        id: cdeb
+        uses: actions/cache/restore@v4
+        with:
+          path: calamares-debs
+          key: calamares-deb-${{ hashFiles('installer/calamares-patch/**') }}
+      - name: Build patched Calamares
+        if: steps.cdeb.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends devscripts fakeroot build-essential
+          sudo apt-get build-dep -y calamares
+          mkdir -p bld && cd bld
+          apt-get source calamares
+          cd calamares-*/
+          bash "${GITHUB_WORKSPACE}/installer/calamares-patch/apply.sh" .
+          dch --local +novara --distribution noble --force-distribution "Novara OS : installation en plein écran (voir installer/calamares-patch)"
+          DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us
+          cd .. && mkdir -p "${GITHUB_WORKSPACE}/calamares-debs"
+          cp -v calamares_*+novara*_amd64.deb "${GITHUB_WORKSPACE}/calamares-debs/"
+          ls -la "${GITHUB_WORKSPACE}/calamares-debs"
+      - name: Save patched Calamares cache
+        if: steps.cdeb.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: calamares-debs
+          key: calamares-deb-${{ hashFiles('installer/calamares-patch/**') }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calamares-debs
+          path: calamares-debs/*.deb
+          retention-days: 7
+
   build-iso:
     runs-on: ubuntu-24.04
-    needs: tests
+    needs: [tests, calamares-deb]
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # numéro de build = nombre de commits touchant le système
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
@@ -66,6 +109,11 @@ jobs:
           free -m | head -2
       - name: Install build dependencies
         run: sudo ./build/00-install-host-deps.sh
+      - name: Download patched Calamares
+        uses: actions/download-artifact@v4
+        with:
+          name: calamares-debs
+          path: work/extra-debs
       - name: Restore ISO cache
         id: isocache
         uses: actions/cache/restore@v4
@@ -189,3 +237,28 @@ jobs:
           EOF
           sed -i 's/^          //' notes.md
           gh release create "$TAG" --prerelease --title "Novara OS Belgrade 1.0 beta (${GITHUB_SHA::7})" --notes-file notes.md Novara-OS-Belgrade-amd64.iso.part* Novara-OS-Belgrade-amd64.iso.sha256 Novara-OS-Belgrade-Test-Report.zip
+      - name: Publish signed OTA update (Novara Update)
+        if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOVARA_UPDATE_SIGNING_KEY: ${{ secrets.NOVARA_UPDATE_SIGNING_KEY }}
+        run: |
+          set -e
+          TAG="belgrade-1.0-beta-${GITHUB_SHA::7}"
+          if [ -z "${NOVARA_UPDATE_SIGNING_KEY}" ]; then
+            echo "::warning::Secret NOVARA_UPDATE_SIGNING_KEY absent : AUCUNE mise à jour OTA publiée (jamais de mise à jour non signée)."
+            echo "ota=skipped-no-key" >> results/ota-status.txt || true
+            exit 0
+          fi
+          python3 tools/gen_build_info.py /tmp/bi.json
+          B=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['build'])")
+          C=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['commit'])")
+          D=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['date'])")
+          python3 tools/make_update.py "$B" "$C" "$D" ota
+          printf '%s\n' "${NOVARA_UPDATE_SIGNING_KEY}" > /tmp/ota-key.pem && chmod 600 /tmp/ota-key.pem
+          openssl pkeyutl -sign -inkey /tmp/ota-key.pem -rawin -in "ota/novara-update-b${B}.manifest.json" -out "ota/novara-update-b${B}.manifest.json.sig"
+          rm -f /tmp/ota-key.pem
+          # contre-vérification avec la clé publique livrée dans l'ISO avant publication
+          openssl pkeyutl -verify -pubin -inkey overlay/usr/share/novara/update-pubkey.pem -rawin -in "ota/novara-update-b${B}.manifest.json" -sigfile "ota/novara-update-b${B}.manifest.json.sig"
+          gh release upload "$TAG" "ota/novara-update-b${B}.tar.gz" "ota/novara-update-b${B}.manifest.json" "ota/novara-update-b${B}.manifest.json.sig"
+          echo "OTA build ${B} publié sur ${TAG}"

@@ -22,6 +22,8 @@ trap cleanup EXIT
 
 log "Copie de l'overlay Novara"
 rsync -a --chown=root:root "${REPO_ROOT}/overlay/" "${ROOTFS}/"
+log "Numéro de build Novara (comparé par Novara Update)"
+python3 "${REPO_ROOT}/tools/gen_build_info.py" "${ROOTFS}/usr/share/novara/build-info.json" || die "build-info impossible"
 
 log "Copie du branding généré"
 B="${WORK}/branding-out"
@@ -63,6 +65,12 @@ mount -t tmpfs tmpfs "${ROOTFS}/run"
 
 install -m 0644 "${REPO_ROOT}/build/deps/iso-packages.txt" "${ROOTFS}/tmp/iso-packages.txt"
 install -m 0644 "${REPO_ROOT}/build/deps/iso-remove-packages.txt" "${ROOTFS}/tmp/iso-remove-packages.txt"
+if compgen -G "${WORK}/extra-debs/*.deb" >/dev/null; then
+  mkdir -p "${ROOTFS}/tmp/novara-debs" && cp "${WORK}"/extra-debs/*.deb "${ROOTFS}/tmp/novara-debs/"
+  log "Paquets Novara supplémentaires : $(ls "${ROOTFS}/tmp/novara-debs")"
+else
+  log "ATTENTION : aucun paquet Calamares patché (installation non plein écran)"
+fi
 install -m 0755 "${REPO_ROOT}/build/lib/chroot-setup.sh" "${ROOTFS}/tmp/chroot-setup.sh"
 
 # Version du noyau réellement utilisé au démarrage live (celui de casper/vmlinuz).
@@ -79,5 +87,6 @@ chroot "${ROOTFS}" /usr/bin/env -i HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin
   2>&1 | tee "${LOGS}/chroot-setup.log"
 [[ ${PIPESTATUS[0]} -eq 0 ]] || die "chroot-setup.sh a échoué (voir ${LOGS}/chroot-setup.log)"
 
+rm -rf "${ROOTFS}/tmp/novara-debs"
 rm -f "${ROOTFS}/tmp/iso-packages.txt" "${ROOTFS}/tmp/iso-remove-packages.txt" "${ROOTFS}/tmp/chroot-setup.sh"
 log "Personnalisation terminée"

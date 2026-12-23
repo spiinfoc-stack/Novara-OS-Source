@@ -158,6 +158,28 @@ def main(argv):
             pass
         subprocess.run(["logger", "-t", "novara-debug", "code d'accès Novara Debug modifié"], env=ENV)
         sys.exit(0)
+    if cmd == "ota-apply" and not args:
+        sys.path.insert(0, "/usr/lib/python3/dist-packages")
+        from novara import ota_core
+        raw = sys.stdin.buffer.read(ota_core.MAX_BYTES + 1)
+        try:
+            res = ota_core.apply_bundle(raw)
+        except (ValueError, KeyError, OSError) as exc:
+            subprocess.run(["logger", "-t", "novara-update", f"mise à jour refusée : {exc}"], env=ENV)
+            die(f"mise à jour refusée : {exc}")
+        subprocess.run(["logger", "-t", "novara-update", f"mise à jour appliquée : build {res['build']} ({res['files']} fichiers)"], env=ENV)
+        print(f"build {res['build']} appliqué ({res['files']} fichiers)")
+        sys.exit(0)
+    if cmd == "ota-rollback" and not args:
+        sys.path.insert(0, "/usr/lib/python3/dist-packages")
+        from novara import ota_core
+        try:
+            res = ota_core.rollback()
+        except (ValueError, OSError) as exc:
+            die(f"retour arrière impossible : {exc}")
+        subprocess.run(["logger", "-t", "novara-update", f"retour arrière : build {res['from_build']} -> {res['to_build']}"], env=ENV)
+        print(f"retour au build {res['to_build']} ({res['restored']} fichiers)")
+        sys.exit(0)
     die(f"commande ou arguments refusés : {cmd}")
 
 

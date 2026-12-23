@@ -231,7 +231,7 @@ for prof in performance economy balanced; do
   chk "profile-$prof" U python3 -c "
 from novara import themes
 res = themes.apply_profile('$prof', True, True)
-bad = [r.error for r in res if not r.ok and 'powerprofilesctl' not in r.error and 'introuvable' not in r.error]
+bad = [r.error for r in res if not r.ok and 'power-profiles-daemon' not in r.error and 'introuvable' not in r.error]
 assert not bad, bad"
 done
 chk hwdetect-run U python3 -c 'from novara import hwdetect; r = hwdetect.detect(); assert r["profile"] in ("balanced", "performance"), r; print(r)'
@@ -252,11 +252,33 @@ chk lock-greeter-running bash -c 'pgrep -f kscreenlocker_greet >/dev/null'
 loginctl unlock-sessions 2>/dev/null || true
 sleep 3
 # mesures de démarrage et mémoire (chiffres réels uniquement)
+echo "NOTE profils : powerprofilesctl est refusé par polkit au compte de test (pas de session logind active pour runuser) ; la partie KDE/KWin des profils est vérifiée, le mode power-profiles-daemon ne l'est pas dans cette VM"
 echo "MEASURE systemd_analyze_time $(systemd-analyze time 2>/dev/null | head -1 | tr -s ' ')"
 echo "MEASURE services_running $(systemctl list-units --type=service --state=running --no-legend | wc -l)"
 echo "MEASURE processes_total $(ps -e --no-headers | wc -l)"
 echo "MEASURE top_mem_processes $(ps -eo comm,rss --sort=-rss --no-headers | head -6 | awk '{printf "%s=%dMiB ", $1, $2/1024}')"
 systemd-analyze blame --no-pager 2>/dev/null | head -12 | sed 's/^/BLAME /'
+
+echo "=====NOVARA UPDATE (OTA)====="
+chk ota-build-info bash -c 'python3 -c "import json; d = json.load(open(\"/usr/share/novara/build-info.json\")); assert d[\"build\"] > 0 and d[\"commit\"], d; print(d)"'
+chk ota-pubkey-shipped grep -q "BEGIN PUBLIC KEY" /usr/share/novara/update-pubkey.pem
+chk ota-refuses-garbage bash -c '! echo "pas un lot" | /usr/libexec/novara-admin-helper ota-apply'
+chk ota-refuses-unsigned python3 - <<'PYEOF'
+import io, json, subprocess, tarfile, sys
+def tar(members):
+    b = io.BytesIO()
+    with tarfile.open(fileobj=b, mode="w") as t:
+        for n, d in members:
+            ti = tarfile.TarInfo(n); ti.size = len(d); t.addfile(ti, io.BytesIO(d))
+    return b.getvalue()
+man = json.dumps({"build": 99999, "min_base_build": 0, "archive_sha256": "0" * 64, "files": {}, "removed": []}).encode()
+raw = tar([("manifest.json", man), ("manifest.json.sig", b"\0" * 64), ("payload.tar.gz", b"x")])
+p = subprocess.run(["/usr/libexec/novara-admin-helper", "ota-apply"], input=raw, capture_output=True)
+sys.exit(0 if p.returncode != 0 and b"signature" in p.stderr + p.stdout else 1)
+PYEOF
+chk ota-check-runs U python3 -c 'from novara import ota_core; r = ota_core.check("beta"); print("disponible" if r else "à jour")'
+chk installer-no-kde-ubuntu-in-slides bash -c '! grep -rIil "kde\|ubuntu\|kubuntu" /etc/calamares/branding/novara/ 2>/dev/null'
+chk calamares-patched bash -c 'dpkg -l calamares | grep -q "+novara"'
 
 echo "=====BILAN====="
 echo "MEASURE checks_pass $PF"
