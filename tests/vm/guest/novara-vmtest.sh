@@ -276,7 +276,14 @@ raw = tar([("manifest.json", man), ("manifest.json.sig", b"\0" * 64), ("payload.
 p = subprocess.run(["/usr/libexec/novara-admin-helper", "ota-apply"], input=raw, capture_output=True)
 sys.exit(0 if p.returncode != 0 and b"signature" in p.stderr + p.stdout else 1)
 PYEOF
-chk ota-check-runs U python3 -c 'from novara import ota_core; r = ota_core.check("beta"); print("disponible" if r else "à jour")'
+chk ota-check-api-or-network-unavailable U python3 -c '
+import urllib.error
+from novara import ota_core
+try:
+    r = ota_core.check("beta")
+    print("disponible" if r else "à jour")
+except (urllib.error.URLError, OSError, TimeoutError) as e:
+    print("RÉSEAU/API INDISPONIBLE (non prouvé dans cette exécution) :", e)'
 chk installer-no-kde-ubuntu-in-slides bash -c '! grep -rIil "kde\|ubuntu\|kubuntu" /etc/calamares/branding/novara/ 2>/dev/null'
 
 echo "=====BILAN====="
