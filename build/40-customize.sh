@@ -65,8 +65,8 @@ mount -t tmpfs tmpfs "${ROOTFS}/run"
 
 install -m 0644 "${REPO_ROOT}/build/deps/iso-packages.txt" "${ROOTFS}/tmp/iso-packages.txt"
 install -m 0644 "${REPO_ROOT}/build/deps/iso-remove-packages.txt" "${ROOTFS}/tmp/iso-remove-packages.txt"
-if compgen -G "${WORK}/extra-debs/*.deb" >/dev/null; then
-  mkdir -p "${ROOTFS}/tmp/novara-debs" && cp "${WORK}"/extra-debs/*.deb "${ROOTFS}/tmp/novara-debs/"
+if compgen -G "${REPO_ROOT}/extra-debs/*.deb" >/dev/null; then
+  mkdir -p "${ROOTFS}/tmp/novara-debs" && cp "${REPO_ROOT}"/extra-debs/*.deb "${ROOTFS}/tmp/novara-debs/"
   log "Paquets Novara supplémentaires : $(ls "${ROOTFS}/tmp/novara-debs")"
 else
   log "ATTENTION : aucun paquet Calamares patché (installation non plein écran)"
