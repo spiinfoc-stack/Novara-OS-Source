@@ -211,6 +211,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          exec > >(tee /tmp/publish.log) 2>&1
+          set -x
           TAG="belgrade-1.0-beta-${GITHUB_SHA::7}"
           df -h / | tail -1
           rm -rf work extra-debs calamares-debs   # libère le disque (l'ISO grossit : éviter les copies)
@@ -240,6 +242,13 @@ jobs:
           EOF
           sed -i 's/^          //' notes.md
           gh release create "$TAG" --prerelease --title "Novara OS Belgrade 1.0 beta (${GITHUB_SHA::7})" --notes-file notes.md Novara-OS-Belgrade-amd64.iso.part* Novara-OS-Belgrade-amd64.iso.sha256 Novara-OS-Belgrade-Test-Report.zip
+      - name: Publish step log (diagnostic)
+        if: always()
+        run: |
+          mkdir -p /tmp/pl && cp -f /tmp/publish.log /tmp/pl/ 2>/dev/null || echo "pas de journal" > /tmp/pl/publish.log
+          df -h / >> /tmp/pl/publish.log 2>&1 || true
+          cd /tmp/pl && git init -q -b ci-publish && git config user.name gha && git config user.email a@b.c
+          git add -A && git commit -qm "publish log ${GITHUB_SHA}" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-publish
       - name: Publish signed OTA update (Novara Update)
         if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success'
         env:
