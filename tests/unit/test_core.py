@@ -590,6 +590,24 @@ class OtaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "clé de déchiffrement absente"):
             ota_core.apply_bundle(raw, self.root, self.pub, self.state, 3, os.path.join(self.tmp, "none.key"))
 
+    def test_gcm_nonces_unique_and_key_size(self):
+        key = os.urandom(32)
+        blobs = [ota_core.encrypt_payload(b"meme contenu", key) for _ in range(500)]
+        nonces = {b[len(ota_core.ENC_MAGIC):len(ota_core.ENC_MAGIC) + 12] for b in blobs}
+        self.assertEqual(len(nonces), 500)                                  # nonce de 96 bits aléatoire, jamais réutilisé
+        self.assertEqual(len(next(iter(nonces))), 12)
+        self.assertEqual(len({b for b in blobs}), 500)                      # mêmes données -> textes chiffrés différents
+        self.assertEqual(ota_core.decrypt_payload(blobs[0], key), b"meme contenu")
+        flipped = bytearray(blobs[0]); flipped[-1] ^= 1                     # une altération d'un bit est détectée (étiquette GCM)
+        with self.assertRaisesRegex(ValueError, "déchiffrement"):
+            ota_core.decrypt_payload(bytes(flipped), key)
+        self.assertIsNone(ota_core.load_enc_key(self._keyfile(b"court" * 3, "short.key")))   # clé de taille incorrecte refusée
+
+    def test_product_key_is_ed25519(self):
+        out = subprocess.run(["openssl", "pkey", "-pubin", "-in", os.path.join(REPO, "overlay/usr/share/novara/update-pubkey.pem"), "-text", "-noout"],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertIn("ED25519", out.upper())
+
     def test_plaintext_refused_when_system_has_key(self):
         raw = _make_bundle(self.tmp, self.files, 5, self.key)
         with self.assertRaisesRegex(ValueError, "non chiffrée"):
