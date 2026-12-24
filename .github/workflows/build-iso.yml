@@ -195,7 +195,7 @@ jobs:
         run: |
           set +e
           bad=0
-          if grep -rIl -e "-----BEGIN PRIVATE KEY-----" -e "-----BEGIN OPENSSH PRIVATE KEY-----" results logs *.log 2>/dev/null; then echo "::error::clé privée dans les journaux"; bad=1; fi
+          if grep -rIl -e "-----BEGIN ""PRIVATE KEY-----" -e "-----BEGIN OPENSSH ""PRIVATE KEY-----" results logs *.log 2>/dev/null; then echo "::error::clé privée dans les journaux"; bad=1; fi
           if [ -n "${NOVARA_UPDATE_ENC_KEY}" ] && grep -rIlF "${NOVARA_UPDATE_ENC_KEY}" results logs *.log 2>/dev/null; then echo "::error::clé de chiffrement dans les journaux"; bad=1; fi
           echo "leak_scan=$([ $bad = 0 ] && echo clean || echo FOUND)" > results/leak-scan.txt
           exit $bad
