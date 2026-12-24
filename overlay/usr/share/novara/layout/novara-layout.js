@@ -35,7 +35,7 @@ function launcher(bar, icon, command, label) {
   return w;
 }
 
-var bar = newBar(centered ? "center" : "left", centered ? Math.min(Math.round(sw * 0.55), 900) : 0);
+var bar = newBar(centered ? "center" : "left", centered ? Math.min(Math.round(sw * 0.42), 760) : 0);
 
 // --- Menu Novara, recherche, applications ---
 launcher(bar, "novara-logo", "novara-menu", "");
@@ -49,7 +49,7 @@ tasks.writeConfig("indicateAudioStreams", "true");
 // --- Réseau, son, heure, Centre de contrôle ---
 var side = bar;
 if (centered) {
-  side = newBar("right", 300);
+  side = newBar("right", 280);
 } else {
   bar.addWidget("org.kde.plasma.panelspacer");
 }

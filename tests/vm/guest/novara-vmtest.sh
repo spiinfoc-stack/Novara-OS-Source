@@ -154,6 +154,7 @@ from novara import settings
 c = settings.load(); c['language'] = 'fr'; settings.save(c)"
 
 echo "=====APPLICATIONS (ouverture réelle dans la session)====="
+pkill -u "$USER_NAME" -f novara-welcome 2>/dev/null; sleep 1
 for app in settings about menu quick control-center security monitor files notifications devtools debug users recovery updater store sysinfo welcome; do
   if [ "$app" = about ]; then U novara-settings --page about > /tmp/app-$app.log 2>&1 & else U novara-$app > /tmp/app-$app.log 2>&1 & fi
   P=$!
@@ -248,6 +249,7 @@ chk taskbar-has-launcher grep -q "plugin=org.novara.launcher" "$APPLETSRC"
 shot "taskbar" 4
 chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
 # écran de verrouillage : verrouillage réel de la session puis capture
+echo "NOTE lockrc: $(U kreadconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image) | $(ls -l /usr/share/wallpapers/Novara/contents/images/1920x1080.png 2>&1)"
 U qdbus-qt5 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock 2>/dev/null || loginctl lock-session "$(loginctl list-sessions --no-legend | awk -v u="$USER_NAME" '$3==u{print $1; exit}')" 2>/dev/null || true
 sleep 6
 shot "lockscreen" 4

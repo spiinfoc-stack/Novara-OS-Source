@@ -18,7 +18,8 @@ HIDDEN_IDS = {
     "org.kde.kdeconnect.app.desktop", "org.kde.kdeconnect.sms.desktop", "org.kde.kdeconnect.daemon.desktop",
     "org.kde.kdeconnect.nonplasma.desktop", "org.kde.kdeconnect-settings.desktop", "kubuntu-calamares.desktop",
     "calamares.desktop", "ubuntu-advantage-desktop-daemon.desktop", "org.kde.plasma.themeexplorer.desktop",
-    "org.kde.plasmashell.desktop", "org.kde.klipper.desktop", "kcm_kwin_effects.desktop",
+    "org.kde.plasmashell.desktop", "org.fcitx.fcitx5-migrator.desktop", "org.kde.drkonqi.coredump.gui.desktop", "org.kde.drkonqi.desktop",
+    "org.kde.khelpcenter.desktop", "org.kde.plasma-welcome.desktop", "org.kde.plasma.welcome.desktop", "org.kde.kuserfeedback-console.desktop", "org.kde.klipper.desktop", "kcm_kwin_effects.desktop",
 }
 BRAND_RE = re.compile(r"\b(kde|kubuntu|plasma)\b", re.I)
 

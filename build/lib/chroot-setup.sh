@@ -34,6 +34,12 @@ echo "== Plymouth =="
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
   /usr/share/plymouth/themes/novara/novara.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/novara/novara.plymouth
+# Ubuntu/Kubuntu choisissent le thème « bgrt » (logo du fabricant + logo Kubuntu) via plymouthd.defaults : on impose Novara
+mkdir -p /etc/plymouth
+printf '[Daemon]\nTheme=novara\nShowDelay=0\nDeviceTimeout=8\n' > /etc/plymouth/plymouthd.conf
+[[ -f /usr/share/plymouth/plymouthd.defaults ]] && sed -i 's/^Theme=.*/Theme=novara/' /usr/share/plymouth/plymouthd.defaults
+# Filigrane du thème bgrt/ubuntu : logotype Novara à la place du logo Kubuntu
+[[ -f /usr/share/plymouth/ubuntu-logo.png ]] && cp -f /usr/share/novara/branding/plymouth-watermark.png /usr/share/plymouth/ubuntu-logo.png 2>/dev/null || true
 # Le squashfs live n'a pas de noyau dans /boot : on fabrique l'initrd depuis les modules du noyau de casper/vmlinuz.
 echo "Noyaux dans /lib/modules : $(ls -1 /lib/modules | tr '\n' ' ') ; noyau de casper : ${NOVARA_KVER:-inconnu}"
 kver="${NOVARA_KVER:-}"
@@ -41,7 +47,10 @@ if [[ -z "${kver}" || ! -d "/lib/modules/${kver}" ]]; then
   echo "ATTENTION : modules du noyau '${kver}' introuvables : initrd d'origine conservé (splash live Kubuntu)"
   kver=""
 fi
+# MODULES=most : sinon mkinitramfs (dans le chroot) n'inclut ni squashfs ni sr_mod et l'initrd live serait inutilisable
+echo "MODULES=most" > /etc/initramfs-tools/conf.d/zz-novara-live.conf
 if [[ -n "${kver}" ]] && mkinitramfs -o /initrd.novara "${kver}"; then
+  rm -f /etc/initramfs-tools/conf.d/zz-novara-live.conf
   echo "initrd Novara généré pour ${kver} ($(du -h /initrd.novara | cut -f1))"
   lsinitramfs /initrd.novara > /tmp/initrd.list 2>/dev/null || true
   ok=1
@@ -49,12 +58,14 @@ if [[ -n "${kver}" ]] && mkinitramfs -o /initrd.novara "${kver}"; then
     if grep -q "${needle}" /tmp/initrd.list; then echo "  initrd contient : ${needle}"; else echo "  initrd MANQUE : ${needle}"; ok=0; fi
   done
   if (( ! ok )); then
-    echo "ATTENTION : initrd Novara incomplet : abandonné (l'initrd d'origine sera conservé)"
+    echo "ERREUR : initrd Novara incomplet : le démarrage afficherait encore Kubuntu. Build interrompu." >&2
     rm -f /initrd.novara
+    exit 1
   fi
 else
-  rm -f /initrd.novara
-  echo "ATTENTION : pas d'initrd Novara : le splash live restera celui de Kubuntu"
+  rm -f /initrd.novara /etc/initramfs-tools/conf.d/zz-novara-live.conf
+  echo "ERREUR : pas d'initrd Novara : le splash live resterait celui de Kubuntu. Build interrompu." >&2
+  exit 1
 fi
 
 echo "== SDDM : thème Novara via /etc/sddm.conf.d/zz-novara.conf (overlay) =="
@@ -189,8 +200,8 @@ QMLEOF
   # L'agrandissement de l'horloge (--clock) n'est activé qu'après vérification par capture (variantes testées dans le test invité).
   LS="${NLAF}/contents/lockscreen/LockScreenUi.qml"
   if [[ -f "${LS}" ]]; then
-    python3 /usr/share/novara/patch-lockscreen.py "${LS}" --a11y --clock || echo "ATTENTION : patch du verrouillage non appliqué" >&2
-    grep -q "scale: 1.15" "${LS}" && grep -q novaraA11yPanel "${LS}" || echo "ATTENTION : patch accessibilité absent" >&2
+    python3 /usr/share/novara/patch-lockscreen.py "${LS}" --a11y || echo "ATTENTION : patch du verrouillage non appliqué" >&2
+    grep -q novaraA11yPanel "${LS}" || echo "ATTENTION : patch accessibilité absent" >&2
   fi
   # Aucune mention « KDE » visible dans le thème dérivé (le texte « Plasma made by KDE » était dans l'ancien splash, supprimé ci-dessus)
   grep -rIl 'Plasma made by KDE' "${NLAF}" && echo "ATTENTION : mention KDE restante dans org.novara.desktop" >&2 || true
@@ -220,7 +231,13 @@ if [[ -d /usr/share/plasma/look-and-feel/org.novara.desktop ]]; then
 fi
 
 # Fond de l'écran de verrouillage : fond Novara (sinon Breeze affiche sa photo de montagne)
-kwriteconfig5 --file /etc/xdg/kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///usr/share/wallpapers/Novara/contents/images/1920x1080.png
+for f in /etc/xdg/kscreenlockerrc /etc/skel/.config/kscreenlockerrc; do
+  kwriteconfig5 --file "${f}" --group Greeter --key WallpaperPlugin org.kde.image
+  kwriteconfig5 --file "${f}" --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///usr/share/wallpapers/Novara/contents/images/1920x1080.png
+  kwriteconfig5 --file "${f}" --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage file:///usr/share/wallpapers/Novara/contents/images/1920x1080.png
+done
+# Les valeurs par défaut du thème dérivé pointaient vers le fond « Next » de Breeze
+[[ -f "/usr/share/plasma/look-and-feel/org.novara.desktop/contents/defaults" ]] && sed -i 's#^Image=.*#Image=/usr/share/wallpapers/Novara#' /usr/share/plasma/look-and-feel/org.novara.desktop/contents/defaults
 # Machines anciennes : indexation des fichiers limitée aux NOMS (la recherche de fichiers par nom reste disponible, pas d'indexation du contenu)
 kwriteconfig5 --file /etc/xdg/baloofilerc --group General --key "only basic indexing" true
 # KDE Connect (daemon kded) : désactivé, il n'est pas utile par défaut et consomme ~130 Mio
