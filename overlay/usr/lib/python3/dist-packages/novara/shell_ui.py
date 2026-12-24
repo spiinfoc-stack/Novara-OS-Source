@@ -386,9 +386,13 @@ class AboutPage(QWidget):
         lay = QVBoxLayout(self)
         top = QHBoxLayout()
         logo = QLabel()
-        logo.setPixmap(QIcon.fromTheme("novara-logo").pixmap(72, 72))
+        from PyQt5.QtGui import QPixmap
+        pm = QPixmap("/usr/share/novara/branding/novara-wordmark.svg")
+        if pm.isNull():
+            logo.setText("<h1>Novara OS</h1>")
+        else:
+            logo.setPixmap(pm.scaledToWidth(260, Qt.SmoothTransformation))
         top.addWidget(logo)
-        top.addWidget(QLabel("<h1>Novara OS</h1>"))
         top.addStretch(1)
         lay.addLayout(top)
         self.body = QLabel(_("Loading…"))

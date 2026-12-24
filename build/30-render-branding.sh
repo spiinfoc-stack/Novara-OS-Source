@@ -13,7 +13,7 @@ log "Logo et icônes"
 for s in 16 22 32 48 64 128 256 512; do
   rsvg-convert -w "${s}" -h "${s}" "${SRC}/novara-logo.svg" -o "${OUT}/icons/novara-${s}.png"
 done
-rsvg-convert -w 128 "${SRC}/novara-logo-white.svg" -o "${OUT}/plymouth/logo.png"
+rsvg-convert -w 420 "${SRC}/novara-wordmark.svg" -o "${OUT}/plymouth/logo.png"
 
 log "Fonds d'écran par thème (9 thèmes, générés depuis la palette)"
 mkdir -p "${OUT}/themes"

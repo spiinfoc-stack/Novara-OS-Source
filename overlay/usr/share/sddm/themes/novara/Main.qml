@@ -233,10 +233,11 @@ Rectangle {
             }
         }
     }
-    Text {
+    Image {
         anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.margins: 28
-        text: "Novara OS Belgrade"
-        color: "#aaffffff"; font.pixelSize: 14
+        source: "file:///usr/share/novara/branding/novara-wordmark.svg"
+        sourceSize.width: 170
+        fillMode: Image.PreserveAspectFit
     }
 
     Keys.onPressed: { root.unlockStage = true; password.forceActiveFocus() }

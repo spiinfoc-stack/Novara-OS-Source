@@ -148,9 +148,9 @@ for key in [x for x in k if re.match(r"(Name|Description)\[", x)]:
 k.update({"Id": "org.novara.desktop", "Name": "Novara", "Description": "Novara OS Belgrade", "Authors": [{"Name": "Novara Développement Team"}], "Website": "https://github.com/spiinfoc-stack/Novara-OS-Source"})
 json.dump(m, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 PYEOF
-  # Splash : fond noir, petit N Novara, indicateur de chargement (plus de logo ni de texte KDE)
+  # Splash : fond noir, logo Novara OS, indicateur de chargement (plus de logo ni de texte KDE)
   rm -rf "${NLAF}/contents/splash"; mkdir -p "${NLAF}/contents/splash/images"
-  cp /usr/share/novara/branding/novara-logo-white.svg "${NLAF}/contents/splash/images/novara.svg"
+  cp /usr/share/novara/branding/novara-wordmark.svg "${NLAF}/contents/splash/images/novara.svg"
   cp /usr/share/novara/branding/arc.svg "${NLAF}/contents/splash/images/arc.svg"
   cat > "${NLAF}/contents/splash/Splash.qml" <<'QMLEOF'
 import QtQuick 2.15
@@ -163,8 +163,9 @@ Rectangle {
         id: logo
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -root.height * 0.05
-        width: Math.round(root.height * 0.13)
-        height: width
+        width: Math.round(root.height * 0.36)
+        height: Math.round(width * 120 / 560)
+        fillMode: Image.PreserveAspectFit
         source: "images/novara.svg"
         sourceSize: Qt.size(width * 2, height * 2)
         smooth: true
