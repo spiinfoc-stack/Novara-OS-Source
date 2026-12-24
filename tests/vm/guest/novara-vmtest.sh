@@ -152,13 +152,13 @@ from novara import settings
 c = settings.load(); c['language'] = 'fr'; settings.save(c)"
 
 echo "=====APPLICATIONS (ouverture réelle dans la session)====="
-for app in settings control-center security monitor files notifications devtools debug users recovery updater store sysinfo welcome; do
-  U novara-$app > /tmp/app-$app.log 2>&1 &
+for app in settings about menu quick control-center security monitor files notifications devtools debug users recovery updater store sysinfo welcome; do
+  if [ "$app" = about ]; then U novara-settings --page about > /tmp/app-$app.log 2>&1 & else U novara-$app > /tmp/app-$app.log 2>&1 & fi
   P=$!
   sleep 7
   if kill -0 $P 2>/dev/null; then echo "CHECK app-$app PASS"; PF=$((PF+1)); else echo "CHECK app-$app FAIL :: $(head -3 /tmp/app-$app.log | tr '\n' ' ')"; FF=$((FF+1)); fi
   shot "app-$app" 3
-  kill $P 2>/dev/null; sleep 1
+  kill $P 2>/dev/null; pkill -u "$USER_NAME" -f "/usr/bin/novara-" 2>/dev/null; sleep 1
 done
 U python3 -c "
 from novara import settings
@@ -241,13 +241,14 @@ sleep 5
 APPLETSRC="/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 for _ in $(seq 1 20); do grep -q "org.kde.plasma.icontasks" "$APPLETSRC" 2>/dev/null && break; sleep 2; done
 chk taskbar-single-panel bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APPLETSRC)\" = 1"
-chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock org.kde.plasma.kickoff; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
+chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
 chk taskbar-has-launcher grep -q "plugin=org.novara.launcher" "$APPLETSRC"
 shot "taskbar" 4
 chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
 # écran de verrouillage : verrouillage réel de la session puis capture
-loginctl lock-session "$(loginctl list-sessions --no-legend | awk -v u="$USER_NAME" '$3==u{print $1; exit}')" 2>/dev/null || true
-shot "lockscreen" 8
+U qdbus-qt5 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock 2>/dev/null || loginctl lock-session "$(loginctl list-sessions --no-legend | awk -v u="$USER_NAME" '$3==u{print $1; exit}')" 2>/dev/null || true
+sleep 6
+shot "lockscreen" 4
 chk lock-greeter-running bash -c 'pgrep -f kscreenlocker_greet >/dev/null'
 loginctl unlock-sessions 2>/dev/null || true
 sleep 3

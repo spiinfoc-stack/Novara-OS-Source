@@ -19,7 +19,7 @@ GLYPHS = {
     "store": '<path d="M14 24h36l-3 26H17z" fill="#fff"/><path d="M24 24c0-6 3-10 8-10s8 4 8 10" fill="none" stroke="#fff" stroke-width="4"/>',
     "sysinfo": '<circle cx="32" cy="32" r="21" fill="none" stroke="#fff" stroke-width="5"/><rect x="29" y="28" width="6" height="16" rx="2" fill="#fff"/><circle cx="32" cy="21" r="3.5" fill="#fff"/>',
     "terminal": '<rect x="10" y="14" width="44" height="36" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M18 26l8 6-8 6M30 40h14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-    "welcome": '<path d="M20 46V18h6l12 18V18h6v28h-6L26 28v18z" fill="#fff"/>',
+    "welcome": '<circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="84 23" stroke-linecap="round" transform="rotate(-50 32 32)"/><circle cx="47" cy="15" r="5" fill="#fff"/>',
 }
 HUES = {  # dégradé (haut, bas) par application : tous dans la famille bordeaux/violet
     "settings": ("#e0245e", "#8e2de2"), "security": ("#d81b60", "#6a1b9a"), "recovery": ("#f4511e", "#c2185b"), "monitor": ("#2f80ed", "#8e2de2"),

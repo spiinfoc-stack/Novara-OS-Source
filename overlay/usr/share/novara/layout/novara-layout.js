@@ -14,7 +14,15 @@ bar.hiding = "@HIDING@";
 var centered = ("@ALIGN@" == "center");
 bar.alignment = centered ? "center" : "left";
 // Centré : la capsule s'adapte à son contenu ; à gauche : la barre occupe toute la largeur.
-try { bar.lengthMode = centered ? "fit" : "fill"; } catch (e) { bar.lengthMode = "fill"; }
+bar.lengthMode = "fill";
+if (centered) {
+  // capsule : longueur bornée et centrée (Plasma 5.27 n'a pas de mode « adapté au contenu »)
+  try {
+    var sw = screenGeometry(bar.screen).width;
+    var len = Math.min(sw - 120, 1180);
+    bar.minimumLength = len; bar.maximumLength = len;
+  } catch (e) {}
+}
 try { bar.opacity = "@OPACITY@"; } catch (e) { /* propriété absente de cette version : ignoré */ }
 
 function launcher(icon, command, label) {
@@ -40,7 +48,7 @@ tasks.writeConfig("showToolTips", "true");
 tasks.writeConfig("indicateAudioStreams", "true");
 
 // --- Zone de notification, horloge, Centre de contrôle (en bas à droite) ---
-if (!centered) { bar.addWidget("org.kde.plasma.panelspacer"); }
+bar.addWidget("org.kde.plasma.panelspacer");
 try { bar.addWidget("org.novara.sysstat"); } catch (e) {}
 bar.addWidget("org.kde.plasma.systemtray");
 bar.addWidget("org.kde.plasma.digitalclock");

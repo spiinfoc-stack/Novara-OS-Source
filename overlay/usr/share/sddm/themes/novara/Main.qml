@@ -215,7 +215,7 @@ Rectangle {
     ComboBox { id: session; visible: false; model: sessionModel; textRole: "name"; currentIndex: sessionModel.lastIndex }
 
     Row {
-        anchors.bottom: parent.bottom
+        anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: 28
         spacing: 14
