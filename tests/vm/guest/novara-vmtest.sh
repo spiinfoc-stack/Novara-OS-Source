@@ -240,7 +240,7 @@ chk taskbar-apply U python3 -c 'from novara import taskbar; r = taskbar.apply();
 sleep 5
 APPLETSRC="/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 for _ in $(seq 1 20); do grep -q "org.kde.plasma.icontasks" "$APPLETSRC" 2>/dev/null && break; sleep 2; done
-chk taskbar-single-panel bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APPLETSRC)\" = 1"
+chk taskbar-two-capsules bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APPLETSRC)\" = 2"
 chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
 chk taskbar-has-launcher grep -q "plugin=org.novara.launcher" "$APPLETSRC"
 shot "taskbar" 4

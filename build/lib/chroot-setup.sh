@@ -189,7 +189,7 @@ QMLEOF
   LS="${NLAF}/contents/lockscreen/LockScreenUi.qml"
   if [[ -f "${LS}" ]]; then
     python3 /usr/share/novara/patch-lockscreen.py "${LS}" --a11y --clock || echo "ATTENTION : patch du verrouillage non appliqué" >&2
-    grep -q "scale: 1.6" "${LS}" && grep -q novaraA11yPanel "${LS}" || echo "ATTENTION : patch accessibilité absent" >&2
+    grep -q "scale: 1.15" "${LS}" && grep -q novaraA11yPanel "${LS}" || echo "ATTENTION : patch accessibilité absent" >&2
   fi
   # Aucune mention « KDE » visible dans le thème dérivé (le texte « Plasma made by KDE » était dans l'ancien splash, supprimé ci-dessus)
   grep -rIl 'Plasma made by KDE' "${NLAF}" && echo "ATTENTION : mention KDE restante dans org.novara.desktop" >&2 || true

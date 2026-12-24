@@ -50,14 +50,14 @@ Rectangle {
     Column {
         id: clockBlock
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.unlockStage ? parent.height * 0.08 : parent.height * 0.22
+        y: root.unlockStage ? parent.height * 0.08 : parent.height * 0.26
         spacing: 2
         Behavior on y { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
         Text {
             id: bigClock
             anchors.horizontalCenter: parent.horizontalCenter
             color: "white"
-            font.pixelSize: root.unlockStage ? root.height * 0.13 : root.height * 0.24
+            font.pixelSize: root.unlockStage ? root.height * 0.085 : root.height * 0.15
             font.weight: Font.Light
             text: Qt.formatTime(new Date(), "HH:mm")
             Behavior on font.pixelSize { NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
@@ -66,7 +66,7 @@ Rectangle {
             id: dateText
             anchors.horizontalCenter: parent.horizontalCenter
             color: "#f0e2e8"
-            font.pixelSize: root.height * 0.036
+            font.pixelSize: root.height * 0.03
             text: Qt.formatDate(new Date(), "dddd d MMMM yyyy")
         }
         Timer {

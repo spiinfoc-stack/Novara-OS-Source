@@ -59,7 +59,7 @@ if "--a11y" in flags:
 if "--clock" in flags:
     import re
     # `id: clock` en fin de ligne uniquement : « id: clockShadow » ne doit pas être touché (cela avait cassé le QML)
-    s2, n = re.subn(r"(?m)^(\s*)id: clock\n(?=\s*property Item shadow)", r"\1id: clock\n\1scale: 1.6\n\1transformOrigin: Item.Center\n", s, count=1)
+    s2, n = re.subn(r"(?m)^(\s*)id: clock\n(?=\s*property Item shadow)", r"\1id: clock\n\1scale: 1.15\n\1transformOrigin: Item.Center\n", s, count=1)
     if n:
         s = s2
     else:
