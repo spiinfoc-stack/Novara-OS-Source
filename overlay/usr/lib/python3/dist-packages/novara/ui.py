@@ -6,6 +6,8 @@ Chaque texte visible passe par `_()` (gettext, français/anglais). Les actions l
 from __future__ import annotations
 
 import os
+import shutil
+import subprocess
 import signal
 import sys
 
@@ -609,6 +611,17 @@ class DebugWindow(Base):
             b = QPushButton(label); b.clicked.connect(fn); row.addWidget(b)
         cl.addLayout(row); cl.addWidget(self.comp)
         t.addTab(cw, _("Components"))
+        # Sons, animations et barre des tâches
+        xw = QWidget(); xl = QVBoxLayout(xw)
+        self.fx = QPlainTextEdit(); self.fx.setReadOnly(True)
+        self.fx_bar = QProgressBar(); self.fx_bar.setRange(0, 100); self.fx_bar.setTextVisible(False)
+        row2 = QHBoxLayout()
+        for label, fn in ((_("Play a test sound"), self.test_sound), (_("Animation fluidity test"), self.test_animation),
+                          (_("Open the Start menu"), lambda: self.open_shell("novara-menu")), (_("Open Quick Settings"), lambda: self.open_shell("novara-quick")),
+                          (_("Re-apply the taskbar"), self.reapply_taskbar)):
+            b = QPushButton(label); b.clicked.connect(fn); row2.addWidget(b)
+        xl.addLayout(row2); xl.addWidget(self.fx_bar); xl.addWidget(self.fx)
+        t.addTab(xw, _("Sound, animations and taskbar"))
         # Rapport et journal des actions
         pw = QWidget(); pl = QVBoxLayout(pw)
         self.rep_lbl = QLabel(_("The report is read-only: it changes nothing on the system."))
@@ -623,6 +636,46 @@ class DebugWindow(Base):
         for w in (self.rep_lbl, gb, lb2, cp, self.actlog):
             pl.addWidget(w)
         t.addTab(pw, _("Report and log"))
+
+    def test_sound(self):
+        debug_core.log_action("sound-test")
+        from .runner import run
+        for cmd in (["canberra-gtk-play", "-i", "message"], ["paplay", "/usr/share/sounds/freedesktop/stereo/message.oga"],
+                    ["pw-play", "/usr/share/sounds/freedesktop/stereo/message.oga"]):
+            if shutil.which(cmd[0]):
+                r = run(cmd, timeout=8)
+                self.fx.appendPlainText((_("Sound played with {tool}.") if r.ok else _("Sound failed with {tool}: ") + r.error).format(tool=cmd[0]))
+                return
+        self.fx.appendPlainText(_("No sound player found (canberra-gtk-play, paplay or pw-play)."))
+
+    def test_animation(self):
+        """Anime la barre pendant 2 s et mesure les vrais intervalles entre images : moyenne, pire cas, images perdues."""
+        debug_core.log_action("animation-test")
+        import time as _t
+        from PyQt5.QtCore import QPropertyAnimation, QEasingCurve
+        stamps: list[float] = []
+        self._fx_anim = QPropertyAnimation(self.fx_bar, b"value", self)
+        self._fx_anim.setDuration(2000); self._fx_anim.setStartValue(0); self._fx_anim.setEndValue(100)
+        self._fx_anim.setEasingCurve(QEasingCurve.InOutCubic)
+        self._fx_anim.valueChanged.connect(lambda _v: stamps.append(_t.perf_counter()))
+        def done():
+            gaps = [b - a for a, b in zip(stamps, stamps[1:])]
+            if not gaps:
+                return self.fx.appendPlainText(_("No frame measured."))
+            avg, worst = sum(gaps) / len(gaps) * 1000, max(gaps) * 1000
+            dropped = sum(1 for g in gaps if g > 0.034)
+            self.fx.appendPlainText(_("Animation: {n} frames, average {avg:.1f} ms, worst {worst:.1f} ms, {dropped} frames above 34 ms.").format(
+                n=len(stamps), avg=avg, worst=worst, dropped=dropped))
+        self._fx_anim.finished.connect(done)
+        self._fx_anim.start()
+
+    def open_shell(self, cmd: str):
+        debug_core.log_action("open-" + cmd)
+        subprocess.Popen([cmd], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+    def reapply_taskbar(self):
+        debug_core.log_action("taskbar-reapply")
+        self.background(lambda: taskbar.apply(settings.load()["taskbar"]), lambda r: self.fx.appendPlainText(str(r) if not isinstance(r, Exception) else _("Error: {e}").format(e=r)))
 
     def run_text(self, box, action, fn):
         debug_core.log_action(action)

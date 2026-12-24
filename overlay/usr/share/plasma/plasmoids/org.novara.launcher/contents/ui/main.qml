@@ -29,6 +29,8 @@ Item {
         border.color: Qt.rgba(1, 1, 1, 0.12)
         color: Qt.rgba(1, 1, 1, mouse.pressed ? 0.22 : (mouse.containsMouse ? 0.15 : (root.lbl.length > 0 ? 0.08 : 0.0)))
         Behavior on color { ColorAnimation { duration: 110 } }
+        scale: mouse.pressed ? 0.92 : (mouse.containsMouse ? 1.04 : 1.0)
+        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
         RowLayout {
             anchors.centerIn: parent
             spacing: PlasmaCore.Units.smallSpacing

@@ -1023,3 +1023,39 @@ msgstr "Rechercher dans les paramètres"
 
 msgid "Privacy and security"
 msgstr "Confidentialité et sécurité"
+
+msgid "Animation: {n} frames, average {avg:.1f} ms, worst {worst:.1f} ms, {dropped} frames above 34 ms."
+msgstr "Animation : {n} images, moyenne {avg:.1f} ms, pire cas {worst:.1f} ms, {dropped} images au-delà de 34 ms."
+
+msgid "Sound, animations and taskbar"
+msgstr "Son, animations et barre des tâches"
+
+msgid "Re-apply the taskbar"
+msgstr "Réappliquer la barre des tâches"
+
+msgid "Sound failed with {tool}: "
+msgstr "Échec du son avec {tool} : "
+
+msgid "Open the Start menu"
+msgstr "Ouvrir le menu Démarrer"
+
+msgid "No frame measured."
+msgstr "Aucune image mesurée."
+
+msgid "Error: {e}"
+msgstr "Erreur : {e}"
+
+msgid "Open Quick Settings"
+msgstr "Ouvrir les Paramètres rapides"
+
+msgid "Sound played with {tool}."
+msgstr "Son joué avec {tool}."
+
+msgid "No sound player found (canberra-gtk-play, paplay or pw-play)."
+msgstr "Aucun lecteur de son trouvé (canberra-gtk-play, paplay ou pw-play)."
+
+msgid "Play a test sound"
+msgstr "Jouer un son de test"
+
+msgid "Animation fluidity test"
+msgstr "Test de fluidité des animations"

@@ -262,6 +262,8 @@ echo "MEASURE processes_total $(ps -e --no-headers | wc -l)"
 echo "MEASURE top_mem_processes $(ps -eo comm,rss --sort=-rss --no-headers | head -6 | awk '{printf "%s=%dMiB ", $1, $2/1024}')"
 systemd-analyze blame --no-pager 2>/dev/null | head -12 | sed 's/^/BLAME /'
 
+chk anim-effects-enabled bash -c 'for k in fadingpopupsEnabled slideEnabled kwin4_effect_squashEnabled; do v=$(runuser -u '"$USER_NAME"' -- kreadconfig5 --file kwinrc --group Plugins --key $k); [ "$v" = true ] || { echo "$k=$v"; exit 1; }; done'
+chk sound-player-present bash -c 'which canberra-gtk-play || which paplay || which pw-play'
 echo "=====NOVARA UPDATE (OTA)====="
 chk ota-build-info bash -c 'python3 -c "import json; d = json.load(open(\"/usr/share/novara/build-info.json\")); assert d[\"build\"] > 0 and d[\"commit\"], d; print(d)"'
 chk ota-pubkey-shipped grep -q "BEGIN PUBLIC KEY" /usr/share/novara/update-pubkey.pem

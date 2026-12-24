@@ -79,6 +79,9 @@ Rectangle {
     // --- Cartes en verre (écran d'accueil) : calendrier du mois et horloges du monde ---
     Rectangle {
         id: calCard
+        opacity: 0
+        Component.onCompleted: opacity = 1
+        Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
         visible: !root.unlockStage
         x: 40; y: root.height * 0.30; width: 230; height: 210; radius: 18
         color: "#26ffffff"; border.color: "#30ffffff"; border.width: 1
@@ -104,6 +107,9 @@ Rectangle {
     }
     Rectangle {
         id: worldCard
+        opacity: 0
+        Component.onCompleted: opacity = 1
+        Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
         visible: !root.unlockStage
         x: root.width - 270; y: root.height * 0.30; width: 230; height: 118; radius: 18
         color: "#26ffffff"; border.color: "#30ffffff"; border.width: 1

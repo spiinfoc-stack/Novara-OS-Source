@@ -9,7 +9,7 @@ import signal
 import subprocess
 import sys
 
-from PyQt5.QtCore import QRectF, QSize, Qt, QTimer
+from PyQt5.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, QParallelAnimationGroup
 from PyQt5.QtGui import QBrush, QColor, QIcon, QPainter, QPainterPath, QPen
 from PyQt5.QtWidgets import (
     QApplication, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -93,6 +93,18 @@ class GlassPopup(QWidget):
     def showEvent(self, e):
         super().showEvent(e)
         enable_blur(self)
+        if settings.load().get("animations", True):          # apparition : fondu + glissement de 14 px (160 ms), légère pour le GPU
+            end = self.pos()
+            self.move(end + QPoint(0, 14))
+            self.setWindowOpacity(0.0)
+            fade = QPropertyAnimation(self, b"windowOpacity", self)
+            fade.setDuration(160); fade.setStartValue(0.0); fade.setEndValue(1.0)
+            slide = QPropertyAnimation(self, b"pos", self)
+            slide.setDuration(180); slide.setStartValue(end + QPoint(0, 14)); slide.setEndValue(end)
+            slide.setEasingCurve(QEasingCurve.OutCubic)
+            self._anim = QParallelAnimationGroup(self)
+            self._anim.addAnimation(fade); self._anim.addAnimation(slide)
+            self._anim.start()
 
     def keyPressEvent(self, e):
         if e.key() == Qt.Key_Escape:
@@ -480,7 +492,7 @@ class SettingsHub(base_ui.Base):
         self.keys: list[str] = []
         self.labels: list[str] = []
         self.build()
-        self.nav.currentRowChanged.connect(self.stack.setCurrentIndex)
+        self.nav.currentRowChanged.connect(self.show_page)
         self.go(page or "network")
 
     def _embed(self, tab: int):
@@ -520,6 +532,21 @@ class SettingsHub(base_ui.Base):
         self.add("security", _("Privacy and security"), "security-high", InfoPage(_("Privacy and security"), _("Firewall, updates and system checks."), [(_("Novara Security"), open_cmd("novara-security")), (_("Recovery"), open_cmd("novara-recovery"))]), "pare-feu sécurité confidentialité")
         self.add("update", _("Updates"), "system-software-update", InfoPage(_("Updates"), _("Novara updates and system updates are signed and can be undone."), [(_("Open Novara Update"), open_cmd("novara-updater"))]), "mise à jour update")
         self.add("about", _("About"), "help-about", AboutPage(), "informations ordinateur ram crédits")
+
+    def show_page(self, idx: int):
+        """Changement de page avec un fondu court (désactivé si les animations sont coupées)."""
+        self.stack.setCurrentIndex(idx)
+        if not settings.load().get("animations", True) or idx < 0:
+            return
+        from PyQt5.QtWidgets import QGraphicsOpacityEffect
+        w = self.stack.currentWidget()
+        eff = QGraphicsOpacityEffect(w)
+        w.setGraphicsEffect(eff)
+        anim = QPropertyAnimation(eff, b"opacity", w)
+        anim.setDuration(170); anim.setStartValue(0.0); anim.setEndValue(1.0)
+        anim.finished.connect(lambda: w.setGraphicsEffect(None))
+        anim.start(QPropertyAnimation.DeleteWhenStopped)
+        self._page_anim = anim
 
     def go(self, key: str):
         if key in self.keys:

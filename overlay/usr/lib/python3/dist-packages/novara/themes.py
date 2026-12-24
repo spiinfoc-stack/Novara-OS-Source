@@ -136,6 +136,15 @@ def profile_commands(profile: str, animations: bool = True, blur: bool = True) -
         _kwrite("kwinrc", "Plugins", "blurEnabled", "true" if use_blur else "false"),
         _kwrite("kwinrc", "Plugins", "slidingpopupsEnabled", "true" if anim else "false"),
         _kwrite("kwinrc", "Plugins", "kwin4_effect_fadeEnabled", "true" if anim else "false"),
+        # animations « à la Windows » mais légères (GPU simple, durées courtes) : ouverture/fermeture, réduction, bureaux, connexion
+        _kwrite("kwinrc", "Plugins", "fadingpopupsEnabled", "true" if anim else "false"),
+        _kwrite("kwinrc", "Plugins", "kwin4_effect_scaleEnabled", "true" if anim else "false"),
+        _kwrite("kwinrc", "Plugins", "kwin4_effect_squashEnabled", "true" if anim else "false"),
+        _kwrite("kwinrc", "Plugins", "slideEnabled", "true" if anim else "false"),
+        _kwrite("kwinrc", "Plugins", "loginEnabled", "true" if anim else "false"),
+        _kwrite("kwinrc", "Plugins", "logoutEnabled", "true" if anim else "false"),
+        _kwrite("kwinrc", "Plugins", "maximizeEnabled", "true" if anim else "false"),
+        _kwrite("kwinrc", "Plugins", "kwin4_effect_translucencyEnabled", "true" if anim else "false"),
         _kwrite("kwinrc", "Compositing", "LatencyPolicy", "Low" if perf else "Medium"),
         ["powerprofilesctl", "set", {"performance": "performance", "economy": "power-saver"}.get(profile, "balanced")],
     ]

@@ -1,0 +1,81 @@
+name: Test du script Windows de réassemblage
+
+on:
+  push:
+    paths: ['tools/windows/**', '.github/workflows/windows-reassemble.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag d'une pré-release à tester réellement (télécharge les vraies parties de l'ISO, ~5 Go). Vide = test synthétique seulement."
+        required: false
+        default: ''
+
+jobs:
+  reassemble:
+    runs-on: windows-latest     # Windows Server (PowerShell 5.1 identique à Windows 11) ; pas un Windows 11 client
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version de Windows / PowerShell
+        shell: powershell
+        run: |
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          $PSVersionTable.PSVersion.ToString()
+      - name: Synthetic test (3 parts, good checksum)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $d = Join-Path $env:RUNNER_TEMP 'syn'; New-Item -ItemType Directory $d | Out-Null
+          Copy-Item tools/windows/Reassembler-Novara-OS.ps1, tools/windows/Reassembler-Novara-OS.bat $d
+          $base = 'Novara-OS-Belgrade-amd64.iso'
+          $rnd = New-Object byte[] (7MB + 12345); (New-Object Random 42).NextBytes($rnd)
+          [System.IO.File]::WriteAllBytes("$d\src.bin", $rnd)
+          $size = 3MB; $i = 0
+          for ($off = 0; $off -lt $rnd.Length; $off += $size) {
+            $len = [Math]::Min($size, $rnd.Length - $off)
+            $chunk = New-Object byte[] $len; [Array]::Copy($rnd, $off, $chunk, 0, $len)
+            [System.IO.File]::WriteAllBytes(('{0}\{1}.part{2:00}' -f $d, $base, $i), $chunk); $i++
+          }
+          $h = (Get-FileHash "$d\src.bin" -Algorithm SHA256).Hash.ToLower()
+          "$h  $base" | Set-Content -Encoding ascii "$d\$base.sha256"
+          Remove-Item "$d\src.bin"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$d\Reassembler-Novara-OS.ps1"
+          if ($LASTEXITCODE -ne 0) { throw "le script a échoué sur des parties valides" }
+          $got = (Get-FileHash "$d\$base" -Algorithm SHA256).Hash.ToLower()
+          if ($got -ne $h) { throw "ISO reconstituée différente de l'original" }
+          "OK : $i parties réassemblées, SHA-256 identique"
+      - name: Negative tests (corrupted part, missing part, missing checksum)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $base = 'Novara-OS-Belgrade-amd64.iso'
+          function Fresh($name) {
+            $n = Join-Path $env:RUNNER_TEMP $name; New-Item -ItemType Directory $n | Out-Null
+            Copy-Item "$env:RUNNER_TEMP\syn\*" $n -Exclude $base
+            return $n
+          }
+          # 1) partie corrompue -> échec + ISO supprimée
+          $a = Fresh 'neg1'; $f = "$a\$base.part01"; $b = [System.IO.File]::ReadAllBytes($f); $b[100] = $b[100] -bxor 0xFF; [System.IO.File]::WriteAllBytes($f, $b)
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$a\Reassembler-Novara-OS.ps1" 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0 -or (Test-Path "$a\$base")) { throw "partie corrompue non détectée" } else { "OK : corruption détectée, ISO supprimée" }
+          # 2) partie manquante (part01 absente)
+          $a = Fresh 'neg2'; Remove-Item "$a\$base.part01"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$a\Reassembler-Novara-OS.ps1" 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0) { throw "partie manquante non détectée" } else { "OK : partie manquante détectée" }
+          # 3) somme absente
+          $a = Fresh 'neg3'; Remove-Item "$a\$base.sha256"
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$a\Reassembler-Novara-OS.ps1" 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0 -or (Test-Path "$a\$base")) { throw "absence de somme non détectée" } else { "OK : somme absente, ISO non conservée" }
+          exit 0
+      - name: Real release test (the actual ISO parts)
+        if: github.event.inputs.tag != ''
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $d = Join-Path $env:RUNNER_TEMP 'real'; New-Item -ItemType Directory $d | Out-Null
+          gh release download "${{ github.event.inputs.tag }}" --repo "${{ github.repository }}" --dir $d --pattern "Novara-OS-Belgrade-amd64.iso.*" --pattern "Reassembler-Novara-OS.*"
+          Get-ChildItem $d | Format-Table Name, Length
+          cmd /c "echo.| `"$d\Reassembler-Novara-OS.bat`""
+          if (-not (Test-Path "$d\Novara-OS-Belgrade-amd64.iso")) { throw "ISO non reconstituée" }
+          (Get-Item "$d\Novara-OS-Belgrade-amd64.iso").Length
