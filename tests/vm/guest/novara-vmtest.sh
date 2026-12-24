@@ -321,6 +321,18 @@ else
   echo "NOTE ota-e2e non exécuté : aucun lot de test injecté"
 fi
 
+echo "=====SECRETS : aucune clé privée de signature Novara dans le système installé====="
+chk secrets-no-signing-private-key bash -c '
+PUBFP="$(openssl pkey -pubin -in /usr/share/novara/update-pubkey.pem -pubout -outform DER 2>/dev/null | sha256sum | cut -d" " -f1)"
+found=0
+while IFS= read -r f; do
+  fp="$(openssl pkey -in "$f" -pubout -outform DER 2>/dev/null | sha256sum | cut -d" " -f1)"
+  [ "$fp" = "$PUBFP" ] && { echo "CLÉ PRIVÉE DE SIGNATURE TROUVÉE : $f"; found=1; }
+done < <(grep -rIl --exclude-dir=proc --exclude-dir=sys --exclude-dir=dev --exclude-dir=run -e "-----BEGIN PRIVATE KEY-----" -e "-----BEGIN OPENSSH PRIVATE KEY-----" /usr /etc /var/lib /opt /root /home /srv 2>/dev/null)
+test $found = 0'
+chk secrets-enc-key-root-only bash -c '[ ! -e /usr/share/novara/update-enc.key ] || [ "$(stat -c %a:%U /usr/share/novara/update-enc.key)" = "600:root" ]'
+chk secrets-no-debug-pin-in-system bash -c '! grep -rIl --exclude-dir=proc --exclude-dir=sys 972350 /usr/share/novara /usr/lib/python3/dist-packages/novara /usr/libexec /etc/novara 2>/dev/null | grep -q .'
+
 chk installer-no-kde-ubuntu-in-slides bash -c '! grep -rIil "kde\|ubuntu\|kubuntu" /etc/calamares/branding/novara/ 2>/dev/null'
 
 echo "=====BILAN====="

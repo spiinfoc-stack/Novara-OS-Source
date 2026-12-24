@@ -190,6 +190,17 @@ jobs:
           ls -la dist 2>/dev/null > results/dist-listing.txt || true
           cp -f dist/*.sha256 results/ 2>/dev/null || true
           tail -n 400 build-full.log > results/build-tail.log 2>/dev/null || true
+      - name: Secret leak scan (logs and public artifacts)
+        if: always()
+        run: |
+          set +e
+          bad=0
+          if grep -rIl -e "-----BEGIN PRIVATE KEY-----" -e "-----BEGIN OPENSSH PRIVATE KEY-----" results logs *.log 2>/dev/null; then echo "::error::clé privée dans les journaux"; bad=1; fi
+          if [ -n "${NOVARA_UPDATE_ENC_KEY}" ] && grep -rIlF "${NOVARA_UPDATE_ENC_KEY}" results logs *.log 2>/dev/null; then echo "::error::clé de chiffrement dans les journaux"; bad=1; fi
+          echo "leak_scan=$([ $bad = 0 ] && echo clean || echo FOUND)" > results/leak-scan.txt
+          exit $bad
+        env:
+          NOVARA_UPDATE_ENC_KEY: ${{ secrets.NOVARA_UPDATE_ENC_KEY }}
       - name: Publish results to branch ci-logs (readable without downloading artifacts)
         if: always()
         run: |
@@ -213,7 +224,7 @@ jobs:
           compression-level: 0
           retention-days: 14
       - name: Publish pre-release (ISO split in parts under 2 GiB + checksums + test report)
-        if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success' && contains(github.event.head_commit.message, '[publish]')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -242,13 +253,17 @@ jobs:
           Non testé : BIOS Legacy, matériel réel, Wi-Fi/Bluetooth, chiffrement LUKS, disque USB contenant l'ISO. Voir le rapport.
 
           ## Reconstituer l'ISO (fichiers < 2 Gio imposés par GitHub)
+          **Windows 11 :** téléchargez toutes les parties, le .sha256 et les deux fichiers Reassembler-Novara-OS (.bat et .ps1) dans le même dossier, puis double-cliquez sur Reassembler-Novara-OS.bat (vérifie le SHA-256 automatiquement).
+
+          **Linux / macOS :**
           \`\`\`
           cat Novara-OS-Belgrade-amd64.iso.part* > Novara-OS-Belgrade-amd64.iso
           sha256sum -c Novara-OS-Belgrade-amd64.iso.sha256
           \`\`\`
           EOF
           sed -i 's/^          //' notes.md
-          gh release create "$TAG" --prerelease --title "Novara OS Belgrade 1.0 beta (${GITHUB_SHA::7})" --notes-file notes.md Novara-OS-Belgrade-amd64.iso.part* Novara-OS-Belgrade-amd64.iso.sha256 Novara-OS-Belgrade-Test-Report.zip
+          cp ../tools/windows/Reassembler-Novara-OS.ps1 ../tools/windows/Reassembler-Novara-OS.bat .
+          gh release create "$TAG" --prerelease --title "Novara OS Belgrade 1.0 beta (${GITHUB_SHA::7})" --notes-file notes.md Novara-OS-Belgrade-amd64.iso.part* Novara-OS-Belgrade-amd64.iso.sha256 Novara-OS-Belgrade-Test-Report.zip Reassembler-Novara-OS.ps1 Reassembler-Novara-OS.bat
       - name: Publish step log (diagnostic)
         if: always()
         run: |
@@ -257,7 +272,7 @@ jobs:
           cd /tmp/pl && git init -q -b ci-publish && git config user.name gha && git config user.email a@b.c
           git add -A && git commit -qm "publish log ${GITHUB_SHA}" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-publish
       - name: Publish signed OTA update (Novara Update)
-        if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success' && contains(github.event.head_commit.message, '[publish]')
         env:
           GH_TOKEN: ${{ github.token }}
           NOVARA_UPDATE_SIGNING_KEY: ${{ secrets.NOVARA_UPDATE_SIGNING_KEY }}
