@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Quick Settings
+Name[fr]=Paramètres rapides Novara
+Exec=novara-quick
+Icon=preferences-system
+NoDisplay=true
+Categories=System;

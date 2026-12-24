@@ -13,7 +13,7 @@ log "Logo et icônes"
 for s in 16 22 32 48 64 128 256 512; do
   rsvg-convert -w "${s}" -h "${s}" "${SRC}/novara-logo.svg" -o "${OUT}/icons/novara-${s}.png"
 done
-rsvg-convert -w 150 "${SRC}/novara-logo-white.svg" -o "${OUT}/plymouth/logo.png"
+rsvg-convert -w 128 "${SRC}/novara-logo-white.svg" -o "${OUT}/plymouth/logo.png"
 
 log "Fonds d'écran par thème (9 thèmes, générés depuis la palette)"
 mkdir -p "${OUT}/themes"
@@ -31,6 +31,7 @@ rsvg-convert -w 64 -h 64 "${SRC}/novara-logo.svg" -o "${OUT}/installer/icon.png"
 rsvg-convert -w 240 -h 240 "${SRC}/novara-logo.svg" -o "${OUT}/installer/welcome.png"
 for n in 1 2 3 4; do rsvg-convert -w 1280 -h 720 "${SRC}/installer/slide${n}.svg" -o "${OUT}/installer/slide${n}.png"; done
 
-log "Indicateur de chargement Plymouth (cercle tournant : petits points blancs)"
-convert -size 12x12 xc:none -fill "#ffffff" -draw "circle 6,6 6,1" "${OUT}/plymouth/spin-dot.png"
+log "Indicateur de chargement : arc qui tourne (style Windows 11), plus de petits points"
+python3 "${REPO_ROOT}/tools/gen_spinner.py" "${OUT}/plymouth/arc.svg" 96
+rsvg-convert -w 96 -h 96 "${OUT}/plymouth/arc.svg" -o "${OUT}/plymouth/arc.png"
 log "Branding généré dans ${OUT}"

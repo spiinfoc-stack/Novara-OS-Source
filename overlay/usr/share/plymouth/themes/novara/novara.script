@@ -1,4 +1,4 @@
-# Thème Plymouth Novara : fond noir, petit logo N centré, cercle tournant façon Windows 10.
+# Thème Plymouth Novara : fond noir, logo Novara centré, arc qui tourne (style Windows 11, un trait et non des points).
 Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
 Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
 
@@ -10,36 +10,28 @@ CY = H / 2;
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);
 logo.sprite.SetX(CX - logo.image.GetWidth() / 2);
-logo.sprite.SetY(CY - logo.image.GetHeight() / 2 - 50);
+logo.sprite.SetY(CY - logo.image.GetHeight() / 2 - 60);
 
-# Cercle tournant : 6 points qui se suivent en accélérant puis ralentissant (comme l'indicateur de Windows 10).
-dot_image = Image("spin-dot.png");
-SPIN_N = 6;
-SPIN_R = 20;
-SPIN_Y = CY + logo.image.GetHeight() / 2 + 45;
-PERIOD = 110;
-for (i = 0; i < SPIN_N; i++) {
-  spin[i] = Sprite(dot_image);
-  spin[i].SetOpacity(0);
-}
+arc.image = Image("arc.png");
+arc.sprite = Sprite();
+ARC_Y = CY + logo.image.GetHeight() / 2 + 30;
 
-# Courbe d'accélération : lente en haut, rapide en bas (0..1 -> 0..1).
+# Rotation à vitesse variable : l'arc accélère puis ralentit à chaque tour, comme l'indicateur de Windows 11.
+PERIOD = 90;
 fun ease(x) {
   if (x < 0.5) return 2 * x * x;
   return 1 - 2 * (1 - x) * (1 - x);
 }
-
 frame = 0;
 fun refresh_callback() {
   frame++;
-  for (i = 0; i < SPIN_N; i++) {
-    t = (frame + PERIOD * 100 - i * 6) % PERIOD;
-    x = t / PERIOD;
-    angle = ease(x) * 2 * Math.Pi - Math.Pi / 2;
-    spin[i].SetX(CX + SPIN_R * Math.Cos(angle) - 6);
-    spin[i].SetY(SPIN_Y + SPIN_R * Math.Sin(angle) - 6);
-    spin[i].SetOpacity(1);
-  }
+  x = (frame % PERIOD) / PERIOD;
+  turns = Math.Int(frame / PERIOD);
+  angle = (ease(x) + turns) * 2 * Math.Pi;
+  img = arc.image.Rotate(angle);
+  arc.sprite.SetImage(img);
+  arc.sprite.SetX(CX - img.GetWidth() / 2);
+  arc.sprite.SetY(ARC_Y - img.GetHeight() / 2 + arc.image.GetHeight() / 2);
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 

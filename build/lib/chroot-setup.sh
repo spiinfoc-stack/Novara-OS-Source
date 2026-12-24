@@ -151,6 +151,7 @@ PYEOF
   # Splash : fond noir, petit N Novara, indicateur de chargement (plus de logo ni de texte KDE)
   rm -rf "${NLAF}/contents/splash"; mkdir -p "${NLAF}/contents/splash/images"
   cp /usr/share/novara/branding/novara-logo-white.svg "${NLAF}/contents/splash/images/novara.svg"
+  cp /usr/share/novara/branding/arc.svg "${NLAF}/contents/splash/images/arc.svg"
   cat > "${NLAF}/contents/splash/Splash.qml" <<'QMLEOF'
 import QtQuick 2.15
 
@@ -161,99 +162,34 @@ Rectangle {
     Image {
         id: logo
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: -root.height * 0.04
-        width: Math.round(root.height * 0.12)
+        anchors.verticalCenterOffset: -root.height * 0.05
+        width: Math.round(root.height * 0.13)
         height: width
         source: "images/novara.svg"
         sourceSize: Qt.size(width * 2, height * 2)
         smooth: true
     }
-    Item {
-        id: spinner
-        width: Math.round(root.height * 0.045)
+    // Arc qui tourne (un trait, façon Windows 11) : deux rotations de durées différentes donnent une vitesse variable
+    Image {
+        id: arc
+        width: Math.round(root.height * 0.06)
         height: width
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: logo.bottom
-        anchors.topMargin: root.height * 0.08
-        Repeater {
-            model: 8
-            Rectangle {
-                width: spinner.width * 0.16
-                height: width
-                radius: width / 2
-                color: "#ffffff"
-                opacity: 0.25 + 0.75 * ((index + spin.step) % 8) / 7
-                x: spinner.width / 2 + Math.cos(index * Math.PI / 4) * spinner.width * 0.4 - width / 2
-                y: spinner.height / 2 + Math.sin(index * Math.PI / 4) * spinner.width * 0.4 - height / 2
-            }
-        }
-        Timer {
-            id: spin
-            property int step: 0
-            interval: 110; running: true; repeat: true
-            onTriggered: step = (step + 1) % 8
-        }
+        anchors.topMargin: root.height * 0.07
+        source: "images/arc.svg"
+        sourceSize: Qt.size(width * 2, height * 2)
+        smooth: true
+        RotationAnimator on rotation { from: 0; to: 360; duration: 1300; loops: Animation.Infinite; easing.type: Easing.InOutQuad }
     }
 }
 QMLEOF
-  # Écran de verrouillage : horloge plus grande (style Windows 11)
+  # Écran de verrouillage : menu Accessibilité à la place du bouton « clavier visuel » (désactivé par défaut).
+  # L'agrandissement de l'horloge (--clock) n'est activé qu'après vérification par capture (variantes testées dans le test invité).
   LS="${NLAF}/contents/lockscreen/LockScreenUi.qml"
-  if [[ -f "${LS}" ]] && grep -q 'id: clock' "${LS}"; then
-    sed -i '0,/id: clock/s//id: clock\n                scale: 1.6\n                transformOrigin: Item.Center/' "${LS}"
-  fi
-  # Clavier visuel : retiré de la barre du bas ; remplacé par un menu Accessibilité (désactivé par défaut, comme sous Windows)
   if [[ -f "${LS}" ]]; then
-    python3 - "${LS}" <<'PYEOF'
-import re, sys
-p = sys.argv[1]
-s = open(p, encoding="utf-8").read()
-old_vis = "visible: inputPanel.status == Loader.Ready"
-if old_vis in s and "id: footer" in s:
-    s = s.replace(old_vis, "visible: false", 1)   # bouton « Virtual Keyboard » d'origine masqué
-    panel = """
-        Rectangle {
-            id: novaraA11yPanel
-            visible: false
-            anchors.left: parent.left
-            anchors.bottom: footer.top
-            anchors.margins: PlasmaCore.Units.largeSpacing
-            width: a11yRow.implicitWidth + PlasmaCore.Units.largeSpacing * 2
-            height: a11yRow.implicitHeight + PlasmaCore.Units.largeSpacing
-            radius: 10
-            color: Qt.rgba(0.08, 0.04, 0.07, 0.92)
-            border.color: Qt.rgba(1, 1, 1, 0.18)
-            RowLayout {
-                id: a11yRow
-                anchors.centerIn: parent
-                PlasmaComponents3.ToolButton {
-                    text: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Virtual Keyboard")
-                    icon.name: inputPanel.keyboardActive ? "input-keyboard-virtual-on" : "input-keyboard-virtual-off"
-                    enabled: inputPanel.status == Loader.Ready
-                    onClicked: {
-                        mainBlock.mainPasswordBox.forceActiveFocus();
-                        inputPanel.showHide()
-                    }
-                }
-            }
-        }
-
-"""
-    s = s.replace("        RowLayout {\n            id: footer", panel + "        RowLayout {\n            id: footer", 1)
-    btn = """            PlasmaComponents3.ToolButton {
-                focusPolicy: Qt.TabFocus
-                Accessible.name: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Accessibility")
-                icon.name: "preferences-desktop-accessibility"
-                onClicked: novaraA11yPanel.visible = !novaraA11yPanel.visible
-            }
-
-            Battery {}"""
-    s = s.replace("            Battery {}", btn, 1)
-    open(p, "w", encoding="utf-8").write(s)
-    print("verrouillage : menu Accessibilité ajouté")
-else:
-    print("ATTENTION : structure du verrouillage inattendue, clavier visuel non remplacé", file=sys.stderr)
-PYEOF
-    grep -q novaraA11yPanel "${LS}" || echo "ATTENTION : patch accessibilité absent" >&2
+    python3 /usr/share/novara/patch-lockscreen.py "${LS}" --a11y --clock || echo "ATTENTION : patch du verrouillage non appliqué" >&2
+    grep -q "scale: 1.6" "${LS}" && grep -q novaraA11yPanel "${LS}" || echo "ATTENTION : patch accessibilité absent" >&2
   fi
   # Aucune mention « KDE » visible dans le thème dérivé (le texte « Plasma made by KDE » était dans l'ancien splash, supprimé ci-dessus)
   grep -rIl 'Plasma made by KDE' "${NLAF}" && echo "ATTENTION : mention KDE restante dans org.novara.desktop" >&2 || true
@@ -281,3 +217,10 @@ if [[ -d /usr/share/plasma/look-and-feel/org.novara.desktop ]]; then
   kwriteconfig5 --file /etc/xdg/ksplashrc --group KSplash --key Theme org.novara.desktop
   kwriteconfig5 --file /etc/xdg/ksplashrc --group KSplash --key Engine KSplashQML
 fi
+
+# Fond de l'écran de verrouillage : fond Novara (sinon Breeze affiche sa photo de montagne)
+kwriteconfig5 --file /etc/xdg/kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///usr/share/wallpapers/Novara/contents/images/1920x1080.png
+# Machines anciennes : indexation des fichiers limitée aux NOMS (la recherche de fichiers par nom reste disponible, pas d'indexation du contenu)
+kwriteconfig5 --file /etc/xdg/baloofilerc --group General --key "only basic indexing" true
+# KDE Connect (daemon kded) : désactivé, il n'est pas utile par défaut et consomme ~130 Mio
+kwriteconfig5 --file /etc/xdg/kded5rc --group Module-kdeconnect --key autoload false

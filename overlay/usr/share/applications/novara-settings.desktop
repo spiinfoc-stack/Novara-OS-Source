@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Novara Settings
-Name[fr]=Réglages Novara
-Comment=Theme, language, performance profile, dock
-Comment[fr]=Thème, langue, profil de performance, dock
+Name[fr]=Paramètres Novara
+Comment=Network, appearance, accounts, updates and about
+Comment[fr]=Réseau, apparence, comptes, mises à jour et à propos
 Exec=novara-settings
 Icon=novara-settings
 Categories=Settings;System;

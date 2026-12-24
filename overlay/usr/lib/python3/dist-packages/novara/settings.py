@@ -14,7 +14,7 @@ LEVEL_ALIASES = {"important": "warning"}   # ancien nom du niveau « avertisseme
 TASKBAR_ALIGN = ("center", "left")
 TASKBAR_HIDING = ("none", "autohide")
 TASKBAR_OPACITY = ("adaptive", "translucent", "opaque")
-DEFAULT_PINNED = ("org.kde.dolphin.desktop", "firefox.desktop", "novara-store.desktop", "novara-terminal.desktop", "novara-settings.desktop")
+DEFAULT_PINNED = ("novara-files.desktop", "novara-store.desktop", "novara-terminal.desktop", "novara-settings.desktop", "novara-debug.desktop")
 
 DEFAULTS: dict[str, Any] = {
     "theme": "burgundy",

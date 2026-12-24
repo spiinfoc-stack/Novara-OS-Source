@@ -26,6 +26,7 @@ THEME_LABELS = {
     "burgundy": "Burgundy", "red": "Red", "orange": "Orange", "purple": "Purple", "blue": "Blue",
     "green": "Green", "light": "Light", "dark": "Dark", "glass": "Liquid Glass",
 }
+PROFILE_NAMES = {"balanced": "Balanced", "performance": "Performance", "economy": "Power saving"}
 LEVEL_LABELS = {"urgent": "Urgent", "warning": "Warning", "critical": "Critical error", "success": "Success", "normal": "Normal", "info": "Information"}
 
 
@@ -311,6 +312,7 @@ class Settings(Base):
         super().__init__(_("Novara Settings"), (640, 560))
         self.conf = settings.load()
         tabs = QTabWidget()
+        self.tabs = tabs
         self.root.addWidget(tabs)
 
         look = QWidget()
@@ -1296,7 +1298,7 @@ class Welcome(Base):
         super().__init__(_("Welcome to Novara OS"), (560, 560))
         self.first_run = first_run
         info = sysinfo.collect()
-        self.root.addWidget(QLabel(f"Novara OS {__version__} — {info['kernel']}"))
+        self.root.addWidget(QLabel(f"Novara OS Belgrade {__version__} (build {ota_core.local_build()}) — {info['kernel']}"))
         self.root.addWidget(QLabel(_("Your system is ready. A few useful shortcuts:")))
         credit = QLabel(_("Developed by Novara Développement Team"))
         credit.setObjectName("muted")
@@ -1413,6 +1415,7 @@ WINDOWS = {
     "security": Security, "recovery": Recovery, "monitor": Monitor, "users": UserManager, "files": FileManager,
     "notifications": NotificationsApp, "devtools": DevTools, "debug": DebugWindow
 }
+SHELL_WINDOWS = ("settings", "menu", "quick")   # fenêtres définies dans shell_ui (chargées à la demande)
 
 
 def main(app_name: str, argv: list[str] | None = None) -> int:
@@ -1424,6 +1427,12 @@ def main(app_name: str, argv: list[str] | None = None) -> int:
     apply_look(app)
     if app_name == "notificationd":
         return run_daemon(app)
-    win = Welcome("--first-run" in argv) if app_name == "welcome" else WINDOWS[app_name]()
+    if app_name in SHELL_WINDOWS:
+        from . import shell_ui
+        win = shell_ui.create(app_name, argv)
+        if win is None:
+            return 0
+    else:
+        win = Welcome("--first-run" in argv) if app_name == "welcome" else WINDOWS[app_name]()
     win.show()
     return app.exec_()

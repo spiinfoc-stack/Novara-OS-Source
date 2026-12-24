@@ -1,7 +1,7 @@
-// Barre des tâches Novara (style Windows 11) — appliquée par novara-first-login et par Réglages > Barre des tâches.
+// Barre des tâches Novara — appliquée par novara-first-login et par Paramètres > Barre des tâches.
 //   qdbus org.kde.plasmashell /PlasmaShell evaluateScript "$(cat script.js)"
 // Les marqueurs @…@ sont remplacés par novara.taskbar.render() à partir de ~/.config/novara/settings.json.
-// Gauche : logo Novara + recherche. Centre : applications. Droite : zone de notification, réseau, son, batterie, horloge.
+// Une capsule flottante centrée (menu Novara, recherche, applications) ; à droite : zone de notification, horloge, Centre de contrôle.
 
 var old = panels();
 for (var i = 0; i < old.length; i++) { old[i].remove(); }
@@ -11,33 +11,37 @@ bar.location = "@LOCATION@";
 bar.height = @HEIGHT@;
 bar.floating = true;
 bar.hiding = "@HIDING@";
-bar.alignment = "center";
-bar.lengthMode = "fill";
+var centered = ("@ALIGN@" == "center");
+bar.alignment = centered ? "center" : "left";
+// Centré : la capsule s'adapte à son contenu ; à gauche : la barre occupe toute la largeur.
+try { bar.lengthMode = centered ? "fit" : "fill"; } catch (e) { bar.lengthMode = "fill"; }
 try { bar.opacity = "@OPACITY@"; } catch (e) { /* propriété absente de cette version : ignoré */ }
 
-// --- Gauche : logo Novara (menu) + recherche intégrée ---
-var menu = bar.addWidget("org.kde.plasma.kickoff");
-try {
-  menu.currentConfigGroup = ["General"];
-  menu.writeConfig("icon", "novara-logo");
-  menu.writeConfig("favoritesDisplay", "0");
-} catch (e) {}
-try { bar.addWidget("org.novara.searchbar"); } catch (e) {}
+function launcher(icon, command, label) {
+  var w = bar.addWidget("org.novara.launcher");
+  try {
+    w.currentConfigGroup = ["General"];
+    w.writeConfig("icon", icon);
+    w.writeConfig("command", command);
+    w.writeConfig("label", label);
+  } catch (e) {}
+  return w;
+}
 
-// --- Centre : applications épinglées et ouvertes ---
-if ("@ALIGN@" == "center") { bar.addWidget("org.kde.plasma.panelspacer"); }
+// --- Menu Novara et recherche ---
+launcher("novara-logo", "novara-menu", "");
+launcher("edit-find", "novara-menu", "Rechercher");
+
+// --- Applications épinglées et ouvertes ---
 var tasks = bar.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", @LAUNCHERS@);
 tasks.writeConfig("showToolTips", "true");
 tasks.writeConfig("indicateAudioStreams", "true");
-bar.addWidget("org.kde.plasma.panelspacer");
 
-// --- Droite : zone de notification (réseau, son, batterie), horloge, Centre de contrôle ---
+// --- Zone de notification, horloge, Centre de contrôle (en bas à droite) ---
+if (!centered) { bar.addWidget("org.kde.plasma.panelspacer"); }
+try { bar.addWidget("org.novara.sysstat"); } catch (e) {}
 bar.addWidget("org.kde.plasma.systemtray");
 bar.addWidget("org.kde.plasma.digitalclock");
-try {
-  var cc = bar.addWidget("org.kde.plasma.icon");
-  cc.currentConfigGroup = ["General"];
-  cc.writeConfig("url", "applications:novara-control-center.desktop");
-} catch (e) {}
+launcher("preferences-system", "novara-quick", "");

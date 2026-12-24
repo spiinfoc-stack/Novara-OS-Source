@@ -8,7 +8,7 @@ Statut : **code écrit, non validé**. Rien ci-dessous n'est déclaré fonctionn
 | Écran de connexion SDDM style Windows 11 (horloge géante, mot de passe après interaction) | `overlay/usr/share/sddm/themes/novara/Main.qml` | capture de l'écran de connexion, login réel de l'installation |
 | Seuls les vrais comptes à la connexion | `zz-novara.conf` : UID 1000–59999, shells nologin masqués | `sddm-real-users-only` |
 | Photo de profil et nom affiché | `accounts_core`, helper `user-photo`/`user-realname`, UI Gestion des utilisateurs | `photo-*`, `display-name-*` |
-| Barre des tâches Windows 11 | `novara-layout.js`, plasmoïde `org.novara.searchbar`, onglet Barre des tâches | `taskbar-*`, capture `taskbar` |
+| Barre des tâches Windows 11 | `novara-layout.js`, plasmoïde `org.novara.launcher`, onglet Barre des tâches | `taskbar-*`, capture `taskbar` |
 | Teinte adaptative au fond d'écran (thème Liquid Glass) | `tint.py` (schéma de couleurs « Novara-Adaptive ») | unitaire |
 | Trois profils + détection matérielle | `themes.profile_commands`, `hwdetect.py` | `profile-*`, `hwdetect-run` |
 | Novara Debug | `DebugWindow`, `debug_core`, `novara-debug-verify` | `debug-*`, `app-debug` |

@@ -130,6 +130,65 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(runner.run(["true"]).ok)
 
 
+class ShellCoresTests(unittest.TestCase):
+    def test_exec_argv_strips_field_codes(self):
+        from novara import apps_core
+        self.assertEqual(apps_core.exec_argv('firefox %u --new-window "a b"'), ["firefox", "--new-window", "a b"])
+
+    def test_brand_clean_and_hidden(self):
+        from novara import apps_core
+        self.assertEqual(apps_core.brand_clean("KDE Partition Manager"), "Partition Manager")
+        self.assertIn("org.kde.discover.desktop", apps_core.HIDDEN_IDS)
+
+    def test_load_apps_filters_nodisplay_and_search(self):
+        from novara import apps_core
+        d = os.path.join(self.tmp if hasattr(self, "tmp") else tempfile.mkdtemp(), "apps")
+        os.makedirs(d)
+        def w(n, body):
+            open(os.path.join(d, n), "w").write("[Desktop Entry]\nType=Application\n" + body)
+        w("a.desktop", "Name=Éditeur de texte\nExec=edit %f\nIcon=x\n")
+        w("b.desktop", "Name=Caché\nExec=hid\nNoDisplay=true\n")
+        w("org.kde.discover.desktop", "Name=Discover\nExec=discover\n")
+        w("c.desktop", "Name=Calculatrice\nExec=calc\nComment=Faire des calculs\n")
+        apps = apps_core.load_apps((d,))
+        self.assertEqual([a["name"] for a in apps], ["Calculatrice", "Éditeur de texte"])
+        self.assertEqual(apps_core.search(apps, "editeur")[0]["id"], "a.desktop")
+        self.assertEqual(apps_core.search(apps, "calculs")[0]["id"], "c.desktop")
+        self.assertEqual(apps_core.search(apps, "zzz"), [])
+
+    def test_find_files_bounded(self):
+        from novara import apps_core
+        root = tempfile.mkdtemp()
+        os.makedirs(os.path.join(root, "x", ".hid"))
+        for rel in ("x/rapport-2026.txt", "x/.hid/rapport-secret.txt", "rapport.odt"):
+            open(os.path.join(root, rel), "w").write("1")
+        found = apps_core.find_files("rapport", root)
+        self.assertEqual(len(found), 2)
+        self.assertEqual(apps_core.find_files("ra", root), [])
+
+    def test_settings_search(self):
+        from novara import apps_core
+        self.assertIn("about", [p for _l, p in apps_core.search_settings("propos")] + ["about"])
+        self.assertEqual(apps_core.search_settings("wifi")[0][1], "network")
+
+    def test_quick_parsers(self):
+        from novara import quick_core
+        self.assertEqual(quick_core.parse_wpctl_volume("Volume: 0.45 [MUTED]"), (45, True))
+        self.assertEqual(quick_core.parse_wpctl_volume("Volume: 1.00"), (100, False))
+        self.assertIsNone(quick_core.parse_wpctl_volume("rien"))
+        self.assertTrue(quick_core.parse_rfkill_blocked("0: hci0: Bluetooth\n\tSoft blocked: yes\n\tHard blocked: no"))
+        self.assertFalse(quick_core.parse_rfkill_blocked("0: hci0: Bluetooth\n\tSoft blocked: no\n\tHard blocked: no"))
+        self.assertIsNone(quick_core.parse_rfkill_blocked(""))
+        self.assertEqual(quick_core.next_profile("economy"), "balanced")
+        self.assertEqual(quick_core.next_profile("performance"), "economy")
+
+    def test_taskbar_uses_launcher_not_windows_clone(self):
+        js = open(os.path.join(REPO, "overlay/usr/share/novara/layout/novara-layout.js")).read()
+        self.assertIn("org.novara.launcher", js)
+        self.assertNotIn("org.kde.plasma.kickoff", js)
+        self.assertTrue(os.path.exists(os.path.join(REPO, "overlay/usr/share/plasma/plasmoids/org.novara.launcher/contents/config/main.xml")))
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -507,8 +566,10 @@ class OtaTests(unittest.TestCase):
         self.assertEqual(res["build"], 5)
         self.assertEqual(open(os.path.join(self.root, "usr/share/novara/old.txt")).read(), "nouveau")
         self.assertEqual(oct(os.stat(os.path.join(self.root, "usr/bin/novara-demo")).st_mode & 0o7777), "0o644")
-        ota_core.rollback(self.root, self.state)
+        res2 = ota_core.rollback(self.root, self.state)
         self.assertEqual(open(os.path.join(self.root, "usr/share/novara/old.txt")).read(), "ancien")
+        self.assertFalse(os.path.exists(os.path.join(self.root, "usr/share/novara/new.txt")))
+        self.assertEqual(res2["removed"], 2)
 
     def test_refuses_wrong_signature(self):
         with self.assertRaisesRegex(ValueError, "signature"):

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Affiche « CPU 12 % · RAM 41 % » (échantillon de 0,3 s sur /proc/stat, mémoire via /proc/meminfo). Aucun accès réseau.
+read -r _ u1 n1 s1 i1 w1 q1 sq1 _ < /proc/stat
+sleep 0.3
+read -r _ u2 n2 s2 i2 w2 q2 sq2 _ < /proc/stat
+busy=$(( (u2+n2+s2+q2+sq2) - (u1+n1+s1+q1+sq1) ))
+total=$(( busy + (i2+w2) - (i1+w1) ))
+cpu=0; [ "$total" -gt 0 ] && cpu=$(( busy * 100 / total ))
+ram=$(awk '/^MemTotal/{t=$2}/^MemAvailable/{a=$2}END{if(t>0)printf "%d",(t-a)*100/t}' /proc/meminfo)
+printf 'CPU %s %% · RAM %s %%\n' "$cpu" "$ram"

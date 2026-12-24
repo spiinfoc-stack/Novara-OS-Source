@@ -62,14 +62,17 @@ def click(px, py, w=1280, h=800):
     qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"down": True, "button": "left"}}]}})
     qmp({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"down": False, "button": "left"}}]}})
 t0 = time.time()
-plan = [(90, "shot"), (200, "shot")]
+plan = [(4, "early"), (8, "early"), (12, "early"), (16, "early"), (22, "early"), (30, "early"), (45, "early"), (60, "early"), (90, "shot"), (200, "shot")]
 n = 0
 for at, what in plan:
     while time.time() - t0 < at:
         try: os.kill(int(qpid), 0)
         except OSError: sys.exit("QEMU s'est arrêté avant l'étape %s" % what)
         time.sleep(2)
-    if what == "shot":
+    if what == "early":
+        hmp("screendump %s/boot-early-%03d.ppm" % (logs, at))   # démarrage : GRUB, splash Plymouth (aucune mention Kubuntu attendue)
+        print("capture précoce à", at, "s")
+    elif what == "shot":
         n += 1
         hmp("screendump %s/boot-%s-%d.ppm" % (logs, stamp, n))
         print("capture", n, "à", at, "s")

@@ -9,13 +9,18 @@ from . import settings
 from .runner import Result, run
 
 LAYOUT_TEMPLATE = "/usr/share/novara/layout/novara-layout.js"
-SEARCH_APPLET = "org.novara.searchbar"
+LAUNCHER_APPLET = "org.novara.launcher"
 
 
-def render(template: str, tb: dict, location: str = "bottom") -> str:
+def desktop_exists(name: str, apps_dir: str | None = "/usr/share/applications") -> bool:
+    """Une application épinglée absente (ex. Firefox non installé) donnerait une icône vide : on l'ignore."""
+    return apps_dir is None or os.path.exists(os.path.join(apps_dir, name))
+
+
+def render(template: str, tb: dict, location: str = "bottom", apps_dir: str | None = None) -> str:
     """Remplace les marqueurs @…@ du modèle par les réglages validés."""
     tb = settings.validate({"taskbar": tb})["taskbar"]
-    launchers = [f"applications:{d}" for d in tb["pinned"]]
+    launchers = [f"applications:{d}" for d in tb["pinned"] if desktop_exists(d, apps_dir)]
     rep = {
         "@LOCATION@": location if location in ("bottom", "top") else "bottom",
         "@HEIGHT@": str(tb["height"]),
@@ -34,7 +39,7 @@ def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Resul
     from .controls import resolve
     tb = tb or settings.load()["taskbar"]
     try:
-        script = render(open(template_path, encoding="utf-8").read(), tb)
+        script = render(open(template_path, encoding="utf-8").read(), tb, apps_dir="/usr/share/applications")
     except OSError as exc:
         return Result(False, 1, "", str(exc))
     return run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))

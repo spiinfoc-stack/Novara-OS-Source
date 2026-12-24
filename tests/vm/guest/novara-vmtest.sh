@@ -242,9 +242,9 @@ APPLETSRC="/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 for _ in $(seq 1 20); do grep -q "org.kde.plasma.icontasks" "$APPLETSRC" 2>/dev/null && break; sleep 2; done
 chk taskbar-single-panel bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APPLETSRC)\" = 1"
 chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock org.kde.plasma.kickoff; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
-chk taskbar-has-search grep -q "plugin=org.novara.searchbar" "$APPLETSRC"
+chk taskbar-has-launcher grep -q "plugin=org.novara.launcher" "$APPLETSRC"
 shot "taskbar" 4
-chk searchbar-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.searchbar/contents/ui/main.qml
+chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
 # écran de verrouillage : verrouillage réel de la session puis capture
 loginctl lock-session "$(loginctl list-sessions --no-legend | awk -v u="$USER_NAME" '$3==u{print $1; exit}')" 2>/dev/null || true
 shot "lockscreen" 8

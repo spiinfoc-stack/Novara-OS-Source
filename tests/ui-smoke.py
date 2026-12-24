@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "overlay", "usr
 
 from PyQt5.QtWidgets import QApplication  # noqa: E402
 
-from novara import ui  # noqa: E402
+from novara import shell_ui, ui  # noqa: E402
 
 app = QApplication(sys.argv)
 conf = ui.apply_look(app)
@@ -29,6 +29,10 @@ for name, factory in (
     ("notifications", ui.NotificationsApp),
     ("devtools", ui.DevTools),
     ("debug", ui.DebugWindow),
+    ("settings-hub", shell_ui.SettingsHub),
+    ("settings-hub-about", lambda: shell_ui.SettingsHub("about")),
+    ("start-menu", shell_ui.StartMenu),
+    ("quick-settings", shell_ui.QuickSettings),
     ("toast-timed", lambda: ui.Toast("info", "Titre", "Texte", 1500)),
     ("welcome", lambda: ui.Welcome(False)),
     ("toast", lambda: ui.Toast("urgent", "Titre", "Texte")),

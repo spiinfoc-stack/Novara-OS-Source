@@ -894,3 +894,132 @@ msgstr "Mise à jour de Novara disponible"
 
 msgid "Build {b} is available. Open Updates to install it."
 msgstr "Le build {b} est disponible. Ouvrez Mises à jour pour l'installer."
+
+msgid "Kernel"
+msgstr "Noyau"
+
+msgid "Create accounts, change profile photos and passwords."
+msgstr "Créez des comptes, changez les photos de profil et les mots de passe."
+
+msgid "in use"
+msgstr "utilisés"
+
+msgid "Not available on this computer"
+msgstr "Indisponible sur cet ordinateur"
+
+msgid "Results"
+msgstr "Résultats"
+
+msgid "Accounts"
+msgstr "Comptes"
+
+msgid "Text scale"
+msgstr "Taille du texte"
+
+msgid "Cursor size"
+msgstr "Taille du curseur"
+
+msgid "Lock"
+msgstr "Verrouiller"
+
+msgid "Turn Wi-Fi off"
+msgstr "Désactiver le Wi-Fi"
+
+msgid "Night light"
+msgstr "Éclairage nocturne"
+
+msgid "Do you really want to continue?"
+msgstr "Voulez-vous vraiment continuer ?"
+
+msgid "Battery: {pct} % ({state})"
+msgstr "Batterie : {pct} % ({state})"
+
+msgid "Build"
+msgstr "Build"
+
+msgid "Do not disturb"
+msgstr "Ne pas déranger"
+
+msgid "unknown"
+msgstr "inconnu"
+
+msgid "Saved. Log out and back in to apply."
+msgstr "Enregistré. Fermez la session puis rouvrez-la pour appliquer."
+
+msgid "Credits"
+msgstr "Crédits"
+
+msgid "Graphics"
+msgstr "Graphique"
+
+msgid "Pinned"
+msgstr "Épinglées"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid "Recovery"
+msgstr "Récupération"
+
+msgid "Processor"
+msgstr "Processeur"
+
+msgid "Storage"
+msgstr "Stockage"
+
+msgid "Search apps, files and settings"
+msgstr "Rechercher des applications, des fichiers et des réglages"
+
+msgid "Files"
+msgstr "Fichiers"
+
+msgid "About"
+msgstr "À propos"
+
+msgid "Open Novara Update"
+msgstr "Ouvrir Novara Update"
+
+msgid "Accessibility"
+msgstr "Accessibilité"
+
+msgid "Novara updates and system updates are signed and can be undone."
+msgstr "Les mises à jour de Novara et du système sont signées et peuvent être annulées."
+
+msgid "Display settings…"
+msgstr "Réglages de l’affichage…"
+
+msgid "not detected"
+msgstr "non détecté"
+
+msgid "Turn Wi-Fi on"
+msgstr "Activer le Wi-Fi"
+
+msgid "Operating system"
+msgstr "Système d’exploitation"
+
+msgid "Novara notifications"
+msgstr "Notifications Novara"
+
+msgid "Wi-Fi and wired connections are managed by NetworkManager."
+msgstr "Les connexions Wi-Fi et filaires sont gérées par NetworkManager."
+
+msgid "Applications"
+msgstr "Applications"
+
+msgid "The on-screen keyboard is off by default. It can be turned on from the Accessibility menu of the login and lock screens."
+msgstr "Le clavier visuel est désactivé par défaut. Il peut être activé depuis le menu Accessibilité des écrans de connexion et de verrouillage."
+
+msgid "threads"
+msgstr "threads"
+
+msgid "All applications"
+msgstr "Toutes les applications"
+
+msgid "Firewall, updates and system checks."
+msgstr "Pare-feu, mises à jour et vérifications du système."
+
+msgid "Search settings"
+msgstr "Rechercher dans les paramètres"
+
+msgid "Privacy and security"
+msgstr "Confidentialité et sécurité"

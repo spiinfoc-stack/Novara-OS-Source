@@ -204,6 +204,7 @@ def apply_bundle(raw: bytes, root: str = "/", pubkey: str = PUBKEY, state_dir: s
             if sha256(t.extractfile(m).read()) != wanted[name]:  # type: ignore[union-attr]
                 raise ValueError(f"somme de contrôle incorrecte : {name}")
         replaced: list[str] = []
+        added = [n for n in wanted if not os.path.lexists(os.path.join(root, n))]
         for name in wanted:
             dest = os.path.join(root, name)
             if os.path.lexists(dest):
@@ -238,7 +239,7 @@ def apply_bundle(raw: bytes, root: str = "/", pubkey: str = PUBKEY, state_dir: s
             os.replace(tmp, dest)
             written.append(name)
     state = {"build": man["build"], "previous_build": cur, "date": time.strftime("%Y-%m-%d %H:%M:%S"), "files": len(written),
-             "replaced": replaced, "backup": backup}
+             "replaced": replaced, "added": added, "backup": backup}
     os.makedirs(state_dir, exist_ok=True)
     hist = os.path.join(state_dir, "history.jsonl")
     with open(hist, "a", encoding="utf-8") as fh:
@@ -270,8 +271,13 @@ def rollback(root: str = "/", state_dir: str = STATE_DIR) -> dict:
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             shutil.copy2(src, dest)
             restored += 1
-    # les fichiers ajoutés par cette mise à jour (absents de la sauvegarde) restent : sans danger, l'ancien code ne les utilise pas
+    removed_added = 0
+    for name in last.get("added", []):                      # fichiers créés par la mise à jour : retirés
+        dest = os.path.join(root, name)
+        if safe_path(name) and os.path.isfile(dest) and not os.path.islink(dest):
+            os.remove(dest)
+            removed_added += 1
     with open(hist, "w", encoding="utf-8") as fh:
         for l in lines[:-1]:
             fh.write(json.dumps(l) + "\n")
-    return {"restored": restored, "from_build": last["build"], "to_build": last["previous_build"]}
+    return {"restored": restored, "removed": removed_added, "from_build": last["build"], "to_build": last["previous_build"]}

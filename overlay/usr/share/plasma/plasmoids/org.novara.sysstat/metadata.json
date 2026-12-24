@@ -1,0 +1,17 @@
+{
+  "KPlugin": {
+    "Id": "org.novara.sysstat",
+    "Name": "Novara CPU and RAM",
+    "Name[fr]": "Processeur et mémoire Novara",
+    "Description": "Live CPU and memory use in the taskbar",
+    "Description[fr]": "Utilisation du processeur et de la mémoire dans la barre des tâches",
+    "Icon": "utilities-system-monitor",
+    "Authors": [{"Name": "Novara Développement Team"}],
+    "License": "GPL-3.0-or-later",
+    "Category": "System Information",
+    "Version": "1.0"
+  },
+  "X-Plasma-API": "declarativeappletscript",
+  "X-Plasma-MainScript": "ui/main.qml",
+  "KPackageStructure": "Plasma/Applet"
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Menu
+Name[fr]=Menu Démarrer Novara
+Comment=Applications, files and settings
+Comment[fr]=Applications, fichiers et réglages
+Exec=novara-menu
+Icon=novara-logo
+NoDisplay=true
+Categories=System;
