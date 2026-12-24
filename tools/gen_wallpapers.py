@@ -25,8 +25,8 @@ def svg(t: dict, glass: bool) -> str:
 </g>
 
   <g font-family="DejaVu Sans, sans-serif" fill="#ffffff" text-anchor="end">
-    <text x="1880" y="960" font-size="26" font-weight="600" fill-opacity="0.78">Novara OS Belgrade Beta</text>
-    <text x="1880" y="992" font-size="19" fill-opacity="0.6">Version de test · Test version</text>
+    <text x="1780" y="960" font-size="26" font-weight="600" fill-opacity="0.78">Novara OS Belgrade Beta</text>
+    <text x="1780" y="992" font-size="19" fill-opacity="0.6">Version de test · Test version</text>
   </g>
 </svg>
 '''

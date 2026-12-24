@@ -13,7 +13,8 @@ chk() { # chk <nom> <commande...> : PASS si la commande réussit
   local name="$1"; shift
   if out="$("$@" 2>&1)"; then echo "CHECK $name PASS"; PF=$((PF+1)); else echo "CHECK $name FAIL :: $(echo "$out" | head -3 | tr '\n' ' ')"; FF=$((FF+1)); fi
 }
-shot() { echo "NOVARA-SHOT $1"; sleep "${2:-8}"; }
+shot() {
+  type keep_screen_on >/dev/null 2>&1 && keep_screen_on; echo "NOVARA-SHOT $1"; sleep "${2:-8}"; }
 
 # --- attendre la session graphique de l'utilisateur
 for _ in $(seq 1 150); do pgrep -u "$USER_NAME" plasmashell >/dev/null && break; sleep 2; done
@@ -25,6 +26,7 @@ sleep 45   # laisser le bureau se stabiliser (autostarts, démon de notification
 penv() { tr '\0' '\n' < "/proc/$PID/environ" | grep "^$1=" | head -1 | cut -d= -f2-; }
 U() { runuser -u "$USER_NAME" -- env DISPLAY="$(penv DISPLAY)" XAUTHORITY="$(penv XAUTHORITY)" XDG_RUNTIME_DIR="/run/user/$UIDN" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UIDN/bus" HOME="/home/$USER_NAME" LANG="$(penv LANG)" "$@"; }
+keep_screen_on() { U xset s off -dpms s noblank 2>/dev/null; U xset dpms force on 2>/dev/null; }
 
 export -f penv U
 export PID USER_NAME UIDN
@@ -158,7 +160,7 @@ for app in settings about menu quick control-center security monitor files notif
   sleep 7
   if kill -0 $P 2>/dev/null; then echo "CHECK app-$app PASS"; PF=$((PF+1)); else echo "CHECK app-$app FAIL :: $(head -3 /tmp/app-$app.log | tr '\n' ' ')"; FF=$((FF+1)); fi
   shot "app-$app" 3
-  kill $P 2>/dev/null; pkill -u "$USER_NAME" -f "/usr/bin/novara-" 2>/dev/null; sleep 1
+  kill $P 2>/dev/null; pkill -u "$USER_NAME" -f "/usr/bin/novara-$( [ "$app" = about ] && echo settings || echo $app )" 2>/dev/null; sleep 1
 done
 U python3 -c "
 from novara import settings

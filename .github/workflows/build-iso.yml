@@ -184,6 +184,7 @@ jobs:
           cp -f build-full.log boot-test.log install-test.log results/ 2>/dev/null || true
           cp -f logs/install/*.png logs/install/*.md logs/install/*.json logs/install/*.txt logs/install/*.log results/ 2>/dev/null || true
           cp -f logs/*.log logs/*.png results/ 2>/dev/null || true
+          for f in logs/boot-early-*.ppm; do [ -f "$f" ] && convert "$f" -resize 960x "results/$(basename "${f%.ppm}").png"; done
           for f in logs/install-manual/*.png logs/install-manual/*.md logs/install-manual/*.json logs/install-manual/*.log; do [ -f "$f" ] && cp "$f" "results/manual-$(basename $f)"; done; cp -f install-manual-test.log results/ 2>/dev/null || true
           cp -f logs/scenarios/*.png logs/scenarios/*.md scenarios-test.log results/ 2>/dev/null || true
           mkdir -p results/live-logs && cp -rf logs/install/live-logs/. results/live-logs/ 2>/dev/null || true
