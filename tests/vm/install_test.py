@@ -181,6 +181,11 @@ def inject_guest_tests(raw, user):
         sh(["sudo", "install", "-d", f"{mnt}/usr/local/lib/novara-vmtest", f"{mnt}/etc/systemd/system/graphical.target.wants"])
         sh(["sudo", "install", "-m", "0755", f"{here}/guest/novara-vmtest.sh", f"{mnt}/usr/local/lib/novara-vmtest/novara-vmtest.sh"])
         sh(["sudo", "install", "-m", "0644", f"{here}/guest/novara-vmtest.service", f"{mnt}/etc/systemd/system/novara-vmtest.service"])
+        fx = os.path.join(here, "ota-fixture")
+        if os.path.isdir(fx):          # lots de test Novara Update (clés jetables), voir make_ota_fixture.sh
+            sh(["sudo", "install", "-d", f"{mnt}/usr/local/lib/novara-vmtest/ota"])
+            for f in sorted(os.listdir(fx)):
+                sh(["sudo", "install", "-m", "0644", os.path.join(fx, f), f"{mnt}/usr/local/lib/novara-vmtest/ota/{f}"])
         sh(["sudo", "ln", "-sf", "/etc/systemd/system/novara-vmtest.service", f"{mnt}/etc/systemd/system/graphical.target.wants/novara-vmtest.service"])
     finally:
         sh(["sudo", "umount", mnt], check=False)

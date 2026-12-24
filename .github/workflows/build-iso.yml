@@ -119,17 +119,19 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: dist
-          key: iso-${{ hashFiles('build/**', 'overlay/**', 'installer/**') }}
+          key: iso-${{ hashFiles('build/**', 'overlay/**', 'installer/**') }}-${{ secrets.NOVARA_UPDATE_ENC_KEY != '' }}
       - name: Build ISO
         id: build
         if: steps.isocache.outputs.cache-hit != 'true'
-        run: sudo ./build/build-iso.sh 2>&1 | tee build-full.log
+        env:
+          NOVARA_UPDATE_ENC_KEY: ${{ secrets.NOVARA_UPDATE_ENC_KEY }}
+        run: sudo --preserve-env=NOVARA_UPDATE_ENC_KEY ./build/build-iso.sh 2>&1 | tee build-full.log
       - name: Save ISO cache
         if: steps.isocache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: dist
-          key: iso-${{ hashFiles('build/**', 'overlay/**', 'installer/**') }}
+          key: iso-${{ hashFiles('build/**', 'overlay/**', 'installer/**') }}-${{ secrets.NOVARA_UPDATE_ENC_KEY != '' }}
       - name: Boot test in QEMU
         id: boot
         if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
@@ -148,6 +150,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf imagemagick >/dev/null
           mkdir -p logs/scenarios
           python3 tests/vm/installer_scenarios.py dist/Novara-OS-Belgrade-amd64.iso logs/scenarios 2>&1 | tee scenarios-test.log
+      - name: OTA test fixture (throwaway keys)
+        id: otafix
+        run: |
+          sudo apt-get install -y --no-install-recommends python3-cryptography >/dev/null
+          bash tests/vm/make_ota_fixture.sh tests/vm/ota-fixture
       - name: Install test in QEMU (full installation, reboot, first login)
         id: install
         if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
@@ -254,6 +261,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NOVARA_UPDATE_SIGNING_KEY: ${{ secrets.NOVARA_UPDATE_SIGNING_KEY }}
+          NOVARA_UPDATE_ENC_KEY: ${{ secrets.NOVARA_UPDATE_ENC_KEY }}
         run: |
           set -e
           TAG="belgrade-1.0-beta-${GITHUB_SHA::7}"
@@ -266,7 +274,13 @@ jobs:
           B=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['build'])")
           C=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['commit'])")
           D=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['date'])")
-          python3 tools/make_update.py "$B" "$C" "$D" ota
+          if [ -n "${NOVARA_UPDATE_ENC_KEY:-}" ]; then
+            printf '%s\n' "${NOVARA_UPDATE_ENC_KEY}" > /tmp/ota-enc.key
+            python3 tools/make_update.py "$B" "$C" "$D" ota --enc-key-file /tmp/ota-enc.key
+            rm -f /tmp/ota-enc.key
+          else
+            python3 tools/make_update.py "$B" "$C" "$D" ota
+          fi
           printf '%s\n' "${NOVARA_UPDATE_SIGNING_KEY}" > /tmp/ota-key.pem && chmod 600 /tmp/ota-key.pem
           openssl pkeyutl -sign -inkey /tmp/ota-key.pem -rawin -in "ota/novara-update-b${B}.manifest.json" -out "ota/novara-update-b${B}.manifest.json.sig"
           rm -f /tmp/ota-key.pem

@@ -285,6 +285,42 @@ try:
     print("disponible" if r else "à jour")
 except (urllib.error.URLError, OSError, TimeoutError) as e:
     print("RÉSEAU/API INDISPONIBLE (non prouvé dans cette exécution) :", e)'
+echo "=====NOVARA UPDATE : mise à jour réelle sur le système installé (clés JETABLES du disque de test)====="
+OTA=/usr/local/lib/novara-vmtest/ota
+if [ -f "$OTA/bundle-good.tar" ]; then
+  HELPER=/usr/libexec/novara-admin-helper
+  PUB=/usr/share/novara/update-pubkey.pem; EK=/usr/share/novara/update-enc.key
+  chk ota-cryptography-available python3 -c "import cryptography"
+  BEFORE="$(python3 -c "import json;print(json.load(open('/usr/share/novara/build-info.json'))['build'])")"
+  # 1) la clé du produit refuse un lot signé avec une autre clé
+  chk ota-e2e-product-key-refuses bash -c "! $HELPER ota-apply < $OTA/bundle-good.tar"
+  # 2) clés de test (disque jetable uniquement) ; la clé produit est sauvegardée puis restaurée
+  cp -p "$PUB" /tmp/pub.product; HAD_EK=0; [ -f "$EK" ] && { HAD_EK=1; cp -p "$EK" /tmp/ek.product; }
+  install -m 0644 "$OTA/test-pub.pem" "$PUB"; install -m 0600 "$OTA/test-enc.key" "$EK"
+  # 3) lot falsifié refusé, rien n'est écrit
+  chk ota-e2e-tampered-refused bash -c "! $HELPER ota-apply < $OTA/bundle-tampered.tar && test ! -e /usr/share/novara/ota-test-marker.txt"
+  # 4) données utilisateur avant
+  install -d -o "$USER_NAME" -g "$USER_NAME" "/home/$USER_NAME/Documents"
+  echo "mes données" > "/home/$USER_NAME/Documents/ota-keep.txt"; chown "$USER_NAME:$USER_NAME" "/home/$USER_NAME/Documents/ota-keep.txt"
+  H1="$(sha256sum "/home/$USER_NAME/Documents/ota-keep.txt" "/home/$USER_NAME/.config/novara/settings.json" 2>/dev/null | sha256sum)"
+  # 5) application réelle
+  chk ota-e2e-apply bash -c "$HELPER ota-apply < $OTA/bundle-good.tar"
+  chk ota-e2e-build-updated bash -c "python3 -c \"import json;assert json.load(open('/usr/share/novara/build-info.json'))['build']==999999\""
+  chk ota-e2e-marker-present grep -qx "ota-e2e-ok" /usr/share/novara/ota-test-marker.txt
+  chk ota-e2e-apps-still-import python3 -c "import novara.ui, novara.shell_ui"
+  chk ota-e2e-user-data-kept bash -c "test \"\$(sha256sum /home/$USER_NAME/Documents/ota-keep.txt /home/$USER_NAME/.config/novara/settings.json 2>/dev/null | sha256sum)\" = \"$H1\""
+  # 6) retour arrière
+  chk ota-e2e-rollback bash -c "$HELPER ota-rollback"
+  chk ota-e2e-rollback-build-restored bash -c "python3 -c \"import json;assert json.load(open('/usr/share/novara/build-info.json'))['build']==$BEFORE\""
+  chk ota-e2e-rollback-marker-removed test ! -e /usr/share/novara/ota-test-marker.txt
+  chk ota-e2e-user-data-kept-after-rollback bash -c "test \"\$(sha256sum /home/$USER_NAME/Documents/ota-keep.txt /home/$USER_NAME/.config/novara/settings.json 2>/dev/null | sha256sum)\" = \"$H1\""
+  # 7) restauration des clés du produit
+  cp -p /tmp/pub.product "$PUB"; if [ "$HAD_EK" = 1 ]; then cp -p /tmp/ek.product "$EK"; else rm -f "$EK"; fi
+  chk ota-e2e-product-key-restored grep -q "BEGIN PUBLIC KEY" "$PUB"
+else
+  echo "NOTE ota-e2e non exécuté : aucun lot de test injecté"
+fi
+
 chk installer-no-kde-ubuntu-in-slides bash -c '! grep -rIil "kde\|ubuntu\|kubuntu" /etc/calamares/branding/novara/ 2>/dev/null'
 
 echo "=====BILAN====="

@@ -517,7 +517,7 @@ import tarfile as _tarfile  # noqa: E402
 from novara import ota_core  # noqa: E402
 
 
-def _make_bundle(tmp, files, build=5, sign_key=None, tamper=False, base=0, removed=()):
+def _make_bundle(tmp, files, build=5, sign_key=None, tamper=False, base=0, removed=(), enc_key=None):
     buf = _io.BytesIO()
     with _gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz, _tarfile.open(fileobj=gz, mode="w") as t:
         for n, d in files.items():
@@ -525,8 +525,10 @@ def _make_bundle(tmp, files, build=5, sign_key=None, tamper=False, base=0, remov
             ti.size, ti.mode = len(d), 0o644
             t.addfile(ti, _io.BytesIO(d))
     payload = buf.getvalue()
+    if enc_key:
+        payload = ota_core.encrypt_payload(payload, enc_key)
     man = {"build": build, "commit": "x", "date": "d", "min_base_build": base, "archive_sha256": ota_core.sha256(payload),
-           "files": {n: ota_core.sha256(d) for n, d in files.items()}, "removed": list(removed)}
+           "files": {n: ota_core.sha256(d) for n, d in files.items()}, "removed": list(removed), "encrypted": bool(enc_key)}
     mb = json.dumps(man).encode()
     sig_path = os.path.join(tmp, "sig")
     open(os.path.join(tmp, "m"), "wb").write(mb)
@@ -570,6 +572,28 @@ class OtaTests(unittest.TestCase):
         self.assertEqual(open(os.path.join(self.root, "usr/share/novara/old.txt")).read(), "ancien")
         self.assertFalse(os.path.exists(os.path.join(self.root, "usr/share/novara/new.txt")))
         self.assertEqual(res2["removed"], 2)
+
+    def _keyfile(self, key: bytes, name="enc.key"):
+        p = os.path.join(self.tmp, name)
+        open(p, "w").write(key.hex())
+        return p
+
+    def test_encrypted_roundtrip_and_wrong_key(self):
+        key = os.urandom(32)
+        raw = _make_bundle(self.tmp, self.files, 5, self.key, enc_key=key)
+        self.assertNotIn(b"nouveau", raw)                                  # le contenu n'apparaît pas en clair
+        res = ota_core.apply_bundle(raw, self.root, self.pub, self.state, 3, self._keyfile(key))
+        self.assertEqual(res["build"], 5)
+        ota_core.rollback(self.root, self.state)
+        with self.assertRaisesRegex(ValueError, "déchiffrement"):
+            ota_core.apply_bundle(raw, self.root, self.pub, self.state, 3, self._keyfile(os.urandom(32), "bad.key"))
+        with self.assertRaisesRegex(ValueError, "clé de déchiffrement absente"):
+            ota_core.apply_bundle(raw, self.root, self.pub, self.state, 3, os.path.join(self.tmp, "none.key"))
+
+    def test_plaintext_refused_when_system_has_key(self):
+        raw = _make_bundle(self.tmp, self.files, 5, self.key)
+        with self.assertRaisesRegex(ValueError, "non chiffrée"):
+            ota_core.apply_bundle(raw, self.root, self.pub, self.state, 3, self._keyfile(os.urandom(32)))
 
     def test_refuses_wrong_signature(self):
         with self.assertRaisesRegex(ValueError, "signature"):

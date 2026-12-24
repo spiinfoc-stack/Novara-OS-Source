@@ -23,6 +23,10 @@ trap cleanup EXIT
 log "Copie de l'overlay Novara"
 rsync -a --chown=root:root "${REPO_ROOT}/overlay/" "${ROOTFS}/"
 log "Numéro de build Novara (comparé par Novara Update)"
+if [ -n "${NOVARA_UPDATE_ENC_KEY:-}" ]; then   # clé de chiffrement des mises à jour : secret CI, jamais dans le dépôt
+  (umask 077; printf '%s\n' "${NOVARA_UPDATE_ENC_KEY}" > "${ROOTFS}/usr/share/novara/update-enc.key")
+  chmod 0600 "${ROOTFS}/usr/share/novara/update-enc.key"
+fi
 python3 "${REPO_ROOT}/tools/gen_build_info.py" "${ROOTFS}/usr/share/novara/build-info.json" || die "build-info impossible"
 
 log "Copie du branding généré"

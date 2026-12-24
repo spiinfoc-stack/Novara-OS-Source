@@ -24,6 +24,9 @@ import urllib.request
 
 BUILD_INFO = "/usr/share/novara/build-info.json"
 PUBKEY = "/usr/share/novara/update-pubkey.pem"
+ENC_KEY = "/usr/share/novara/update-enc.key"      # clé AES-256 (64 caractères hexa), lisible par root seul ; absente du dépôt
+ENC_MAGIC = b"NOVARAENC1"
+ENC_AAD = b"novara-ota-payload"
 STATE_DIR = "/var/lib/novara/ota"
 REPO = "spiinfoc-stack/novara-os-source"
 API_RELEASES = f"https://api.github.com/repos/{REPO}/releases?per_page=30"
@@ -46,7 +49,7 @@ ALLOWED_PREFIXES = (
     "etc/novara/",
     "etc/xdg/autostart/novara-",
 )
-FORBIDDEN = {"usr/share/novara/update-pubkey.pem", "etc/novara/debug-pin"}   # clé de confiance : jamais remplaçable par OTA
+FORBIDDEN = {"usr/share/novara/update-pubkey.pem", "usr/share/novara/update-enc.key", "etc/novara/debug-pin"}   # clé de confiance : jamais remplaçable par OTA
 ASSET_RE = re.compile(r"^novara-update-b(\d+)\.(tar\.gz|manifest\.json|manifest\.json\.sig)$")
 
 
@@ -139,6 +142,34 @@ def verify_signature(data: bytes, sig: bytes, pubkey: str = PUBKEY) -> bool:
     return p.returncode == 0
 
 
+def load_enc_key(path: str = ENC_KEY) -> bytes | None:
+    """Clé de chiffrement des mises à jour (32 octets) ou None si l'installation n'en possède pas."""
+    try:
+        raw = bytes.fromhex(open(path, encoding="ascii").read().strip())
+    except (OSError, ValueError):
+        return None
+    return raw if len(raw) == 32 else None
+
+
+def encrypt_payload(data: bytes, key: bytes) -> bytes:
+    """AES-256-GCM : MAGIC + nonce (12 octets) + texte chiffré avec étiquette d'authentification."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    nonce = os.urandom(12)
+    return ENC_MAGIC + nonce + AESGCM(key).encrypt(nonce, data, ENC_AAD)
+
+
+def decrypt_payload(data: bytes, key: bytes) -> bytes:
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    if not data.startswith(ENC_MAGIC) or len(data) < len(ENC_MAGIC) + 12 + 16:
+        raise ValueError("archive non chiffrée ou corrompue")
+    n = len(ENC_MAGIC)
+    try:
+        return AESGCM(key).decrypt(data[n:n + 12], data[n + 12:], ENC_AAD)
+    except InvalidTag:
+        raise ValueError("déchiffrement impossible : clé incorrecte ou archive modifiée") from None
+
+
 def safe_path(name: str) -> bool:
     if not name or name.startswith("/") or "\x00" in name or "\\" in name:
         return False
@@ -186,10 +217,18 @@ def validate(manifest_b: bytes, sig: bytes, payload: bytes, pubkey: str = PUBKEY
     return man
 
 
-def apply_bundle(raw: bytes, root: str = "/", pubkey: str = PUBKEY, state_dir: str = STATE_DIR, current: int | None = None) -> dict:
+def apply_bundle(raw: bytes, root: str = "/", pubkey: str = PUBKEY, state_dir: str = STATE_DIR, current: int | None = None,
+                 enc_key_path: str = ENC_KEY) -> dict:
     """Vérifie puis applique (écritures atomiques, sauvegarde des fichiers remplacés). Retourne un résumé."""
     manifest_b, sig, payload = parse_bundle(raw)
     man = validate(manifest_b, sig, payload, pubkey, current)
+    key = load_enc_key(enc_key_path)
+    if man.get("encrypted"):
+        if key is None:
+            raise ValueError("mise à jour chiffrée mais clé de déchiffrement absente de ce système")
+        payload = decrypt_payload(payload, key)
+    elif key is not None:
+        raise ValueError("mise à jour non chiffrée refusée : ce système exige des mises à jour chiffrées")
     cur = local_build() if current is None else current
     backup = os.path.join(state_dir, f"backup-b{cur}-to-b{man['build']}")
     os.makedirs(backup, exist_ok=True)

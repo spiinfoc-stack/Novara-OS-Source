@@ -27,3 +27,4 @@ unattended-upgrades
 apt-listchanges
 zram-config
 libglib2.0-bin
+python3-cryptography
