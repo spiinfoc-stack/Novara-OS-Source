@@ -19,7 +19,10 @@ Paquets Debian, noyau, Calamares, thème Plasma `org.novara.desktop` généré a
 
 **Clé de confiance des ISO.** Les ISO contiennent la clé publique `overlay/usr/share/novara/update-pubkey.pem`. Aujourd'hui c'est une clé générée dans l'environnement de développement de Claude puis envoyée par la conversation : **elle doit être considérée comme non fiable**. Procédure :
 1. Sur le Server : `novara-publisher-cli keygen`, puis `novara-publisher-cli pubkey > update-pubkey.pem` ; remplacer le fichier du dépôt par celui-ci → toutes les **nouvelles** ISO font confiance à la clé du Server.
-2. Ordinateurs déjà installés avec une ancienne ISO : ils ne font confiance qu'à l'ancienne clé. Migration en une fois : signer avec l'ancienne clé (détenue par vous) un lot dont le manifeste contient `new_trusted_keys` (clé du Server) et `revoke_keys` (ancienne clé), puis détruire l'ancienne clé. Sans cette étape, ces systèmes ne peuvent pas recevoir les publications du Server et il faut réinstaller.
+2. Ordinateurs déjà installés avec une ancienne ISO : ils ne font confiance qu'à l'ancienne clé publique intégrée à cette ISO.
+   - **Migration possible techniquement (testée en unitaire : `test_full_migration_old_key_to_server_key`)** : un lot signé par l'ancienne clé dont le manifeste contient `new_trusted_keys` (clé du Server) et `revoke_keys` (ancienne clé). Après application : la clé du Server est acceptée, l'ancienne est refusée, et la révocation survit à un retour arrière.
+   - **Limite honnête** : cette migration exige de signer avec l'ANCIENNE clé privée. Celle-ci n'a été créée que pour la CI (secret GitHub) et n'a jamais été conservée par vous ; la CI ne signe plus. Elle est donc considérée comme non fiable et la migration n'est pas proposée. **Pour tout système installé avec une ISO antérieure à la clé du Server : réinstaller depuis la nouvelle ISO** (qui n'embarque que la clé publique du Server). Les ISO publiées jusqu'ici sont des versions de test.
+   - Une ISO réinstallée avec uniquement la clé du Server refuse tout lot signé par l'ancienne clé (testé).
 3. Le secret `NOVARA_UPDATE_ENC_KEY` reste facultatif : la clé AES commune n'est pas un secret (`docs/SECURITY.md`).
 
 ## Limites

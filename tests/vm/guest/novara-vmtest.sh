@@ -143,7 +143,33 @@ assert not bad, bad"
   chk "theme-$t-appliqué" bash -c "test \"\$(U kreadconfig5 --file kdeglobals --group General --key ColorScheme)\" = \"Novara-${t^}\""
 done
 chk wallpaper-files bash -c 'test "$(ls /usr/share/novara/wallpapers/*.png | wc -l)" -ge 9'
+pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|control-center|welcome)' 2>/dev/null; sleep 2
 shot theme-glass-bureau 6
+U python3 -c "
+from novara import themes, settings
+c = settings.load(); c['theme'] = 'burgundy'; settings.save(c); themes.apply_theme('burgundy')"
+
+echo "=====TEINTE ADAPTATIVE DE LA BARRE (vrai fond d'écran, vraie barre)====="
+for hue in red:'#d01030':'#400010' blue:'#1040d0':'#001040' green:'#10b050':'#002010'; do
+  IFS=: read -r nm c1 c2 <<< "$hue"
+  convert -size 640x360 "gradient:$c1-$c2" "/tmp/tint-$nm.png" 2>/dev/null; chmod 644 "/tmp/tint-$nm.png"
+  chk "tint-apply-$nm" U python3 -c "
+from novara import tint
+r = tint.apply_from_wallpaper('/tmp/tint-$nm.png')
+assert all(x.ok for x in r), [x.error for x in r]"
+  sleep 3
+  BGW="$(U kreadconfig5 --file kdeglobals --group Colors:Window --key BackgroundNormal)"
+  echo "NOTE tint-$nm Colors:Window BackgroundNormal=$BGW"
+  case $nm in
+    red)   chk tint-red-dominant   bash -c "IFS=, read -r r g b <<< '$BGW'; [ \$r -gt \$b ] && [ \$r -gt \$g ]";;
+    blue)  chk tint-blue-dominant  bash -c "IFS=, read -r r g b <<< '$BGW'; [ \$b -gt \$r ] && [ \$b -gt \$g ]";;
+    green) chk tint-green-dominant bash -c "IFS=, read -r r g b <<< '$BGW'; [ \$g -gt \$r ] && [ \$g -gt \$b ]";;
+  esac
+  eval "TINT_$nm=\"\$BGW\""
+  shot "tint-barre-$nm" 5
+done
+chk tint-schemes-differ bash -c '[ "'"$TINT_red"'" != "'"$TINT_blue"'" ] && [ "'"$TINT_blue"'" != "'"$TINT_green"'" ]'
+chk panel-svg-follows-scheme grep -q 'class="ColorScheme-Background" fill="currentColor"' /usr/share/plasma/desktoptheme/novara/widgets/panel-background.svg
 U python3 -c "
 from novara import themes, settings
 c = settings.load(); c['theme'] = 'burgundy'; settings.save(c); themes.apply_theme('burgundy')"
@@ -166,13 +192,25 @@ c = settings.load(); c['language'] = 'fr'; settings.save(c)"
 
 echo "=====APPLICATIONS (ouverture réelle dans la session)====="
 pkill -u "$USER_NAME" -f novara-welcome 2>/dev/null; sleep 1
+close_all_gui() { pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|menu|quick|control-center|security|monitor|files|notifications|devtools|debug|users|recovery|updater|store|sysinfo|welcome)' 2>/dev/null; rm -f /run/user/$UIDN/novara-menu.pid /run/user/$UIDN/novara-quick.pid; sleep 2; }
+win_titles() { U xwininfo -root -tree 2>/dev/null | grep -E '^ +0x[0-9a-f]+ "' | sed -E 's/^ +0x[0-9a-f]+ "([^"]*)".*/\1/'; }
+close_all_gui
+echo "NOTE fenêtres avant la boucle : $(win_titles | tr '\n' '|')"
 for app in settings about menu quick control-center security monitor files notifications devtools debug users recovery updater store sysinfo welcome; do
+  close_all_gui
+  case $app in
+    menu) WT="Menu Démarrer Novara";; quick) WT="Réglages rapides Novara";; *) WT="";;
+  esac
   if [ "$app" = about ]; then U novara-settings --page about > /tmp/app-$app.log 2>&1 & else U novara-$app > /tmp/app-$app.log 2>&1 & fi
   P=$!
   sleep 7
   if kill -0 $P 2>/dev/null; then echo "CHECK app-$app PASS"; PF=$((PF+1)); else echo "CHECK app-$app FAIL :: $(head -3 /tmp/app-$app.log | tr '\n' ' ')"; FF=$((FF+1)); fi
+  if [ -n "$WT" ]; then
+    if win_titles | grep -qF "$WT"; then echo "CHECK window-mapped-$app PASS"; PF=$((PF+1)); else echo "CHECK window-mapped-$app FAIL :: fenêtre « $WT » absente ; fenêtres : $(win_titles | tr '\n' '|')"; FF=$((FF+1)); fi
+  fi
+  echo "NOTE fenêtres visibles pendant $app : $(win_titles | tr '\n' '|')"
   shot "app-$app" 3
-  kill $P 2>/dev/null; pkill -u "$USER_NAME" -f "/usr/bin/novara-$( [ "$app" = about ] && echo settings || echo $app )" 2>/dev/null; sleep 1
+  kill $P 2>/dev/null; close_all_gui
 done
 U python3 -c "
 from novara import settings
@@ -263,7 +301,8 @@ chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.l
 echo "NOTE lockrc: $(U kreadconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image) | $(ls -l /usr/share/wallpapers/Novara/contents/images/1920x1080.png 2>&1)"
 U qdbus-qt5 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock 2>/dev/null || loginctl lock-session "$(loginctl list-sessions --no-legend | awk -v u="$USER_NAME" '$3==u{print $1; exit}')" 2>/dev/null || true
 sleep 6
-shot "lockscreen" 4
+shot "lockscreen" 3
+shot "lockscreen-interaction" 12
 chk lock-greeter-running bash -c 'pgrep -f kscreenlocker_greet >/dev/null'
 loginctl unlock-sessions 2>/dev/null || true
 sleep 3

@@ -191,6 +191,13 @@ def inject_guest_tests(raw, user):
             sh(["sudo", "install", "-d", f"{mnt}/usr/local/lib/novara-vmtest/server"])
             sh(["sudo", "cp", "-a", srv + "/.", f"{mnt}/usr/local/lib/novara-vmtest/server/"])
             sh(["sudo", "install", "-m", "0644", f"{here}/guest/server-client-check.py", f"{mnt}/usr/local/lib/novara-vmtest/server-client-check.py"])
+        # photo de profil de TEST (image générée, aucun droit d'auteur) pour vérifier l'avatar de l'écran de connexion
+        photo = os.path.join(os.path.dirname(raw), "test-face.png")
+        sh(["convert", "-size", "256x256", "radial-gradient:#ff9a3c-#7a0f3a", "-gravity", "center", "-fill", "white",
+            "-pointsize", "120", "-annotate", "0", "T", photo], check=False)
+        if os.path.exists(photo):
+            sh(["sudo", "install", "-d", f"{mnt}/usr/share/sddm/faces"])
+            sh(["sudo", "install", "-m", "0644", photo, f"{mnt}/usr/share/sddm/faces/{user}.face.icon"])
         sh(["sudo", "ln", "-sf", "/etc/systemd/system/novara-vmtest.service", f"{mnt}/etc/systemd/system/graphical.target.wants/novara-vmtest.service"])
     finally:
         sh(["sudo", "umount", mnt], check=False)
@@ -466,7 +473,13 @@ def main():
         vm.wait(100)
         vm.shot("01-ecran-de-connexion")
         vm.wait(20)
-        vm.type(TEST_PASSWORD)
+        vm.click(640, 400)          # interaction : l'avatar et le champ mot de passe doivent apparaître
+        vm.wait(3)
+        vm.shot("01b-connexion-apres-clic")
+        vm.type(TEST_PASSWORD[:6])  # saisie partielle : les points du champ doivent s'afficher
+        vm.wait(1)
+        vm.shot("01c-champ-mot-de-passe-saisie")
+        vm.type(TEST_PASSWORD[6:])
         vm.key("ret")
         vm.wait(75)
         vm.shot("02-bureau-apres-connexion")
@@ -484,6 +497,9 @@ def main():
             for m in re.finditer(r"NOVARA-SHOT (\S+)", text):
                 if m.start() not in seen:
                     seen.add(m.start())
+                    if m.group(1) == "lockscreen-interaction":
+                        vm.click(640, 400)      # interaction : champ mot de passe / bouton d'accessibilité attendus
+                        vm.wait(2)
                     vm.shot("guest-" + m.group(1))
             done = "NOVARA-VMTEST-END" in text
         guest_checks = parse_guest_log(serial_guest)

@@ -581,5 +581,6 @@ def create(name: str, argv: list[str]):
     with open(pidfile, "w") as fh:
         fh.write(str(os.getpid()))
     win = StartMenu() if name == "menu" else QuickSettings()
+    win.setWindowTitle("Menu Démarrer Novara" if name == "menu" else "Réglages rapides Novara")
     win.destroyed.connect(lambda *_: os.path.exists(pidfile) and os.unlink(pidfile))
     return win

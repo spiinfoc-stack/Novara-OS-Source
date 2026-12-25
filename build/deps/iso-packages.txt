@@ -17,6 +17,7 @@ librsvg2-bin
 fonts-inter
 fonts-noto-color-emoji
 konsole
+x11-utils
 plymouth
 plymouth-theme-spinner
 sddm

@@ -777,6 +777,29 @@ class OtaChannelsTests(unittest.TestCase):
         ota_core.rollback(self.root, self.state)
         self.assertNotIn(kid1, ota_core.trusted_keys(self.p1, self.state))
 
+    def test_full_migration_old_key_to_server_key(self):
+        """Parcours complet d'un système déjà installé : il ne fait confiance qu'à l'ANCIENNE clé ; le lot de migration est
+        signé par l'ancienne clé, apporte la clé du Server et révoque l'ancienne dans le même manifeste."""
+        pem_new = open(self.p2).read()
+        kid_old, kid_new = ota_core.key_id(open(self.p1).read()), ota_core.key_id(pem_new)
+        r = self.apply(self.bundle(5, new_trusted_keys={kid_new: pem_new}, revoke_keys=[kid_old]))
+        self.assertEqual(r["build"], 5)
+        trusted = ota_core.trusted_keys(self.p1, self.state)
+        self.assertIn(kid_new, trusted)
+        self.assertNotIn(kid_old, trusted)
+        # après migration : l'ancienne clé (éventuellement compromise) ne peut plus rien publier
+        with self.assertRaisesRegex(ValueError, "signature"):
+            self.apply(self.bundle(6, key=self.k1), current=5)
+        # et la clé du Server fonctionne
+        self.assertEqual(self.apply(self.bundle(6, key=self.k2), current=5)["build"], 6)
+        # retour arrière : la révocation de l'ancienne clé persiste
+        ota_core.rollback(self.root, self.state)
+        self.assertNotIn(kid_old, ota_core.trusted_keys(self.p1, self.state))
+        # une ISO réinstallée avec UNIQUEMENT la clé du Server refuse tout lot signé par l'ancienne clé
+        fresh = os.path.join(self.tmp, "fresh-state")
+        with self.assertRaisesRegex(ValueError, "signature"):
+            ota_core.apply_bundle(self.bundle(9, key=self.k1), self.root, self.p2, fresh, 3)
+
     def test_rotation_key_must_match_its_id(self):
         pem2 = open(self.p2).read()
         with self.assertRaisesRegex(ValueError, "rotation"):
