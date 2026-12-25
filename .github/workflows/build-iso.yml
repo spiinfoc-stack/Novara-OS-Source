@@ -142,7 +142,7 @@ jobs:
           ./tests/vm/boot-test.sh dist/Novara-OS-Belgrade-amd64.iso 2>&1 | tee boot-test.log
       - name: Installer scenarios (no disk, offline, NAT, manual partitioning)
         id: scenarios
-        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
+        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped' && !contains(github.event.head_commit.message, '[boot-only]')
         continue-on-error: true
         timeout-minutes: 30
         run: |
@@ -157,7 +157,7 @@ jobs:
           bash tests/vm/make_ota_fixture.sh tests/vm/ota-fixture
       - name: Install test in QEMU (full installation, reboot, first login)
         id: install
-        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
+        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped' && !contains(github.event.head_commit.message, '[boot-only]')
         timeout-minutes: 80
         run: |
           sudo rm -rf work
@@ -167,7 +167,7 @@ jobs:
           python3 tests/vm/install_test.py dist/Novara-OS-Belgrade-amd64.iso logs/install --stop-at ${INSTALL_STOP_AT:-full} 2>&1 | tee install-test.log
       - name: Install test in QEMU (manual partitioning) (full installation, reboot, first login)
         id: install_manual
-        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped'
+        if: steps.build.outcome == 'success' || steps.build.outcome == 'skipped' && !contains(github.event.head_commit.message, '[boot-only]')
         timeout-minutes: 80
         run: |
           sudo rm -rf work

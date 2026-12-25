@@ -79,6 +79,28 @@ for at, what in plan:
     else:
         click(363, 612)   # bouton « Try » de l'écran d'accueil (1280x800)
         print("clic sur Try à", at, "s")
+
+# Diagnostic : si l'écran final est un écran texte (shell « (initramfs) »), on y tape des commandes dont la sortie va sur le port série
+def typeline(text):
+    m = {" ": "spc", "-": "minus", ".": "dot", "/": "slash", ">": "shift-dot", "|": "shift-backslash", "_": "shift-minus", ":": "shift-semicolon", "\"": "shift-apostrophe", "'": "apostrophe", "=": "equal", "*": "shift-8"}
+    for ch in text:
+        k = m.get(ch, ch.lower() if ch.isdigit() or ch.islower() else ("shift-" + ch.lower() if ch.isupper() else None))
+        if k: hmp("sendkey " + k)
+    hmp("sendkey ret")
+try:
+    d = open("%s/boot-%s-2.ppm" % (logs, stamp), "rb").read().split(b"\n", 3)[3]
+    smp = d[::97]
+    ncol = len(set(smp[i:i+3] for i in range(0, len(smp) - 3, 3)))
+except Exception:
+    ncol = 99
+if ncol <= 12:
+    print("écran texte détecté : diagnostic initramfs vers le port série")
+    for c in ("echo ===DIAG-BEGIN=== > /dev/ttyS0", "cat /proc/cmdline > /dev/ttyS0", "dmesg > /dev/ttyS0", "cat /proc/modules > /dev/ttyS0",
+              "ls /dev > /dev/ttyS0", "ls /sys/block > /dev/ttyS0", "blkid > /dev/ttyS0", "ls -la /run > /dev/ttyS0", "cat /run/casper.log > /dev/ttyS0",
+              "cat /proc/filesystems > /dev/ttyS0", "echo ===DIAG-END=== > /dev/ttyS0"):
+        typeline(c)
+        time.sleep(3)
+    time.sleep(5)
 PY
 
 fails=0

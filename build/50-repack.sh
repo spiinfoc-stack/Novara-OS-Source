@@ -26,13 +26,21 @@ if [[ "${LAYOUT}" == "layered" ]]; then
     | xargs -r sed -i -E 's/[[:space:]]layerfs-path=[^[:space:]]+//g'
 fi
 
-if [[ -s "${ROOTFS}/initrd.novara" ]]; then
-  log "Initrd Novara (splash Plymouth) généré : utilisé pour le démarrage live"
-  cp -f "${ISO_TREE}/casper/initrd" "${WORK}/initrd.kubuntu.orig"
-  mv -f "${ROOTFS}/initrd.novara" "${ISO_TREE}/casper/initrd"
-else
-  warn "pas d'initrd régénéré : le démarrage live garde le splash de Kubuntu"
-fi
+# Initrd : on garde celui de la base (il démarre) et on y AJOUTE une archive cpio : le noyau accepte des archives concaténées,
+# la dernière remplace les fichiers de la précédente. Seuls les fichiers Plymouth changent (thème Novara, filigrane, configuration).
+log "Initrd : ajout du thème Plymouth Novara (archive cpio concaténée)"
+EX="${WORK}/initrd-extra"; rm -rf "${EX}"
+mkdir -p "${EX}/usr/share/plymouth/themes" "${EX}/etc/plymouth" "${EX}/usr/lib/x86_64-linux-gnu/plymouth"
+cp -a "${ROOTFS}/usr/share/plymouth/themes/novara" "${EX}/usr/share/plymouth/themes/"
+ln -sf novara/novara.plymouth "${EX}/usr/share/plymouth/themes/default.plymouth"
+cp -f "${ROOTFS}/usr/lib/x86_64-linux-gnu/plymouth/script.so" "${EX}/usr/lib/x86_64-linux-gnu/plymouth/"
+cp -f "${ROOTFS}/usr/share/plymouth/plymouthd.defaults" "${EX}/usr/share/plymouth/plymouthd.defaults"
+cp -f "${ROOTFS}/usr/share/plymouth/ubuntu-logo.png" "${EX}/usr/share/plymouth/ubuntu-logo.png" 2>/dev/null || true
+cp -f "${ROOTFS}/etc/plymouth/plymouthd.conf" "${EX}/etc/plymouth/plymouthd.conf"
+cp -f "${ISO_TREE}/casper/initrd" "${WORK}/initrd.base.orig"
+( cd "${EX}" && find . | LC_ALL=C sort | cpio -R 0:0 -o -H newc --quiet | gzip -9 ) > "${WORK}/initrd-extra.cpio.gz"
+cat "${WORK}/initrd.base.orig" "${WORK}/initrd-extra.cpio.gz" > "${ISO_TREE}/casper/initrd"
+log "initrd : $(du -h "${WORK}/initrd.base.orig" | cut -f1) d'origine + $(du -h "${WORK}/initrd-extra.cpio.gz" | cut -f1) Novara"
 
 log "Compression du système (zstd) : plusieurs minutes"
 rm -f "${ISO_TREE}/casper/filesystem.squashfs"

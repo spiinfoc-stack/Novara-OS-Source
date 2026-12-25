@@ -40,35 +40,7 @@ printf '[Daemon]\nTheme=novara\nShowDelay=0\nDeviceTimeout=8\n' > /etc/plymouth/
 [[ -f /usr/share/plymouth/plymouthd.defaults ]] && sed -i 's/^Theme=.*/Theme=novara/' /usr/share/plymouth/plymouthd.defaults
 # Filigrane du thème bgrt/ubuntu : logotype Novara à la place du logo Kubuntu
 [[ -f /usr/share/plymouth/ubuntu-logo.png ]] && cp -f /usr/share/novara/branding/plymouth-watermark.png /usr/share/plymouth/ubuntu-logo.png 2>/dev/null || true
-# Le squashfs live n'a pas de noyau dans /boot : on fabrique l'initrd depuis les modules du noyau de casper/vmlinuz.
-echo "Noyaux dans /lib/modules : $(ls -1 /lib/modules | tr '\n' ' ') ; noyau de casper : ${NOVARA_KVER:-inconnu}"
-kver="${NOVARA_KVER:-}"
-if [[ -z "${kver}" || ! -d "/lib/modules/${kver}" ]]; then
-  echo "ATTENTION : modules du noyau '${kver}' introuvables : initrd d'origine conservé (splash live Kubuntu)"
-  kver=""
-fi
-# MODULES=most : sinon mkinitramfs (dans le chroot) n'inclut ni squashfs ni sr_mod et l'initrd live serait inutilisable
-echo "MODULES=most" > /etc/initramfs-tools/conf.d/zz-novara-live.conf
-if [[ -n "${kver}" ]] && mkinitramfs -o /initrd.novara "${kver}"; then
-  rm -f /etc/initramfs-tools/conf.d/zz-novara-live.conf
-  echo "initrd Novara généré pour ${kver} ($(du -h /initrd.novara | cut -f1))"
-  lsinitramfs /initrd.novara > /tmp/initrd.list 2>/dev/null || true
-  ok=1
-  for needle in 'scripts/casper' 'isofs' 'squashfs' 'overlay' 'sr_mod' 'usr/share/plymouth/themes/novara'; do
-    if grep -q "${needle}" /tmp/initrd.list; then echo "  initrd contient : ${needle}"
-    elif [[ "${needle}" != */* ]] && grep -q -E "(^|/)${needle}\.ko" "/lib/modules/${kver}/modules.builtin" 2>/dev/null; then echo "  noyau (intégré, pas besoin dans l'initrd) : ${needle}"
-    else echo "  initrd MANQUE : ${needle}"; ok=0; fi
-  done
-  if (( ! ok )); then
-    echo "ERREUR : initrd Novara incomplet : le démarrage afficherait encore Kubuntu. Build interrompu." >&2
-    rm -f /initrd.novara
-    exit 1
-  fi
-else
-  rm -f /initrd.novara /etc/initramfs-tools/conf.d/zz-novara-live.conf
-  echo "ERREUR : pas d'initrd Novara : le splash live resterait celui de Kubuntu. Build interrompu." >&2
-  exit 1
-fi
+# L'initrd live d'origine (qui démarre) est conservé ; 50-repack.sh y AJOUTE une archive cpio avec le thème Plymouth Novara.
 
 echo "== SDDM : thème Novara via /etc/sddm.conf.d/zz-novara.conf (overlay) =="
 rm -f /etc/sddm.conf.d/10-novara.conf
