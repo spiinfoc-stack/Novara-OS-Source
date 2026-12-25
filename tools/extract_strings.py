@@ -5,11 +5,12 @@ import glob
 import sys
 
 ROOT = "overlay/usr/lib/python3/dist-packages/novara"
+SERVER_ROOT = "server/usr/lib/python3/dist-packages/novara"
 
 
 def extract() -> set[str]:
     found: set[str] = set()
-    for f in glob.glob(f"{ROOT}/*.py"):
+    for f in glob.glob(f"{ROOT}/*.py") + glob.glob(f"{SERVER_ROOT}/*.py"):
         tree = ast.parse(open(f, encoding="utf-8").read())
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "_" and node.args:

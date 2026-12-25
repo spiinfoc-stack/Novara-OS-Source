@@ -105,8 +105,8 @@ msgstr "Copied: {n}"
 msgid "Copy"
 msgstr "Copy"
 
-msgid "Creates a tar.gz of Novara and KDE settings in your home folder."
-msgstr "Creates a tar.gz of Novara and KDE settings in your home folder."
+msgid "Creates a tar.gz of your Novara and desktop settings in your home folder."
+msgstr "Creates a tar.gz of your Novara and desktop settings in your home folder."
 
 msgid "Dark"
 msgstr "Dark"

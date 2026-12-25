@@ -1,0 +1,19 @@
+Novara OS Belgrade — avis légal / legal notice
+================================================
+
+Novara OS est développé par la Novara Développement Team.
+
+Novara OS est une distribution dérivée : elle assemble des logiciels libres de tiers (notamment le noyau Linux, les composants
+de base d'Ubuntu et de Kubuntu, l'environnement KDE Plasma et l'installateur Calamares) conformément à leurs licences
+(GNU GPL, LGPL, MIT, BSD, etc.). Le code source de ces composants est disponible auprès de leurs projets respectifs et via
+les dépôts officiels d'Ubuntu configurés sur ce système. Les textes de licence sont dans /usr/share/doc/*/copyright
+et /usr/share/common-licenses.
+
+Novara OS is a derivative distribution: it assembles third-party free software (including the Linux kernel, the Ubuntu and
+Kubuntu base components, the KDE Plasma desktop and the Calamares installer) in accordance with their licences. Their
+source code is available from their projects and from the official Ubuntu repositories configured on this system.
+
+« Ubuntu », « Kubuntu » et « Canonical » sont des marques de leurs propriétaires. Novara OS n'est ni affilié à, ni approuvé
+par ces organisations.
+"Ubuntu", "Kubuntu" and "Canonical" are trademarks of their respective owners. Novara OS is not affiliated with or
+endorsed by them.

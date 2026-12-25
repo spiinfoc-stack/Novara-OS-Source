@@ -186,6 +186,11 @@ def inject_guest_tests(raw, user):
             sh(["sudo", "install", "-d", f"{mnt}/usr/local/lib/novara-vmtest/ota"])
             for f in sorted(os.listdir(fx)):
                 sh(["sudo", "install", "-m", "0644", os.path.join(fx, f), f"{mnt}/usr/local/lib/novara-vmtest/ota/{f}"])
+        srv = os.path.join(os.path.dirname(os.path.dirname(here)), "server")
+        if os.path.isdir(srv):         # édition Server : installée dans la VM jetable pour tester la publication de bout en bout
+            sh(["sudo", "install", "-d", f"{mnt}/usr/local/lib/novara-vmtest/server"])
+            sh(["sudo", "cp", "-a", srv + "/.", f"{mnt}/usr/local/lib/novara-vmtest/server/"])
+            sh(["sudo", "install", "-m", "0644", f"{here}/guest/server-client-check.py", f"{mnt}/usr/local/lib/novara-vmtest/server-client-check.py"])
         sh(["sudo", "ln", "-sf", "/etc/systemd/system/novara-vmtest.service", f"{mnt}/etc/systemd/system/graphical.target.wants/novara-vmtest.service"])
     finally:
         sh(["sudo", "umount", mnt], check=False)

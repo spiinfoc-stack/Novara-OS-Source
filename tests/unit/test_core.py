@@ -517,7 +517,7 @@ import tarfile as _tarfile  # noqa: E402
 from novara import ota_core  # noqa: E402
 
 
-def _make_bundle(tmp, files, build=5, sign_key=None, tamper=False, base=0, removed=(), enc_key=None):
+def _make_bundle(tmp, files, build=5, sign_key=None, tamper=False, base=0, removed=(), enc_key=None, extra=None):
     buf = _io.BytesIO()
     with _gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz, _tarfile.open(fileobj=gz, mode="w") as t:
         for n, d in files.items():
@@ -529,6 +529,7 @@ def _make_bundle(tmp, files, build=5, sign_key=None, tamper=False, base=0, remov
         payload = ota_core.encrypt_payload(payload, enc_key)
     man = {"build": build, "commit": "x", "date": "d", "min_base_build": base, "archive_sha256": ota_core.sha256(payload),
            "files": {n: ota_core.sha256(d) for n, d in files.items()}, "removed": list(removed), "encrypted": bool(enc_key)}
+    man.update(extra or {})
     mb = json.dumps(man).encode()
     sig_path = os.path.join(tmp, "sig")
     open(os.path.join(tmp, "m"), "wb").write(mb)
@@ -681,3 +682,314 @@ class OtaTests(unittest.TestCase):
         self.assertNotIn("usr/share/novara/update-pubkey.pem", man["files"])
         self.assertIn("usr/share/novara/build-info.json", man["files"])
         self.assertEqual(ota_core.sha256(open(os.path.join(out, "novara-update-b12.tar.gz"), "rb").read()), man["archive_sha256"])
+
+
+@unittest.skipUnless(_shutil.which("openssl"), "openssl requis")
+class OtaChannelsTests(unittest.TestCase):
+    """Canaux, rotation/révocation de clés, rejeu, expiration, éditions (cahier des charges §8)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(_shutil.rmtree, self.tmp, True)
+        self.k1, self.p1, self.k2, self.p2 = (os.path.join(self.tmp, n) for n in ("k1", "p1", "k2", "p2"))
+        for k, p in ((self.k1, self.p1), (self.k2, self.p2)):
+            subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", k], check=True, capture_output=True)
+            subprocess.run(["openssl", "pkey", "-in", k, "-pubout", "-out", p], check=True, capture_output=True)
+        self.root, self.state = os.path.join(self.tmp, "root"), os.path.join(self.tmp, "state")
+        os.makedirs(os.path.join(self.root, "usr/share/novara"))
+        self.files = {"usr/share/novara/a.txt": b"A"}
+
+    def bundle(self, build, key=None, **extra):
+        return _make_bundle(self.tmp, self.files, build, key or self.k1, extra=extra)
+
+    def apply(self, raw, current=3, **kw):
+        return ota_core.apply_bundle(raw, self.root, self.p1, self.state, current, **kw)
+
+    def test_channel_rules(self):
+        ca = ota_core.channel_accepts
+        self.assertTrue(all(ca("beta", c) for c in ota_core.CHANNELS))
+        self.assertTrue(ca("stable", "stable") and ca("stable", "security") and not ca("stable", "beta"))
+        self.assertTrue(ca("security", "security") and not ca("security", "stable") and not ca("security", "beta"))
+        self.assertFalse(ca("beta", "nightly") or ca("nightly", "beta"))
+
+    def test_channel_enforced_at_apply(self):
+        with self.assertRaisesRegex(ValueError, "canal"):
+            self.apply(self.bundle(5, channel="beta"), channel="stable")
+        self.assertFalse(os.path.exists(os.path.join(self.root, "usr/share/novara/a.txt")))   # rien d'écrit
+        self.assertEqual(self.apply(self.bundle(5, channel="security"), channel="stable")["channel"], "security")
+
+    def test_unknown_channel_refused(self):
+        with self.assertRaisesRegex(ValueError, "canal"):
+            self.apply(self.bundle(5, channel="nightly"))
+
+    def test_find_latest_security_and_stable(self):
+        def rel(tag, pre, n):
+            return {"tag_name": tag, "prerelease": pre, "assets": [{"name": f"novara-update-b{n}.{k}", "browser_download_url": f"https://github.com/{n}/{k}"} for k in ("tar.gz", "manifest.json", "manifest.json.sig")]}
+        rels = [rel("belgrade-beta-b9", True, 9), rel("belgrade-b8", False, 8), rel("novara-security-b7", False, 7)]
+        self.assertEqual(ota_core.find_latest(rels, "beta", 0)["build"], 9)
+        self.assertEqual(ota_core.find_latest(rels, "stable", 0)["build"], 8)
+        sec = ota_core.find_latest(rels, "security", 0)
+        self.assertEqual((sec["build"], sec["security"]), (7, True))
+        self.assertIsNone(ota_core.find_latest(rels, "security", 7))
+
+    def test_edition_targeting(self):
+        with self.assertRaisesRegex(ValueError, "édition"):
+            self.apply(self.bundle(5, editions=["server"]), edition_name="desktop")
+        self.assertEqual(self.apply(self.bundle(5, editions=["server"]), edition_name="server")["build"], 5)
+
+    def test_edition_file(self):
+        p = os.path.join(self.tmp, "edition")
+        self.assertEqual(ota_core.edition(p), "desktop")
+        open(p, "w").write("server\n")
+        self.assertEqual(ota_core.edition(p), "server")
+        open(p, "w").write("root\n")
+        self.assertEqual(ota_core.edition(p), "desktop")
+
+    def test_replay_and_expiry(self):
+        self.apply(self.bundle(5, issued_at=2000))
+        with self.assertRaisesRegex(ValueError, "rejeu"):
+            self.apply(self.bundle(6, issued_at=1000), current=5)
+        with self.assertRaisesRegex(ValueError, "expiré"):
+            ota_core.validate(*ota_core.parse_bundle(self.bundle(6, issued_at=2100, expires_at=2200)), self.p1, 5, self.state, None, None, now=3000)
+        with self.assertRaisesRegex(ValueError, "futur"):
+            ota_core.validate(*ota_core.parse_bundle(self.bundle(6, issued_at=9_999_999_999)), self.p1, 5, self.state, None, None, now=3000)
+
+    def test_key_rotation_and_revocation(self):
+        pem2 = open(self.p2).read()
+        kid1, kid2 = ota_core.key_id(open(self.p1).read()), ota_core.key_id(pem2)
+        self.assertNotEqual(kid1, kid2)
+        # la clé 2 n'est pas encore de confiance
+        with self.assertRaisesRegex(ValueError, "signature"):
+            self.apply(self.bundle(5, key=self.k2))
+        # rotation : un manifeste signé par la clé 1 apporte la clé 2
+        self.apply(self.bundle(5, new_trusted_keys={kid2: pem2}))
+        self.assertIn(kid2, ota_core.trusted_keys(self.p1, self.state))
+        self.assertEqual(self.apply(self.bundle(6, key=self.k2, key_id=kid2), current=5)["build"], 6)
+        # un identifiant de clé qui ne correspond pas au signataire est refusé
+        with self.assertRaisesRegex(ValueError, "identifiant"):
+            self.apply(self.bundle(7, key=self.k2, key_id=kid1), current=6)
+        # révocation de la clé 1 par la clé 2 : la clé 1 ne vaut plus rien, même pour un build plus récent
+        self.apply(self.bundle(7, key=self.k2, revoke_keys=[kid1]), current=6)
+        with self.assertRaisesRegex(ValueError, "signature"):
+            self.apply(self.bundle(8, key=self.k1), current=7)
+        self.assertEqual(self.apply(self.bundle(8, key=self.k2), current=7)["build"], 8)
+        # la révocation survit à un retour arrière
+        ota_core.rollback(self.root, self.state)
+        self.assertNotIn(kid1, ota_core.trusted_keys(self.p1, self.state))
+
+    def test_rotation_key_must_match_its_id(self):
+        pem2 = open(self.p2).read()
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            self.apply(self.bundle(5, new_trusted_keys={"0" * 16: pem2}))
+        with self.assertRaisesRegex(ValueError, "révoquer"):
+            self.apply(self.bundle(5, revoke_keys=["../../etc"]))
+
+    def test_revoked_build_refused(self):
+        self.apply(self.bundle(5, revoke_builds=[9]))
+        with self.assertRaisesRegex(ValueError, "retirée"):
+            self.apply(self.bundle(9), current=5)
+
+
+@unittest.skipUnless(_shutil.which("openssl"), "openssl requis")
+class PublisherTests(unittest.TestCase):
+    """Novara Update Publisher : pipeline tout-ou-rien, clés chiffrées, historique (cahier des charges §7)."""
+    PASS = "phrase-secrete-de-test-12"
+
+    def setUp(self):
+        from novara import publisher_core as pc
+        self.pc = pc
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(_shutil.rmtree, self.tmp, True)
+        self.keys = pc.KeyStore(os.path.join(self.tmp, "keys"))
+        self.keys.generate(self.PASS)
+        self.hist = pc.History(os.path.join(self.tmp, "srv"))
+        self.src = os.path.join(self.tmp, "src")
+        os.makedirs(os.path.join(self.src, "usr/share/novara"))
+        open(os.path.join(self.src, "usr/share/novara/hello.txt"), "w").write("bonjour")
+        self.up = pc.DirUploader(os.path.join(self.tmp, "github"))
+        self.log = []
+
+    def spec(self, **kw):
+        base = dict(source_dir=self.src, version="1.1.0", build=1100, channel="beta", title="Novara OS Belgrade 1.1 Beta", description="d")
+        base.update(kw)
+        return self.pc.ReleaseSpec(**base)
+
+    def run_pub(self, spec, confirm=lambda s: True, edition="server", up=None, passphrase=None):
+        return self.pc.publish(spec, self.keys, passphrase or self.PASS, up or self.up, self.hist, confirm,
+                               lambda i, n, s: self.log.append((i, s)), edition_name=edition)
+
+    def client_bundle(self, tag, build):
+        d = os.path.join(self.tmp, "github", tag)
+        out = _io.BytesIO()
+        with _tarfile.open(fileobj=out, mode="w") as t:
+            for n, f in (("manifest.json", f"novara-update-b{build}.manifest.json"), ("manifest.json.sig", f"novara-update-b{build}.manifest.json.sig"),
+                         ("payload.tar.gz", f"novara-update-b{build}.tar.gz")):
+                data = open(os.path.join(d, f), "rb").read()
+                ti = _tarfile.TarInfo(n)
+                ti.size = len(data)
+                t.addfile(ti, _io.BytesIO(data))
+        return out.getvalue()
+
+    def test_key_is_encrypted_and_passphrase_needed(self):
+        st = self.keys.status()
+        self.assertTrue(st["present"] and st["encrypted"])
+        self.assertEqual(st["mode"], "0o600")
+        self.assertIn("ENCRYPTED", open(self.keys.priv).read())
+        with self.assertRaises(ValueError):
+            self.keys.sign(b"x", "mauvaise-phrase-secrete")
+        with self.assertRaisesRegex(ValueError, "existe déjà"):
+            self.keys.generate(self.PASS)
+        with self.assertRaisesRegex(ValueError, "courte"):
+            self.pc.KeyStore(os.path.join(self.tmp, "k2")).generate("court")
+
+    def test_full_publish_then_client_installs_it(self):
+        res = self.run_pub(self.spec(channel="stable"))
+        self.assertEqual(res["status"], "published")
+        self.assertEqual([s for i, s in self.log if s.startswith("ok")].__len__(), 13)
+        self.assertEqual(self.hist.summary()["count"], 1)
+        root, state = os.path.join(self.tmp, "client"), os.path.join(self.tmp, "cstate")
+        os.makedirs(root)
+        pub = os.path.join(self.tmp, "pub.pem")
+        open(pub, "w").write(self.keys.public_pem())
+        raw = self.client_bundle("belgrade-b1100", 1100)
+        r = ota_core.apply_bundle(raw, root, pub, state, 1000, os.path.join(self.tmp, "nokey"), channel="stable", edition_name="desktop")
+        self.assertEqual((r["build"], r["channel"], r["version"]), (1100, "stable", "1.1.0"))
+        self.assertEqual(open(os.path.join(root, "usr/share/novara/hello.txt")).read(), "bonjour")
+        notes = json.load(open(os.path.join(self.tmp, "github/belgrade-b1100/release.json")))
+        self.assertIn(self.keys.key_id(), notes["body"])
+        self.assertFalse(notes["prerelease"])
+
+    def test_beta_is_prerelease_and_security_tag(self):
+        self.run_pub(self.spec())
+        self.assertTrue(json.load(open(os.path.join(self.tmp, "github/belgrade-beta-b1100/release.json")))["prerelease"])
+        self.run_pub(self.spec(build=1101, channel="security", severity="high"))
+        self.assertTrue(os.path.isdir(os.path.join(self.tmp, "github/novara-security-b1101")))
+
+    def test_encrypted_publish(self):
+        k = os.path.join(self.tmp, "enc.key")
+        open(k, "w").write(os.urandom(32).hex())
+        self.run_pub(self.spec(encrypt_key_file=k))
+        raw = open(os.path.join(self.tmp, "github/belgrade-beta-b1100/novara-update-b1100.tar.gz"), "rb").read()
+        self.assertTrue(raw.startswith(ota_core.ENC_MAGIC))
+        self.assertNotIn(b"bonjour", raw)
+
+    def assert_nothing_published(self, step):
+        gh = os.path.join(self.tmp, "github")
+        self.assertEqual(os.listdir(gh) if os.path.isdir(gh) else [], [])
+        last = self.hist.entries()[-1]
+        self.assertEqual((last["status"], last["step"]), ("failed", step))
+        self.assertEqual(self.hist.summary()["count"], 0)
+
+    def test_refused_outside_server_edition(self):
+        with self.assertRaisesRegex(self.pc.PublishError, "Server"):
+            self.run_pub(self.spec(), edition="desktop")
+
+    def test_refuses_private_key_in_sources(self):
+        open(os.path.join(self.src, "usr/share/novara/oops.pem"), "w").write("-----BEGIN " + "PRIVATE KEY-----\nAAAA\n")
+        with self.assertRaisesRegex(self.pc.PublishError, "clé privée"):
+            self.run_pub(self.spec())
+        self.assert_nothing_published(1)
+
+    def test_refuses_forbidden_path_and_symlink(self):
+        os.makedirs(os.path.join(self.src, "etc/shadow.d"))
+        open(os.path.join(self.src, "etc/shadow.d/x"), "w").write("x")
+        with self.assertRaisesRegex(self.pc.PublishError, "non autorisé"):
+            self.run_pub(self.spec())
+        _shutil.rmtree(os.path.join(self.src, "etc"))
+        os.symlink("/etc/passwd", os.path.join(self.src, "usr/share/novara/link"))
+        with self.assertRaisesRegex(self.pc.PublishError, "lien symbolique"):
+            self.run_pub(self.spec())
+
+    def test_refuses_downgrade_and_bad_spec(self):
+        self.run_pub(self.spec())
+        for kw, msg in (({"build": 1100}, "rétrogradation"), ({"build": 900}, "rétrogradation"), ({"build": 1200, "version": "v1"}, "version"),
+                        ({"build": 1200, "channel": "nightly"}, "canal"), ({"build": 1200, "channel": "security"}, "gravité"),
+                        ({"build": 1200, "title": " "}, "titre"), ({"build": 1200, "editions": ["phone"]}, "édition")):
+            with self.assertRaisesRegex(self.pc.PublishError, msg):
+                self.run_pub(self.spec(**kw))
+        self.assertEqual(self.hist.summary()["count"], 1)
+
+    def test_cancel_at_confirmation_sends_nothing(self):
+        with self.assertRaisesRegex(self.pc.PublishError, "annulée"):
+            self.run_pub(self.spec(), confirm=lambda s: False)
+        self.assert_nothing_published(10)
+
+    def test_failing_tests_stop_publication(self):
+        with self.assertRaisesRegex(self.pc.PublishError, "tests en échec"):
+            self.run_pub(self.spec(test_cmd=["false"]))
+        self.assert_nothing_published(3)
+
+    def test_wrong_passphrase_stops_before_upload(self):
+        with self.assertRaisesRegex(self.pc.PublishError, "phrase secrète"):
+            self.run_pub(self.spec(), passphrase="mauvaise-phrase-secrete")
+        self.assert_nothing_published(8)
+
+    def test_upload_failure_is_not_a_valid_publication(self):
+        class Broken:
+            def publish(self, *a):
+                raise ValueError("réseau coupé")
+        with self.assertRaisesRegex(self.pc.PublishError, "aucune publication valide"):
+            self.run_pub(self.spec(), up=Broken())
+        self.assertEqual(self.hist.summary()["count"], 0)
+        self.assertEqual(self.hist.entries()[-1]["step"], 11)
+
+    def test_duplicate_tag_refused_by_uploader(self):
+        self.run_pub(self.spec())
+        self.hist.add({"status": "x"})                       # l'historique seul ne suffit pas : l'envoi refuse aussi un tag existant
+        with self.assertRaises(ValueError):
+            self.up.publish("belgrade-beta-b1100", "t", "n", True, {})
+
+    def test_backup_is_encrypted_and_checksummed(self):
+        out = self.keys.backup(os.path.join(self.tmp, "usb"))
+        self.assertEqual(set(out), {"signing-key.enc.pem", "signing-pub.pem"})
+        self.assertIn("ENCRYPTED", open(os.path.join(self.tmp, "usb/signing-key.enc.pem")).read())
+        self.assertNotIn("PRIVATE KEY-----\nMC4", open(os.path.join(self.tmp, "usb/signing-key.enc.pem")).read())
+
+    def test_dry_run_sends_nothing_and_logs_nothing(self):
+        res = self.run_pub_dry(self.spec())
+        self.assertEqual(res["status"], "dry-run")
+        self.assertEqual(self.hist.entries(), [])
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "github")))
+
+    def run_pub_dry(self, spec):
+        return self.pc.publish(spec, self.keys, self.PASS, self.up, self.hist, lambda s: self.fail("pas de confirmation en essai à blanc"),
+                               edition_name="server", dry_run=True)
+
+    def test_history_summary(self):
+        self.assertEqual(self.hist.summary(), {"count": 0, "failed": 0, "last_build": 0, "last_version": "", "last_channel": ""})
+        self.run_pub(self.spec())
+        self.assertEqual(self.hist.summary()["last_channel"], "beta")
+
+    def test_server_edition_is_not_in_the_iso_tree(self):
+        for rel in ("overlay/usr/bin/novara-publisher", "overlay/usr/bin/novara-publisher-cli", "overlay/usr/lib/python3/dist-packages/novara/publisher_ui.py",
+                    "overlay/usr/share/applications/novara-publisher.desktop"):
+            self.assertFalse(os.path.exists(os.path.join(REPO, rel)), rel)
+        for base, _dn, fs in os.walk(os.path.join(REPO, "build")):          # aucun script de construction de l'ISO ne copie server/
+            for f in fs:
+                if f.endswith(".sh"):
+                    self.assertNotRegex(open(os.path.join(base, f), encoding="utf-8").read(), r"(\$REPO|\$\{REPO\}|\./)server/", f)
+        for d, _dn, fs in os.walk(os.path.join(REPO, "server")):
+            for f in fs:
+                data = open(os.path.join(d, f), "rb").read()
+                self.assertNotIn(b"BEGIN " + b"PRIVATE KEY", data)
+                self.assertNotIn(b"972350", data)
+
+    def test_desktop_iso_has_no_publisher_or_private_material(self):
+        # le noyau du Publisher est présent partout (code sans secret), mais l'application n'est lancée que sur Server
+        self.assertFalse(os.path.exists(os.path.join(REPO, "overlay/etc/novara-server")))
+        self.assertFalse(os.path.exists(os.path.join(REPO, "overlay/etc/novara/edition")) and
+                         "server" in open(os.path.join(REPO, "overlay/etc/novara/edition")).read())
+
+
+class BrandingTests(unittest.TestCase):
+    """Cahier des charges §1 : aucune référence visuelle d'origine dans les textes visibles."""
+
+    def test_no_visible_origin_references(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import check_branding
+        self.assertEqual(check_branding.violations(), [])
+
+    def test_legal_notice_is_kept(self):
+        t = open(os.path.join(REPO, "overlay/usr/share/doc/novara-legal/NOTICE"), encoding="utf-8").read()
+        for w in ("GNU GPL", "Calamares", "marques", "trademarks"):
+            self.assertIn(w, t)

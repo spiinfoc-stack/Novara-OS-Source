@@ -105,8 +105,8 @@ msgstr "Copié : {n}"
 msgid "Copy"
 msgstr "Copier"
 
-msgid "Creates a tar.gz of Novara and KDE settings in your home folder."
-msgstr "Crée une archive tar.gz des réglages Novara et KDE dans votre dossier personnel."
+msgid "Creates a tar.gz of your Novara and desktop settings in your home folder."
+msgstr "Crée une archive tar.gz de vos réglages Novara et du bureau dans votre dossier personnel."
 
 msgid "Dark"
 msgstr "Sombre"
@@ -598,8 +598,8 @@ msgid "{n} update(s), {s} security"
 msgstr "{n} mise(s) à jour, {s} de sécurité"
 
 
-msgid "Novara OS Belgrade — developed by Novara Développement Team.\nBuilt on Ubuntu, KDE Plasma and Calamares (free software, licences preserved)."
-msgstr "Novara OS Belgrade — développé par Novara Développement Team.\nBasé sur Ubuntu, KDE Plasma et Calamares (logiciels libres, licences conservées)."
+msgid "Novara OS Belgrade — developed by Novara Développement Team."
+msgstr "Novara OS Belgrade — développé par Novara Développement Team."
 
 msgid "Developed by Novara Développement Team"
 msgstr "Développé par Novara Développement Team"
@@ -1059,3 +1059,171 @@ msgstr "Jouer un son de test"
 
 msgid "Animation fluidity test"
 msgstr "Test de fluidité des animations"
+
+msgid "Back up the key (encrypted)"
+msgstr "Sauvegarder la clé (chiffrée)"
+
+msgid "Backup folder (removable media)"
+msgstr "Dossier de sauvegarde (support amovible)"
+
+msgid "Browse…"
+msgstr "Parcourir…"
+
+msgid "Bug fixes (one per line)"
+msgstr "Corrections de bugs (une par ligne)"
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Check only (no publication)"
+msgstr "Vérifier seulement (sans publier)"
+
+msgid "Checks passed: signature valid, application and rollback tested. Nothing was sent."
+msgstr "Vérifications réussies : signature valide, application et retour arrière testés. Rien n’a été envoyé."
+
+msgid "Create the signing key"
+msgstr "Créer la clé de signature"
+
+msgid "Create the signing key first."
+msgstr "Créez d’abord la clé de signature."
+
+msgid "Current Novara build: {b}"
+msgstr "Build Novara actuel : {b}"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Encrypt the archive (AES-256-GCM, system key)"
+msgstr "Chiffrer l’archive (AES-256-GCM, clé du système)"
+
+msgid "Encrypted backup written. Keep it offline, with the passphrase stored separately."
+msgstr "Sauvegarde chiffrée écrite. Conservez-la hors ligne, avec la phrase secrète rangée séparément."
+
+msgid "FAILED"
+msgstr "ÉCHEC"
+
+msgid "Files to publish (folder)"
+msgstr "Fichiers à publier (dossier)"
+
+msgid "Folder to publish"
+msgstr "Dossier à publier"
+
+msgid "GitHub: checking…"
+msgstr "GitHub : vérification…"
+
+msgid "GitHub: connected"
+msgstr "GitHub : connecté"
+
+msgid "GitHub: not connected (run `gh auth login`)"
+msgstr "GitHub : non connecté (lancez `gh auth login`)"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "Key created: {k}. Back it up now, the passphrase cannot be recovered."
+msgstr "Clé créée : {k}. Sauvegardez-la maintenant, la phrase secrète ne peut pas être récupérée."
+
+msgid "Known issues (one per line)"
+msgstr "Problèmes connus (un par ligne)"
+
+msgid "Last published: {v} (build {b}), channel {c}"
+msgstr "Dernière publication : {v} (build {b}), canal {c}"
+
+msgid "New update"
+msgstr "Nouvelle mise à jour"
+
+msgid "Novara Update Publisher"
+msgstr "Novara Update Publisher"
+
+msgid "Overview"
+msgstr "Vue d’ensemble"
+
+msgid "Passphrase for the signing key (12 characters minimum):"
+msgstr "Phrase secrète de la clé de signature (12 caractères minimum) :"
+
+msgid "Publications: {n} ({f} failed)"
+msgstr "Publications : {n} ({f} échec(s))"
+
+msgid "Publish the update"
+msgstr "Publier la mise à jour"
+
+msgid "Publish version {v} (build {b}) on channel {c}?\n{n} files, key {k}.\nType the version number to confirm:"
+msgstr "Publier la version {v} (build {b}) sur le canal {c} ?\n{n} fichiers, clé {k}.\nTapez le numéro de version pour confirmer :"
+
+msgid "Repeat the passphrase:"
+msgstr "Répétez la phrase secrète :"
+
+msgid "Severity (security)"
+msgstr "Gravité (sécurité)"
+
+msgid "Signing key passphrase:"
+msgstr "Phrase secrète de la clé de signature :"
+
+msgid "Signing key: {k}"
+msgstr "Clé de signature : {k}"
+
+msgid "Special instructions"
+msgstr "Instructions particulières"
+
+msgid "The passphrases differ."
+msgstr "Les phrases secrètes diffèrent."
+
+msgid "This action requires an administrator account."
+msgstr "Cette action nécessite un compte administrateur."
+
+msgid "Update published: {u}"
+msgstr "Mise à jour publiée : {u}"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "What's new (one per line)"
+msgstr "Nouveautés (une par ligne)"
+
+msgid "differs from the key shipped in the system (use key rotation)"
+msgstr "diffère de la clé livrée dans le système (utilisez la rotation de clés)"
+
+msgid "matches the key shipped in the system"
+msgstr "correspond à la clé livrée dans le système"
+
+msgid "none (create it first)"
+msgstr "aucune (créez-la d’abord)"
+
+msgid "present but NOT encrypted"
+msgstr "présente mais NON chiffrée"
+
+msgid "present, encrypted, id {i}"
+msgstr "présente, chiffrée, identifiant {i}"
+
+msgid "Update channel:"
+msgstr "Canal de mise à jour :"
+
+msgid "Beta (testers)"
+msgstr "Bêta (testeurs)"
+
+msgid "Stable (validated)"
+msgstr "Stable (validé)"
+
+msgid "Security fixes only"
+msgstr "Correctifs de sécurité uniquement"
+
+msgid "Update history"
+msgstr "Historique des mises à jour"
+
+msgid "Release notes appear here once an update is found."
+msgstr "Les notes de version apparaissent ici dès qu’une mise à jour est trouvée."
+
+msgid "No Novara update installed yet."
+msgstr "Aucune mise à jour Novara installée pour l’instant."
+
+msgid "Build {b} ({v}) · channel {c} · {d}"
+msgstr "Build {b} ({v}) · canal {c} · {d}"
+
+msgid "SECURITY UPDATE"
+msgstr "MISE À JOUR DE SÉCURITÉ"
+
+msgid "Open-source licences"
+msgstr "Licences open source"
+
+msgid "Novara OS includes free software released under the GNU GPL, LGPL and other licences. The licence texts are in /usr/share/doc and /usr/share/common-licenses, and the full notice is in /usr/share/doc/novara-legal/NOTICE."
+msgstr "Novara OS inclut des logiciels libres publiés sous GNU GPL, LGPL et d’autres licences. Les textes des licences se trouvent dans /usr/share/doc et /usr/share/common-licenses ; l’avis complet est dans /usr/share/doc/novara-legal/NOTICE."

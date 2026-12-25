@@ -54,6 +54,16 @@ KUB=$(grep -il kubuntu /usr/share/applications/*.desktop 2>/dev/null | while rea
 echo "Entrées de menu visibles mentionnant Kubuntu : ${KUB:-aucune}"
 chk no-kubuntu-in-visible-menus test -z "$KUB"
 chk os-release-not-kubuntu bash -c '! grep -qi "^\(NAME\|PRETTY_NAME\)=.*kubuntu" /etc/os-release'
+chk brand-grub-menu bash -c 'grep -E "^[[:space:]]*menuentry" /boot/grub/grub.cfg | head -3 | grep -q "Novara OS" && ! grep -E "^[[:space:]]*menuentry" /boot/grub/grub.cfg | grep -qiE "kubuntu|ubuntu|kde"'
+chk brand-etc-issue bash -c '! grep -qiE "ubuntu|kubuntu|kde" /etc/issue /etc/issue.net 2>/dev/null'
+chk brand-plymouth-theme-novara bash -c 'grep -q "^Theme=novara" /etc/plymouth/plymouthd.conf && test "$(plymouth-set-default-theme)" = novara'
+chk brand-start-menu-clean python3 -c "
+import re
+from novara import apps_core as a
+bad = [x['name'] for x in a.load_apps() if re.search(r'kde|kubuntu|ubuntu|plasma|breeze|calamares', x['name'], re.I)]
+assert not bad, bad
+assert len(a.load_apps()) > 8"
+chk brand-legal-notice-present test -s /usr/share/doc/novara-legal/NOTICE
 echo "INFO traces Kubuntu restantes (métadonnées, hors menus) : $(grep -rIil kubuntu /etc /usr/share/applications /usr/share/plasma 2>/dev/null | head -15 | tr '\n' ' ')"
 echo "systemd state: $(systemctl is-system-running)"
 chk systemd-no-failed-units bash -c 'test -z "$(systemctl --failed --no-legend)"'
@@ -338,6 +348,36 @@ done < <(grep -rIl --exclude-dir=proc --exclude-dir=sys --exclude-dir=dev --excl
 test $found = 0'
 chk secrets-enc-key-root-only bash -c '[ ! -e /usr/share/novara/update-enc.key ] || [ "$(stat -c %a:%U /usr/share/novara/update-enc.key)" = "600:root" ]'
 chk secrets-no-debug-pin-in-system bash -c '! grep -rIl --exclude-dir=proc --exclude-dir=sys 972350 /usr/share/novara /usr/lib/python3/dist-packages/novara /usr/libexec /etc/novara 2>/dev/null | grep -q .'
+
+echo "=====NOVARA OS SERVER : publication signée de bout en bout (clé jetable, dépôt simulé)====="
+SRV=/usr/local/lib/novara-vmtest/server
+if [ -x "$SRV/install-server-edition.sh" ]; then
+  chk server-desktop-has-no-publisher bash -c '! test -e /usr/bin/novara-publisher && ! test -e /usr/bin/novara-publisher-cli && ! test -e /var/lib/novara-server && ! grep -qx server /etc/novara/edition 2>/dev/null'
+  chk server-cli-refused-on-desktop bash -c "! python3 $SRV/usr/bin/novara-publisher-cli status"
+  chk server-install bash "$SRV/install-server-edition.sh" "$USER_NAME"
+  chk server-edition-file grep -qx server /etc/novara/edition
+  chk server-keydir-private bash -c "test \"\$(stat -c %a:%U /var/lib/novara-server/keys)\" = \"700:$USER_NAME\""
+  chk server-keygen bash -c "echo 'phrase-secrete-vm-test-1' | runuser -u $USER_NAME -- novara-publisher-cli keygen"
+  chk server-key-encrypted grep -q "ENCRYPTED" /var/lib/novara-server/keys/signing-key.enc.pem
+  chk server-key-mode-600 bash -c 'test "$(stat -c %a /var/lib/novara-server/keys/signing-key.enc.pem)" = 600'
+  chk server-key-not-the-product-key bash -c '! cmp -s /var/lib/novara-server/keys/signing-pub.pem /usr/share/novara/update-pubkey.pem'
+  rm -rf /tmp/pubsrc /tmp/ghsim; mkdir -p /tmp/pubsrc/usr/share/novara; printf 'server-e2e-ok' > /tmp/pubsrc/usr/share/novara/server-e2e-marker.txt
+  chmod -R a+rX /tmp/pubsrc
+  echo '{"source_dir":"/tmp/pubsrc","version":"9.9.9","build":9999999,"channel":"stable","title":"Test Server VM","description":"essai","news":["a"]}' > /tmp/pubspec.json
+  chk server-publish-wrong-passphrase bash -c "! (echo 'mauvaise-phrase-1234' | runuser -u $USER_NAME -- novara-publisher-cli publish /tmp/pubspec.json --yes --uploader dir:/tmp/ghsim) && ! test -e /tmp/ghsim"
+  chk server-publish-dry-run bash -c "echo 'phrase-secrete-vm-test-1' | runuser -u $USER_NAME -- novara-publisher-cli publish /tmp/pubspec.json --dry-run --uploader dir:/tmp/ghsim && ! test -e /tmp/ghsim"
+  chk server-publish bash -c "echo 'phrase-secrete-vm-test-1' | runuser -u $USER_NAME -- novara-publisher-cli publish /tmp/pubspec.json --yes --uploader dir:/tmp/ghsim"
+  chk server-publish-assets bash -c 'ls /tmp/ghsim/belgrade-b9999999/ | tr "\n" " " | grep -q "manifest.json.sig" && test -f /tmp/ghsim/belgrade-b9999999/novara-update-b9999999.tar.gz'
+  chk server-history-recorded bash -c 'test "$(grep -c published /var/lib/novara-server/history.jsonl)" = 1'
+  chk server-publish-downgrade-refused bash -c "! (echo 'phrase-secrete-vm-test-1' | runuser -u $USER_NAME -- novara-publisher-cli publish /tmp/pubspec.json --yes --uploader dir:/tmp/ghsim) && test \"\$(ls /tmp/ghsim | wc -l)\" = 1"
+  chk server-client-verifies-publication python3 /usr/local/lib/novara-vmtest/server-client-check.py /tmp/ghsim/belgrade-b9999999 9999999 /var/lib/novara-server/keys/signing-pub.pem /usr/share/novara/update-pubkey.pem
+  # retour à l'édition Desktop (la VM jetable ne doit pas rester en Server pour la suite)
+  rm -f /usr/bin/novara-publisher /usr/bin/novara-publisher-cli /usr/share/applications/novara-publisher.desktop /usr/lib/python3/dist-packages/novara/publisher_ui.py /etc/novara/edition
+  rm -rf /var/lib/novara-server /tmp/pubsrc /tmp/ghsim /tmp/pubspec.json
+  chk server-cleanup-back-to-desktop bash -c '! test -e /usr/bin/novara-publisher && ! test -e /etc/novara/edition'
+else
+  echo "NOTE server non exécuté : édition Server non injectée"
+fi
 
 chk installer-no-kde-ubuntu-in-slides bash -c '! grep -rIil "kde\|ubuntu\|kubuntu" /etc/calamares/branding/novara/ 2>/dev/null'
 

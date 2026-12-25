@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Novara Update Publisher
+Name[fr]=Novara Update Publisher
+Comment=Signer et publier les mises à jour officielles de Novara OS (édition Server)
+Exec=novara-publisher
+Icon=novara-updater
+Categories=System;Settings;

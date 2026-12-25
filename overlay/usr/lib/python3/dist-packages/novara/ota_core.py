@@ -49,7 +49,11 @@ ALLOWED_PREFIXES = (
     "etc/novara/",
     "etc/xdg/autostart/novara-",
 )
-FORBIDDEN = {"usr/share/novara/update-pubkey.pem", "usr/share/novara/update-enc.key", "etc/novara/debug-pin"}   # clé de confiance : jamais remplaçable par OTA
+FORBIDDEN = {"usr/share/novara/update-pubkey.pem", "usr/share/novara/update-enc.key", "etc/novara/debug-pin", "etc/novara/edition"}   # clé de confiance : jamais remplaçable par OTA
+CHANNELS = ("beta", "stable", "security")
+EDITIONS = ("desktop", "server")
+EDITION_FILE = "/etc/novara/edition"
+SECURITY_TAG_PREFIX = "novara-security-"
 ASSET_RE = re.compile(r"^novara-update-b(\d+)\.(tar\.gz|manifest\.json|manifest\.json\.sig)$")
 
 
@@ -71,12 +75,16 @@ def local_build(path: str = BUILD_INFO) -> int:
 # ------------------------------------------------------------------------------------------------ choix de la version
 def find_latest(releases: list[dict], channel: str = "beta", current: int = 0) -> dict | None:
     """Plus récent jeu d'assets OTA complet (archive + manifeste + signature) strictement plus récent que `current`.
-    Canal « stable » : publications non marquées pré-version ; « beta » : toutes."""
+    Canal « beta » : toutes les publications ; « stable » : publications non marquées pré-version (security incluses) ;
+    « security » : uniquement les publications de sécurité (étiquette `novara-security-…`)."""
     best: dict | None = None
     for rel in releases:
         if rel.get("draft"):
             continue
-        if channel == "stable" and rel.get("prerelease"):
+        is_sec = str(rel.get("tag_name", "")).startswith(SECURITY_TAG_PREFIX)
+        if channel in ("stable", "security") and rel.get("prerelease"):
+            continue
+        if channel == "security" and not is_sec:
             continue
         builds: dict[int, dict[str, str]] = {}
         for a in rel.get("assets", []):
@@ -86,7 +94,7 @@ def find_latest(releases: list[dict], channel: str = "beta", current: int = 0) -
         for n, kinds in builds.items():
             if len(kinds) == 3 and n > current and (best is None or n > best["build"]):
                 best = {"build": n, "tag": rel.get("tag_name", ""), "name": rel.get("name", ""), "notes": rel.get("body", ""),
-                        "archive": kinds["tar.gz"], "manifest": kinds["manifest.json"], "signature": kinds["manifest.json.sig"]}
+                        "security": is_sec, "archive": kinds["tar.gz"], "manifest": kinds["manifest.json"], "signature": kinds["manifest.json.sig"]}
     return best
 
 
@@ -170,6 +178,78 @@ def decrypt_payload(data: bytes, key: bytes) -> bytes:
         raise ValueError("déchiffrement impossible : clé incorrecte ou archive modifiée") from None
 
 
+# ------------------------------------------------------------------------------------------------ édition, canaux, clés
+def edition(path: str = EDITION_FILE) -> str:
+    """Édition installée : « desktop » (défaut) ou « server » (machine officielle de publication)."""
+    try:
+        v = open(path, encoding="utf-8").read().strip().lower()
+    except OSError:
+        return "desktop"
+    return v if v in EDITIONS else "desktop"
+
+
+def channel_accepts(client: str, published: str) -> bool:
+    """Règles de compatibilité : beta reçoit tout ; stable reçoit stable + security ; security ne reçoit que security."""
+    if client not in CHANNELS or published not in CHANNELS:
+        return False
+    return {"beta": True, "stable": published in ("stable", "security"), "security": published == "security"}[client]
+
+
+def key_id(pem: str | bytes) -> str:
+    """Identifiant d'une clé publique : 16 premiers caractères hexa du SHA-256 du PEM normalisé."""
+    text = pem.decode("utf-8", "replace") if isinstance(pem, bytes) else pem
+    body = "".join(l.strip() for l in text.strip().splitlines())
+    return hashlib.sha256(body.encode()).hexdigest()[:16]
+
+
+def _trust_path(state_dir: str) -> str:
+    return os.path.join(state_dir, "trust.json")
+
+
+def trust_state(state_dir: str = STATE_DIR) -> dict:
+    """État de confiance persistant : clés révoquées, builds retirés, dernière date d'émission acceptée, clés ajoutées."""
+    try:
+        d = json.load(open(_trust_path(state_dir), encoding="utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    return {"revoked_keys": list(d.get("revoked_keys", [])), "revoked_builds": [int(b) for b in d.get("revoked_builds", [])],
+            "last_issued": int(d.get("last_issued", 0)), "extra_keys": dict(d.get("extra_keys", {}))}
+
+
+def _save_trust(state_dir: str, st: dict) -> None:
+    os.makedirs(state_dir, exist_ok=True)
+    tmp = _trust_path(state_dir) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(st, fh, indent=1, sort_keys=True)
+    os.replace(tmp, _trust_path(state_dir))
+
+
+def trusted_keys(pubkey: str = PUBKEY, state_dir: str = STATE_DIR) -> dict[str, str]:
+    """{identifiant: PEM} des clés de confiance non révoquées : la clé livrée dans l'ISO + les clés de rotation acceptées."""
+    st = trust_state(state_dir)
+    out: dict[str, str] = {}
+    try:
+        pem = open(pubkey, encoding="ascii").read()
+        out[key_id(pem)] = pem
+    except OSError:
+        pass
+    for kid, pem in st["extra_keys"].items():
+        if key_id(pem) == kid:
+            out[kid] = pem
+    return {k: v for k, v in out.items() if k not in st["revoked_keys"]}
+
+
+def verify_with_trusted(data: bytes, sig: bytes, pubkey: str = PUBKEY, state_dir: str = STATE_DIR) -> str | None:
+    """Identifiant de la clé de confiance qui valide la signature, ou None."""
+    for kid, pem in trusted_keys(pubkey, state_dir).items():
+        with tempfile.TemporaryDirectory() as d:
+            kp = os.path.join(d, "k.pem")
+            open(kp, "w", encoding="ascii").write(pem)
+            if verify_signature(data, sig, kp):
+                return kid
+    return None
+
+
 def safe_path(name: str) -> bool:
     if not name or name.startswith("/") or "\x00" in name or "\\" in name:
         return False
@@ -196,11 +276,34 @@ def parse_bundle(raw: bytes) -> tuple[bytes, bytes, bytes]:
     return out["manifest.json"], out["manifest.json.sig"], out["payload.tar.gz"]
 
 
-def validate(manifest_b: bytes, sig: bytes, payload: bytes, pubkey: str = PUBKEY, current: int | None = None) -> dict:
+def validate(manifest_b: bytes, sig: bytes, payload: bytes, pubkey: str = PUBKEY, current: int | None = None,
+             state_dir: str = STATE_DIR, channel: str | None = None, edition_name: str | None = None, now: float | None = None) -> dict:
     """Toutes les vérifications avant toute écriture. Lève ValueError avec la raison."""
-    if not verify_signature(manifest_b, sig, pubkey):
+    signer = verify_with_trusted(manifest_b, sig, pubkey, state_dir)
+    if signer is None:
         raise ValueError("signature invalide ou clé absente : mise à jour refusée")
     man = json.loads(manifest_b)
+    if man.get("key_id") and man["key_id"] != signer:
+        raise ValueError("l'identifiant de clé du manifeste ne correspond pas à la clé qui a signé")
+    published = man.get("channel", "beta")
+    if published not in CHANNELS:
+        raise ValueError("canal de publication inconnu")
+    if channel is not None and not channel_accepts(channel, published):
+        raise ValueError(f"cette mise à jour est publiée sur le canal « {published} » : non autorisée pour le canal « {channel} »")
+    eds = man.get("editions", list(EDITIONS))
+    if edition_name is not None and edition_name not in eds:
+        raise ValueError("cette mise à jour n'est pas destinée à cette édition de Novara")
+    st = trust_state(state_dir)
+    if int(man["build"]) in st["revoked_builds"]:
+        raise ValueError("cette version a été retirée par l'éditeur (révoquée)")
+    t = time.time() if now is None else now
+    if man.get("expires_at") is not None and t > float(man["expires_at"]):
+        raise ValueError("ce lot de mise à jour a expiré")
+    if man.get("issued_at") is not None:
+        if float(man["issued_at"]) < st["last_issued"]:
+            raise ValueError("rejeu refusé : ce lot est plus ancien que la dernière mise à jour acceptée")
+        if float(man["issued_at"]) > t + 86400:
+            raise ValueError("date d'émission dans le futur : lot refusé")
     cur = local_build() if current is None else current
     if int(man["build"]) <= cur:
         raise ValueError("cette version n'est pas plus récente que la version installée")
@@ -214,14 +317,21 @@ def validate(manifest_b: bytes, sig: bytes, payload: bytes, pubkey: str = PUBKEY
     for f in man.get("removed", []):
         if not safe_path(f):
             raise ValueError(f"chemin non autorisé : {f}")
+    for kid, pem in man.get("new_trusted_keys", {}).items():
+        if not isinstance(pem, str) or "BEGIN PUBLIC KEY" not in pem or key_id(pem) != kid:
+            raise ValueError("clé de rotation invalide dans le manifeste")
+    for kid in man.get("revoke_keys", []):
+        if not isinstance(kid, str) or not re.fullmatch(r"[0-9a-f]{16}", kid):
+            raise ValueError("identifiant de clé à révoquer invalide")
+    man["_signer"] = signer
     return man
 
 
 def apply_bundle(raw: bytes, root: str = "/", pubkey: str = PUBKEY, state_dir: str = STATE_DIR, current: int | None = None,
-                 enc_key_path: str = ENC_KEY) -> dict:
+                 enc_key_path: str = ENC_KEY, channel: str | None = None, edition_name: str | None = None) -> dict:
     """Vérifie puis applique (écritures atomiques, sauvegarde des fichiers remplacés). Retourne un résumé."""
     manifest_b, sig, payload = parse_bundle(raw)
-    man = validate(manifest_b, sig, payload, pubkey, current)
+    man = validate(manifest_b, sig, payload, pubkey, current, state_dir, channel, edition() if edition_name is None and root == "/" else edition_name)
     key = load_enc_key(enc_key_path)
     if man.get("encrypted"):
         if key is None:
@@ -277,13 +387,38 @@ def apply_bundle(raw: bytes, root: str = "/", pubkey: str = PUBKEY, state_dir: s
                 pass
             os.replace(tmp, dest)
             written.append(name)
-    state = {"build": man["build"], "previous_build": cur, "date": time.strftime("%Y-%m-%d %H:%M:%S"), "files": len(written),
+    _update_trust(state_dir, man)
+    state = {"build": man["build"], "previous_build": cur, "channel": man.get("channel", "beta"), "version": man.get("version", ""), "date": time.strftime("%Y-%m-%d %H:%M:%S"), "files": len(written),
              "replaced": replaced, "added": added, "backup": backup}
     os.makedirs(state_dir, exist_ok=True)
     hist = os.path.join(state_dir, "history.jsonl")
     with open(hist, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(state) + "\n")
     return state
+
+
+def read_history(state_dir: str = STATE_DIR) -> list[dict]:
+    """Mises à jour appliquées sur ce système (la plus récente en dernier)."""
+    try:
+        return [json.loads(l) for l in open(os.path.join(state_dir, "history.jsonl"), encoding="utf-8") if l.strip()]
+    except (OSError, ValueError):
+        return []
+
+
+def _update_trust(state_dir: str, man: dict) -> None:
+    """Après une application réussie : mémorise date d'émission, clés de rotation, révocations (collantes : jamais annulées par un retour arrière)."""
+    st = trust_state(state_dir)
+    if man.get("issued_at") is not None:
+        st["last_issued"] = max(st["last_issued"], int(man["issued_at"]))
+    for kid, pem in man.get("new_trusted_keys", {}).items():
+        st["extra_keys"][kid] = pem
+    for kid in man.get("revoke_keys", []):
+        if kid not in st["revoked_keys"]:
+            st["revoked_keys"].append(kid)
+    for b in man.get("revoke_builds", []):
+        if int(b) not in st["revoked_builds"]:
+            st["revoked_builds"].append(int(b))
+    _save_trust(state_dir, st)
 
 
 def rollback(root: str = "/", state_dir: str = STATE_DIR) -> dict:

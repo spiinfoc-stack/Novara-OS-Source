@@ -109,13 +109,16 @@ class SystemInfo(Base):
         self.text = QPlainTextEdit()
         self.text.setReadOnly(True)
         self.root.addWidget(self.text)
-        about = QLabel(_("Novara OS Belgrade — developed by Novara Développement Team.\nBuilt on Ubuntu, KDE Plasma and Calamares (free software, licences preserved)."))
+        about = QLabel(_("Novara OS Belgrade — developed by Novara Développement Team."))
         about.setObjectName("muted")
         about.setWordWrap(True)
         self.root.addWidget(about)
         btn = QPushButton(_("Refresh"))
         btn.clicked.connect(self.refresh)
+        lic = QPushButton(_("Open-source licences"))
+        lic.clicked.connect(lambda: QMessageBox.information(self, "Novara", _("Novara OS includes free software released under the GNU GPL, LGPL and other licences. The licence texts are in /usr/share/doc and /usr/share/common-licenses, and the full notice is in /usr/share/doc/novara-legal/NOTICE.")))
         self.root.addWidget(btn)
+        self.root.addWidget(lic)
         self.refresh()
 
     def refresh(self):
@@ -151,6 +154,21 @@ class Updater(Base):
         self.ota_label = QLabel("")
         self.ota_label.setWordWrap(True)
         self.ota_found = None
+        crow = QHBoxLayout()
+        crow.addWidget(QLabel(_("Update channel:")))
+        self.ota_channel = QComboBox()
+        for c, label in (("beta", _("Beta (testers)")), ("stable", _("Stable (validated)")), ("security", _("Security fixes only"))):
+            self.ota_channel.addItem(label, c)
+        self.ota_channel.setCurrentIndex(max(0, self.ota_channel.findData(settings.load()["update_channel"])))
+        self.ota_channel.currentIndexChanged.connect(self.ota_set_channel)
+        crow.addWidget(self.ota_channel, 1)
+        self.ota_hist_btn = QPushButton(_("Update history"))
+        self.ota_hist_btn.clicked.connect(self.ota_show_history)
+        crow.addWidget(self.ota_hist_btn)
+        self.ota_notes = QPlainTextEdit()
+        self.ota_notes.setReadOnly(True)
+        self.ota_notes.setMaximumHeight(110)
+        self.ota_notes.setPlaceholderText(_("Release notes appear here once an update is found."))
         orow = QHBoxLayout()
         self.ota_check = QPushButton(_("Check for a Novara update"))
         self.ota_install = QPushButton(_("Install the Novara update"))
@@ -159,6 +177,8 @@ class Updater(Base):
         for w in (self.ota_check, self.ota_install, self.ota_undo):
             orow.addWidget(w)
         self.root.addWidget(self.ota_label)
+        self.root.addLayout(crow)
+        self.root.addWidget(self.ota_notes)
         self.root.addLayout(orow)
         self.ota_check.clicked.connect(self.ota_do_check)
         self.ota_install.clicked.connect(self.ota_do_install)
@@ -172,6 +192,22 @@ class Updater(Base):
     def ota_show_local(self, extra: str = ""):
         info = ota_core.local_info()
         self.ota_label.setText(_("Novara system: build {b} ({d}), channel {c}.").format(b=info.get("build", 0), d=(info.get("date") or "?")[:10], c=settings.load()["update_channel"]) + (" " + extra if extra else ""))
+
+    def ota_set_channel(self):
+        conf = settings.load()
+        conf["update_channel"] = self.ota_channel.currentData()
+        settings.save(conf)
+        self.ota_found = None
+        self.ota_install.setEnabled(False)
+        self.ota_notes.clear()
+        self.ota_show_local()
+
+    def ota_show_history(self):
+        rows = ota_core.read_history()
+        if not rows:
+            return QMessageBox.information(self, "Novara", _("No Novara update installed yet."))
+        QMessageBox.information(self, "Novara", "\n".join(
+            _("Build {b} ({v}) · channel {c} · {d}").format(b=r.get("build", "?"), v=r.get("version") or "—", c=r.get("channel", "beta"), d=r.get("date", "")) for r in reversed(rows)))
 
     def ota_do_check(self):
         self.ota_check.setEnabled(False)
@@ -187,6 +223,7 @@ class Updater(Base):
             self.ota_install.setEnabled(False)
             return self.ota_show_local(_("Novara is up to date."))
         self.ota_install.setEnabled(True)
+        self.ota_notes.setPlainText(((_("SECURITY UPDATE") + "\n\n") if res.get("security") else "") + (res.get("notes") or ""))
         self.ota_show_local(_("Build {b} is available ({t}).").format(b=res["build"], t=res["tag"]))
 
     def ota_do_install(self):

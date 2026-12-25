@@ -33,3 +33,6 @@ Plan : dépôt APT signé (clé GPG de signature dans les secrets GitHub, jamais
 
 ## Phase 3 — en cours (non validée)
 Thème Plasma/lock/splash Novara, SDDM Windows 11, comptes et photos, barre des tâches, profils auto, Novara Debug : implémentés, **non prouvés** tant que la CI n'a pas passé. Voir docs/PHASE3.md.
+
+## 25/12/2026 — Server / Publisher / sécurité des mises à jour
+Voir `docs/SECURITY.md`, `docs/SERVER.md`, `docs/PUBLISHER.md`. Écrits et testés unitairement ; la validation CI est en attente. Aucune publication d'ISO ni d'OTA n'a été faite depuis `5f78ace`.

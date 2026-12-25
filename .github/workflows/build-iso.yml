@@ -32,7 +32,7 @@ jobs:
       - name: UI smoke test (offscreen Qt)
         run: python3 tests/ui-smoke.py 2>&1 | tee tests-ui.log
       - name: Shellcheck (errors only)
-        run: shellcheck -S error build/*.sh build/lib/*.sh tests/*.sh tests/vm/*.sh overlay/usr/bin/novara-first-login 2>&1 | tee tests-shellcheck.log
+        run: shellcheck -S error build/*.sh build/lib/*.sh tests/*.sh tests/vm/*.sh server/*.sh overlay/usr/bin/novara-first-login 2>&1 | tee tests-shellcheck.log
       - name: Render branding (SVG -> PNG)
         run: |
           mkdir -p work

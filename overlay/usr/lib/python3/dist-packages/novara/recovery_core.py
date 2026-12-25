@@ -26,7 +26,7 @@ ACTIONS = [
     Action("rebuild_grub", "Rebuild the boot menu", "Regenerates the GRUB configuration (update-grub).", True),
     Action("reset_layout", "Reset desktop layout", "Re-applies the Novara top bar and dock at next login.", False),
     Action("reset_settings", "Reset Novara settings", "Restores default theme, language and profile.", False),
-    Action("backup_settings", "Back up my settings", "Creates a tar.gz of Novara and KDE settings in your home folder.", False),
+    Action("backup_settings", "Back up my settings", "Creates a tar.gz of your Novara and desktop settings in your home folder.", False),
     Action("failed_units", "Show failed services", "Lists systemd units in a failed state.", False),
 ]
 

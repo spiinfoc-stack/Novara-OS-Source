@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+"""Novara Update Publisher en ligne de commande (édition Novara OS Server uniquement).
+
+  novara-publisher-cli status
+  novara-publisher-cli keygen                      (phrase secrète lue sur l'entrée standard ou saisie au clavier)
+  novara-publisher-cli backup <dossier>            (copie CHIFFRÉE de la clé)
+  novara-publisher-cli publish <spec.json> [--dry-run] [--yes] [--uploader gh|dir:<dossier>]
+
+Aucune phrase secrète n'est acceptée en argument ni en variable d'environnement : entrée standard ou saisie masquée.
+"""
+import getpass
+import json
+import os
+import sys
+
+from novara import ota_core, publisher_core as pc
+
+
+def passphrase(prompt: str) -> str:
+    return sys.stdin.readline().rstrip("\n") if not sys.stdin.isatty() else getpass.getpass(prompt)
+
+
+def main(argv: list[str]) -> int:
+    if ota_core.edition() != "server":
+        print("Novara Update Publisher n'est disponible que sur l'édition Novara OS Server.", file=sys.stderr)
+        return 3
+    keys, hist = pc.KeyStore(), pc.History()
+    if len(argv) >= 2 and argv[1] == "status":
+        print(json.dumps({"keys": keys.status(ota_core.PUBKEY), "history": hist.summary(), "installed": ota_core.local_info(),
+                          "github": pc.GhUploader().status()}, indent=1, ensure_ascii=False))
+        return 0
+    if len(argv) >= 2 and argv[1] == "keygen":
+        try:
+            print("clé créée :", keys.generate(passphrase("Phrase secrète de la clé de signature : ")))
+        except ValueError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        return 0
+    if len(argv) == 3 and argv[1] == "backup":
+        print(json.dumps(keys.backup(argv[2]), indent=1))
+        return 0
+    if len(argv) >= 3 and argv[1] == "publish":
+        spec = pc.ReleaseSpec(**json.load(open(argv[2], encoding="utf-8")))
+        up = pc.GhUploader()
+        if "--uploader" in argv:
+            u = argv[argv.index("--uploader") + 1]
+            if u.startswith("dir:"):
+                up = pc.DirUploader(u[4:])
+        pw = passphrase("Phrase secrète de signature : ")
+
+        def confirm(s: dict) -> bool:
+            if "--yes" in argv:
+                return True
+            print(json.dumps(s, indent=1, ensure_ascii=False))
+            return input(f"Tapez la version « {s['version']} » pour publier : ").strip() == s["version"]
+        try:
+            res = pc.publish(spec, keys, pw, up, hist, confirm, lambda i, n, s: print(f"[{i:02d}/13] {n} : {s}", flush=True), dry_run="--dry-run" in argv)
+        except pc.PublishError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        print(json.dumps(res, indent=1, ensure_ascii=False))
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -15,6 +15,18 @@ from novara import shell_ui, ui  # noqa: E402
 app = QApplication(sys.argv)
 conf = ui.apply_look(app)
 failures = 0
+# Novara Update Publisher (édition Server) : fenêtre ouverte avec des dossiers temporaires, jamais les chemins du système
+import functools  # noqa: E402
+import tempfile  # noqa: E402
+import novara  # noqa: E402
+from novara import publisher_core  # noqa: E402
+
+novara.__path__.append(os.path.join(os.path.dirname(__file__), "..", "server", "usr", "lib", "python3", "dist-packages", "novara"))
+from novara import publisher_ui  # noqa: E402
+
+_tmp = tempfile.mkdtemp()
+publisher_core.History = functools.partial(publisher_core.History, os.path.join(_tmp, "srv"))
+publisher_core.KeyStore = functools.partial(publisher_core.KeyStore, os.path.join(_tmp, "keys"))
 for name, factory in (
     ("sysinfo", ui.SystemInfo),
     ("updater", ui.Updater),
@@ -33,6 +45,7 @@ for name, factory in (
     ("settings-hub-about", lambda: shell_ui.SettingsHub("about")),
     ("start-menu", shell_ui.StartMenu),
     ("quick-settings", shell_ui.QuickSettings),
+    ("publisher", publisher_ui.Publisher),
     ("toast-timed", lambda: ui.Toast("info", "Titre", "Texte", 1500)),
     ("welcome", lambda: ui.Welcome(False)),
     ("toast", lambda: ui.Toast("urgent", "Titre", "Texte")),

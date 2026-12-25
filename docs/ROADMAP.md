@@ -43,3 +43,6 @@ Règle : une phase n'est validée qu'après tests réels en CI. Rien n'est annon
 Code écrit le 22/12/2026, validation CI en attente. Détail et limites : docs/PHASE3.md.
 
 Novara Update (OTA, build vs publications GitHub, signature Ed25519) : implémenté le 23/12/2026, **en attente de validation** (docs/UPDATE.md).
+
+## Cahier des charges global du 25/12/2026 (ordre de développement)
+1. Logo Kubuntu au démarrage / initrd : correctif dans le run en cours (contrôle d'initrd corrigé : modules intégrés au noyau acceptés). 2. Écran de verrouillage : correctif en cours de validation. 3. Taskbar : capsules séparées en cours de validation. 4. Identité visuelle : contrôle automatique ajouté. 5–7. Optimisations, Novara Debug, applications natives : continuent. 8. Novara Update Desktop : canaux, notes, historique ajoutés. 9–11. **Novara OS Server, Publisher, publication signée : noyau, CLI, interface et installateur écrits** (`docs/SERVER.md`, `docs/PUBLISHER.md`). 12. Chaîne complète : bloc de test VM ajouté. 13. **Nouvelle ISO Beta : non publiée tant que tous les tests ne sont pas verts.**
