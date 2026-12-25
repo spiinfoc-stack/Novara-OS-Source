@@ -52,7 +52,9 @@ def parse_desktop(path: str, lang: str = "fr") -> dict | None:
 
 def brand_clean(name: str) -> str:
     """Retire les préfixes de marque visibles (« KDE Partition Manager » -> « Partition Manager »)."""
-    return re.sub(r"^\s*(kde|kubuntu)\s+", "", name, flags=re.I).strip() or name
+    out = re.sub(r"^\s*(kde|kubuntu)\s+", "", name, flags=re.I)
+    out = re.sub(r"\s+(de|of|for|pour)\s+(kde|kubuntu)\b", "", out, flags=re.I)
+    return out.strip() or name
 
 
 def load_apps(dirs=APP_DIRS, lang: str = "fr") -> list[dict]:

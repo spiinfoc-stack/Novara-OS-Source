@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Novara
+Comment=Capsules en verre mat
+X-KDE-PluginInfo-Author=Novara Développement Team
+X-KDE-PluginInfo-Name=novara
+X-KDE-PluginInfo-Version=1.0
+X-KDE-PluginInfo-License=GPL
+
+[Settings]
+FallbackTheme=breeze-dark

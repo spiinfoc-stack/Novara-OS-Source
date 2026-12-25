@@ -18,6 +18,7 @@ BUG_REPORT_URL="https://novara.invalid/bugs"
 UBUNTU_CODENAME=noble
 EOF
 printf 'Novara OS Belgrade %s \\n \\l\n' "${NOVARA_VERSION}" > /etc/issue
+printf 'Novara OS Belgrade %s\n' "${NOVARA_VERSION}" > /etc/issue.net
 
 echo "== Mise à jour des index et installation des paquets =="
 apt-get update

@@ -55,8 +55,9 @@ echo "Entrées de menu visibles mentionnant Kubuntu : ${KUB:-aucune}"
 chk no-kubuntu-in-visible-menus test -z "$KUB"
 chk os-release-not-kubuntu bash -c '! grep -qi "^\(NAME\|PRETTY_NAME\)=.*kubuntu" /etc/os-release'
 chk brand-grub-menu bash -c 'grep -E "^[[:space:]]*menuentry" /boot/grub/grub.cfg | head -3 | grep -q "Novara OS" && ! grep -E "^[[:space:]]*menuentry" /boot/grub/grub.cfg | grep -qiE "kubuntu|ubuntu|kde"'
-chk brand-etc-issue bash -c '! grep -qiE "ubuntu|kubuntu|kde" /etc/issue /etc/issue.net 2>/dev/null'
-chk brand-plymouth-theme-novara bash -c 'grep -q "^Theme=novara" /etc/plymouth/plymouthd.conf && test "$(plymouth-set-default-theme)" = novara'
+chk brand-etc-issue bash -c '! grep -qiE "ubuntu|kubuntu|kde" /etc/issue /etc/issue.net'
+chk brand-etc-issue-novara grep -q "Novara OS" /etc/issue /etc/issue.net
+chk brand-plymouth-theme-novara bash -c 'grep -q "^Theme=novara" /etc/plymouth/plymouthd.conf && readlink -f /usr/share/plymouth/themes/default.plymouth | grep -q /novara/'
 chk brand-start-menu-clean python3 -c "
 import re
 from novara import apps_core as a

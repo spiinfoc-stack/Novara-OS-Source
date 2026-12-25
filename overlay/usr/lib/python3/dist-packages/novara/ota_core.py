@@ -46,6 +46,7 @@ ALLOWED_PREFIXES = (
     "usr/share/polkit-1/actions/org.novara.",
     "usr/share/color-schemes/Novara",
     "usr/share/plymouth/themes/novara/",
+    "usr/share/plasma/desktoptheme/novara/",
     "etc/novara/",
     "etc/xdg/autostart/novara-",
 )
