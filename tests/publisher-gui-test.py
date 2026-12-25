@@ -58,6 +58,8 @@ publisher_ui.QMessageBox.warning = staticmethod(lambda *a, **k: msgs.append(("wa
 app = QApplication(sys.argv)
 ui.apply_look(app)
 win = publisher_ui.Publisher()
+win.setAttribute(Qt.WA_TranslucentBackground, False)   # hors écran il n'y a pas de compositeur : fond sombre explicite pour des captures lisibles
+win.setStyleSheet(win.styleSheet() + " #root { background: #1b0d16; }")
 win.resize(1000, 760)
 win.show()
 
