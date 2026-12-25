@@ -94,12 +94,26 @@ Rectangle {
             color: "#3a1a2c"
             border.color: "#55ffffff"; border.width: 2
             clip: true
-            Image {
+            Image {   // source seule : sert à charger la photo (invisible) ; le dessin rond est fait par le Canvas
                 id: avatarImg
                 anchors.fill: parent
                 source: root.curIcon
                 fillMode: Image.PreserveAspectCrop
-                visible: status === Image.Ready
+                visible: false
+                onStatusChanged: avatarCanvas.requestPaint()
+            }
+            Canvas {   // photo rognée en rond (QtQuick pur, sans module d'effets)
+                id: avatarCanvas
+                anchors.fill: parent
+                visible: avatarImg.status === Image.Ready
+                onPaint: {
+                    var ctx = getContext("2d"); ctx.reset()
+                    if (avatarImg.status !== Image.Ready) return
+                    ctx.beginPath(); ctx.arc(width / 2, height / 2, width / 2, 0, Math.PI * 2); ctx.closePath(); ctx.clip()
+                    var iw = avatarImg.sourceSize.width, ih = avatarImg.sourceSize.height
+                    var sc = Math.max(width / iw, height / ih)
+                    ctx.drawImage(avatarImg, (width - iw * sc) / 2, (height - ih * sc) / 2, iw * sc, ih * sc)
+                }
             }
             Text {   // initiale si pas de photo
                 anchors.centerIn: parent

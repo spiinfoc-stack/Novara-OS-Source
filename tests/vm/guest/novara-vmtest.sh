@@ -152,7 +152,13 @@ c = settings.load(); c['theme'] = 'burgundy'; settings.save(c); themes.apply_the
 echo "=====TEINTE ADAPTATIVE DE LA BARRE (vrai fond d'écran, vraie barre)====="
 for hue in red:'#d01030':'#400010' blue:'#1040d0':'#001040' green:'#10b050':'#002010'; do
   IFS=: read -r nm c1 c2 <<< "$hue"
-  convert -size 640x360 "gradient:$c1-$c2" "/tmp/tint-$nm.png" 2>/dev/null; chmod 644 "/tmp/tint-$nm.png"
+  U env QT_QPA_PLATFORM=offscreen python3 -c "
+from PyQt5.QtGui import QGuiApplication, QImage, QColor, QPainter, QLinearGradient
+app = QGuiApplication([])
+im = QImage(640, 360, QImage.Format_RGB32)
+g = QLinearGradient(0, 0, 640, 360); g.setColorAt(0, QColor('$c1')); g.setColorAt(1, QColor('$c2'))
+p = QPainter(im); p.fillRect(im.rect(), g); p.end()
+assert im.save('/tmp/tint-$nm.png')"
   chk "tint-apply-$nm" U python3 -c "
 from novara import tint
 r = tint.apply_from_wallpaper('/tmp/tint-$nm.png')
