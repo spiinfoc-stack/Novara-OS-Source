@@ -110,6 +110,30 @@ class KeyStore:
         open(os.path.join(dest, "SHA256SUMS"), "w", encoding="ascii").write("".join(f"{h}  {n}\n" for n, h in out.items()))
         return out
 
+    def restore(self, src: str) -> str:
+        """Restaure la clé depuis une sauvegarde : somme de contrôle vérifiée, clé chiffrée exigée, jamais d'écrasement d'une clé existante."""
+        if self.exists():
+            raise ValueError("une clé de signature existe déjà : elle n'est jamais écrasée")
+        sums = {}
+        try:
+            for l in open(os.path.join(src, "SHA256SUMS"), encoding="ascii"):
+                h, n = l.split()
+                sums[n] = h
+        except (OSError, ValueError):
+            raise ValueError("sauvegarde illisible (SHA256SUMS manquant)") from None
+        names = (os.path.basename(self.priv), os.path.basename(self.pub))
+        for n in names:
+            p = os.path.join(src, n)
+            if n not in sums or not os.path.isfile(p) or hashlib.sha256(open(p, "rb").read()).hexdigest() != sums[n]:
+                raise ValueError(f"sauvegarde corrompue ou incomplète : {n}")
+        if "ENCRYPTED" not in open(os.path.join(src, names[0]), encoding="ascii", errors="replace").read(64):
+            raise ValueError("la sauvegarde n'est pas chiffrée : refusée")
+        os.makedirs(self.dir, mode=0o700, exist_ok=True)
+        for n in names:
+            shutil.copy2(os.path.join(src, n), os.path.join(self.dir, n))
+            os.chmod(os.path.join(self.dir, n), 0o600)
+        return self.key_id()
+
     def status(self, shipped_pubkey: str | None = None) -> dict:
         if not self.exists():
             return {"present": False, "encrypted": False, "key_id": "", "matches_shipped": False}

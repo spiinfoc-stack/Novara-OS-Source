@@ -31,6 +31,8 @@ jobs:
         run: python3 -I -m unittest discover -s tests/unit -v 2>&1 | tee tests-unit.log
       - name: UI smoke test (offscreen Qt)
         run: python3 tests/ui-smoke.py 2>&1 | tee tests-ui.log
+      - name: Publisher GUI test (real clicks on the real window, local simulated repository)
+        run: QT_QPA_PLATFORM=offscreen python3 tests/publisher-gui-test.py tres-shots 2>&1 | tee tests-publisher-gui.log
       - name: Shellcheck (errors only)
         run: shellcheck -S error build/*.sh build/lib/*.sh tests/*.sh tests/vm/*.sh server/*.sh overlay/usr/bin/novara-first-login 2>&1 | tee tests-shellcheck.log
       - name: Render branding (SVG -> PNG)
@@ -43,6 +45,7 @@ jobs:
         run: |
           set -e
           mkdir -p tres && cp -f tests-*.log tres/ 2>/dev/null || true
+          cp -f tres-shots/*.png tres/ 2>/dev/null || true
           cd tres
           git init -q -b ci-logs-tests
           git config user.name "github-actions"
@@ -155,6 +158,14 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends python3-cryptography >/dev/null
           bash tests/vm/make_ota_fixture.sh tests/vm/ota-fixture
+      - name: Publisher GUI test with REAL upload to GitHub (throwaway key, test release deleted afterwards)
+        id: publishergh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y --no-install-recommends python3-pyqt5 >/dev/null
+          mkdir -p logs
+          QT_QPA_PLATFORM=offscreen python3 tests/publisher-gui-test.py logs/publisher-gh --gh 2>&1 | tee publisher-gh-test.log
       - name: Install test in QEMU (full installation, reboot, first login)
         id: install
         if: (steps.build.outcome == 'success' || steps.build.outcome == 'skipped') && !contains(github.event.head_commit.message, '[boot-only]')
@@ -187,6 +198,7 @@ jobs:
           for f in logs/boot-early-*.ppm; do [ -f "$f" ] && convert "$f" -resize 960x "results/$(basename "${f%.ppm}").png"; done
           for f in logs/install-manual/*.png logs/install-manual/*.md logs/install-manual/*.json logs/install-manual/*.log; do [ -f "$f" ] && cp "$f" "results/manual-$(basename $f)"; done; cp -f install-manual-test.log results/ 2>/dev/null || true
           cp -f logs/scenarios/*.png logs/scenarios/*.md scenarios-test.log results/ 2>/dev/null || true
+          for f in logs/publisher-gh/*.png; do [ -f "$f" ] && cp "$f" "results/gh-$(basename $f)"; done; cp -f publisher-gh-test.log results/ 2>/dev/null || true
           mkdir -p results/live-logs && cp -rf logs/install/live-logs/. results/live-logs/ 2>/dev/null || true
           ls -la dist 2>/dev/null > results/dist-listing.txt || true
           cp -f dist/*.sha256 results/ 2>/dev/null || true
@@ -272,35 +284,3 @@ jobs:
           df -h / >> /tmp/pl/publish.log 2>&1 || true
           cd /tmp/pl && git init -q -b ci-publish && git config user.name gha && git config user.email a@b.c
           git add -A && git commit -qm "publish log ${GITHUB_SHA}" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-publish
-      - name: Publish signed OTA update (Novara Update)
-        if: github.ref == 'refs/heads/main' && steps.boot.outcome == 'success' && steps.install.outcome == 'success' && steps.install_manual.outcome == 'success' && steps.scenarios.outcome == 'success' && contains(github.event.head_commit.message, '[publish]')
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NOVARA_UPDATE_SIGNING_KEY: ${{ secrets.NOVARA_UPDATE_SIGNING_KEY }}
-          NOVARA_UPDATE_ENC_KEY: ${{ secrets.NOVARA_UPDATE_ENC_KEY }}
-        run: |
-          set -e
-          TAG="belgrade-1.0-beta-${GITHUB_SHA::7}"
-          if [ -z "${NOVARA_UPDATE_SIGNING_KEY}" ]; then
-            echo "::warning::Secret NOVARA_UPDATE_SIGNING_KEY absent : AUCUNE mise à jour OTA publiée (jamais de mise à jour non signée)."
-            echo "ota=skipped-no-key" >> results/ota-status.txt || true
-            exit 0
-          fi
-          python3 tools/gen_build_info.py /tmp/bi.json
-          B=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['build'])")
-          C=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['commit'])")
-          D=$(python3 -c "import json;print(json.load(open('/tmp/bi.json'))['date'])")
-          if [ -n "${NOVARA_UPDATE_ENC_KEY:-}" ]; then
-            printf '%s\n' "${NOVARA_UPDATE_ENC_KEY}" > /tmp/ota-enc.key
-            python3 tools/make_update.py "$B" "$C" "$D" ota --enc-key-file /tmp/ota-enc.key
-            rm -f /tmp/ota-enc.key
-          else
-            python3 tools/make_update.py "$B" "$C" "$D" ota
-          fi
-          printf '%s\n' "${NOVARA_UPDATE_SIGNING_KEY}" > /tmp/ota-key.pem && chmod 600 /tmp/ota-key.pem
-          openssl pkeyutl -sign -inkey /tmp/ota-key.pem -rawin -in "ota/novara-update-b${B}.manifest.json" -out "ota/novara-update-b${B}.manifest.json.sig"
-          rm -f /tmp/ota-key.pem
-          # contre-vérification avec la clé publique livrée dans l'ISO avant publication
-          openssl pkeyutl -verify -pubin -inkey overlay/usr/share/novara/update-pubkey.pem -rawin -in "ota/novara-update-b${B}.manifest.json" -sigfile "ota/novara-update-b${B}.manifest.json.sig"
-          gh release upload "$TAG" "ota/novara-update-b${B}.tar.gz" "ota/novara-update-b${B}.manifest.json" "ota/novara-update-b${B}.manifest.json.sig"
-          echo "OTA build ${B} publié sur ${TAG}"

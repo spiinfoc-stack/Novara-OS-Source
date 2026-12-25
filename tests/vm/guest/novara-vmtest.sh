@@ -372,6 +372,11 @@ if [ -x "$SRV/install-server-edition.sh" ]; then
   chk server-history-recorded bash -c 'test "$(grep -c published /var/lib/novara-server/history.jsonl)" = 1'
   chk server-publish-downgrade-refused bash -c "! (echo 'phrase-secrete-vm-test-1' | runuser -u $USER_NAME -- novara-publisher-cli publish /tmp/pubspec.json --yes --uploader dir:/tmp/ghsim) && test \"\$(ls /tmp/ghsim | wc -l)\" = 1"
   chk server-client-verifies-publication python3 /usr/local/lib/novara-vmtest/server-client-check.py /tmp/ghsim/belgrade-b9999999 9999999 /var/lib/novara-server/keys/signing-pub.pem /usr/share/novara/update-pubkey.pem
+  U bash -c 'nohup novara-publisher >/tmp/pub-gui.log 2>&1 &'
+  sleep 10
+  chk server-gui-window-running pgrep -u "$USER_NAME" -f "/usr/bin/novara-publisher"
+  shot guest-publisher 4
+  pkill -u "$USER_NAME" -f "/usr/bin/novara-publisher" || true
   # retour à l'édition Desktop (la VM jetable ne doit pas rester en Server pour la suite)
   rm -f /usr/bin/novara-publisher /usr/bin/novara-publisher-cli /usr/share/applications/novara-publisher.desktop /usr/lib/python3/dist-packages/novara/publisher_ui.py /etc/novara/edition
   rm -rf /var/lib/novara-server /tmp/pubsrc /tmp/ghsim /tmp/pubspec.json

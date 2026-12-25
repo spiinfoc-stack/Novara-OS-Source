@@ -84,8 +84,8 @@ Légende identique. « Unitaire » = test exécuté localement (105 tests) ; « 
 | Canaux BETA / STABLE / SECURITY (publication et client) | 🟡 | Unitaire (règles, filtrage des publications, refus à l'installation) ; test VM de bout en bout en CI |
 | Rotation et révocation de clés, anti-rejeu, expiration, édition ciblée | 🟡 | Unitaire (10 tests) ; **pas de rotation réellement exercée sur un parc** |
 | Noyau du Publisher (13 étapes, tout ou rien, clé chiffrée, historique) | 🟡 | Unitaire (18 tests) + bloc VM `server-*` en CI |
-| Interface Novara Update Publisher | 🟡 | Écrite ; **jamais ouverte** (pas de PyQt5 local) ; ne tourne que sur l'édition Server |
-| Envoi réel vers GitHub depuis le Server | ❌ | `gh` non testé (pas de jeton ici) ; le dépôt simulé est testé |
+| Interface Novara Update Publisher | 🟡 | Test de clics réels (CI) + capture VM ; en attente du run |
+| Envoi réel vers GitHub depuis le Server | 🟡 | Test CI avec le jeton du dépôt (publication de test supprimée) ; en attente du run ; jamais fait depuis la machine Server réelle |
 | Clé de signature non exportable / jeton matériel | ❌ | Non garanti sans matériel ; chiffrement par phrase secrète seulement |
 | Édition Server installable (`server/install-server-edition.sh`) | 🟡 | Bloc VM en CI ; jamais essayée sur machine réelle |
 | Chiffrement par destinataire (vraie confidentialité) | ❌ | Non implémenté ; la clé AES commune n'est pas un secret (`docs/SECURITY.md`) |

@@ -955,6 +955,38 @@ class PublisherTests(unittest.TestCase):
         return self.pc.publish(spec, self.keys, self.PASS, self.up, self.hist, lambda s: self.fail("pas de confirmation en essai à blanc"),
                                edition_name="server", dry_run=True)
 
+    def test_backup_restore_recovery_procedure(self):
+        bk = os.path.join(self.tmp, "usb")
+        self.keys.backup(bk)
+        fresh = self.pc.KeyStore(os.path.join(self.tmp, "newmachine"))
+        self.assertEqual(fresh.restore(bk), self.keys.key_id())
+        self.assertEqual(oct(os.stat(fresh.priv).st_mode & 0o777), "0o600")
+        pub = os.path.join(self.tmp, "p.pem")
+        open(pub, "w").write(self.keys.public_pem())
+        self.assertTrue(ota_core.verify_signature(b"m", fresh.sign(b"m", self.PASS), pub))     # la clé restaurée signe comme l'originale
+        with self.assertRaisesRegex(ValueError, "existe déjà"):
+            fresh.restore(bk)                                                                  # jamais d'écrasement
+        open(os.path.join(bk, "signing-pub.pem"), "a").write("x")
+        with self.assertRaisesRegex(ValueError, "corrompue"):
+            self.pc.KeyStore(os.path.join(self.tmp, "m2")).restore(bk)
+        with self.assertRaisesRegex(ValueError, "illisible"):
+            self.pc.KeyStore(os.path.join(self.tmp, "m3")).restore(os.path.join(self.tmp, "vide"))
+
+    def test_restore_refuses_unencrypted_backup(self):
+        bk = os.path.join(self.tmp, "clair")
+        os.makedirs(bk)
+        subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", os.path.join(bk, "signing-key.enc.pem")], check=True, capture_output=True)
+        subprocess.run(["openssl", "pkey", "-in", os.path.join(bk, "signing-key.enc.pem"), "-pubout", "-out", os.path.join(bk, "signing-pub.pem")], check=True, capture_output=True)
+        import hashlib
+        open(os.path.join(bk, "SHA256SUMS"), "w").write("".join(f"{hashlib.sha256(open(os.path.join(bk, n), 'rb').read()).hexdigest()}  {n}\n" for n in ("signing-key.enc.pem", "signing-pub.pem")))
+        with self.assertRaisesRegex(ValueError, "pas chiffrée"):
+            self.pc.KeyStore(os.path.join(self.tmp, "m4")).restore(bk)
+
+    def test_ci_never_holds_the_signing_key(self):
+        wf = open(os.path.join(REPO, ".github/workflows/build-iso.yml"), encoding="utf-8").read()
+        self.assertNotIn("UPDATE_SIGNING_KEY", wf)
+        self.assertNotIn("Publish signed OTA", wf)
+
     def test_history_summary(self):
         self.assertEqual(self.hist.summary(), {"count": 0, "failed": 0, "last_build": 0, "last_version": "", "last_channel": ""})
         self.run_pub(self.spec())

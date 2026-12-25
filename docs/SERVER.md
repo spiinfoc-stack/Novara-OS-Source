@@ -9,7 +9,8 @@
 2. Cloner le dépôt, puis : `sudo server/install-server-edition.sh <compte-administrateur>` (le compte doit être dans le groupe `sudo`).
 3. Se connecter à GitHub : `gh auth login` (compte propriétaire du dépôt).
 4. Créer la clé : `novara-publisher-cli keygen` (phrase secrète de 12 caractères minimum). Sauvegarder : `novara-publisher-cli backup /media/…`.
-5. Pour que les ordinateurs Desktop acceptent cette clé : voir « Rotation » dans `docs/SECURITY.md` (ajout de la clé publique du Server comme clé de confiance par une mise à jour signée par la clé actuelle), ou la placer dans l'ISO suivante.
+5. Pour que les ordinateurs Desktop acceptent cette clé : `novara-publisher-cli pubkey` et remplacer `overlay/usr/share/novara/update-pubkey.pem` pour la prochaine ISO ; migration des systèmes existants : `docs/UPDATE.md`.
+6. **Récupération** : `novara-publisher-cli restore <dossier-de-sauvegarde>` sur une machine neuve (vérifie les sommes, exige une clé chiffrée, n'écrase jamais) ; la phrase secrète reste indispensable. Si la sauvegarde ET la phrase sont perdues : rotation par une clé de secours, sinon réinstallation.
 
 Ce que fait le script : copie `usr/` et `etc/` du dossier `server/`, crée `/var/lib/novara-server` (0700) et écrit `/etc/novara/edition` = `server`. Il ne crée aucune clé et ne contient aucun secret.
 

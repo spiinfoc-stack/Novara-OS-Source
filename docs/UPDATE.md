@@ -1,6 +1,6 @@
 # Novara Update (OTA) — mises à jour sans réinstallation
 
-**Statut** : application, retour arrière, refus d'un lot falsifié, conservation des données et chiffrement AES-256-GCM **vérifiés dans une VM installée** (run CI du 24/12/2026, clés jetables). Canaux, rotation/révocation de clés, anti-rejeu et éditions : testés unitairement, test VM en attente. **Aucune mise à jour réelle n'a encore été publiée** : les secrets GitHub `NOVARA_UPDATE_SIGNING_KEY` et `NOVARA_UPDATE_ENC_KEY` doivent d'abord être ajoutés.
+**Statut** : application, retour arrière, refus d'un lot falsifié, conservation des données et chiffrement AES-256-GCM **vérifiés dans une VM installée** (run CI du 24/12/2026, clés jetables). Canaux, rotation/révocation de clés, anti-rejeu et éditions : testés unitairement, test VM en attente. **Aucune mise à jour réelle n'a encore été publiée** : elle ne pourra l'être qu'après création de la clé sur le Server (voir ci-dessous).
 
 ## Fonctionnement
 1. Chaque push sur `main` dont **tous** les tests CI réussissent publie l'ISO (pré-version `belgrade-1.0-beta-<sha7>`) **et** trois fichiers : `novara-update-b<N>.tar.gz`, `.manifest.json`, `.manifest.json.sig`.
@@ -14,8 +14,13 @@
 ## Ce que l'OTA ne change pas (nécessite l'ISO)
 Paquets Debian, noyau, Calamares, thème Plasma `org.novara.desktop` généré au build, `/etc/skel`, `/etc/sddm.conf.d`. Si une version l'exige, le manifeste porte `min_base_build` et l'application demande de réinstaller.
 
-## Mise en place indispensable (une seule fois)
-La clé privée de signature n'est **pas** dans le dépôt. Ajouter les secrets GitHub **`NOVARA_UPDATE_SIGNING_KEY`** et **`NOVARA_UPDATE_ENC_KEY`** (64 caractères hexa, chiffrement AES-256-GCM ; **pas un secret contre un détenteur d'ISO**, voir `docs/SECURITY.md`). Signature :  (contenu PEM de la clé privée Ed25519 dont la partie publique est `overlay/usr/share/novara/update-pubkey.pem`). Sans ce secret, la CI **ne publie aucune mise à jour OTA** (jamais de mise à jour non signée) et l'ISO continue d'être publiée normalement.
+## Qui signe, et où (décision du 25/12/2026)
+**La CI ne signe plus rien et ne publie plus d'OTA.** Elle construit, teste et publie l'ISO ; elle ne possède aucune clé de signature (le secret `NOVARA_UPDATE_SIGNING_KEY` n'est plus utilisé et doit être supprimé des secrets GitHub s'il y a été ajouté). Les mises à jour sont signées **localement** sur l'ordinateur Novara OS Server avec Novara Update Publisher, puis seuls les fichiers et signatures sont envoyés à GitHub (`docs/SERVER.md`, `docs/PUBLISHER.md`).
+
+**Clé de confiance des ISO.** Les ISO contiennent la clé publique `overlay/usr/share/novara/update-pubkey.pem`. Aujourd'hui c'est une clé générée dans l'environnement de développement de Claude puis envoyée par la conversation : **elle doit être considérée comme non fiable**. Procédure :
+1. Sur le Server : `novara-publisher-cli keygen`, puis `novara-publisher-cli pubkey > update-pubkey.pem` ; remplacer le fichier du dépôt par celui-ci → toutes les **nouvelles** ISO font confiance à la clé du Server.
+2. Ordinateurs déjà installés avec une ancienne ISO : ils ne font confiance qu'à l'ancienne clé. Migration en une fois : signer avec l'ancienne clé (détenue par vous) un lot dont le manifeste contient `new_trusted_keys` (clé du Server) et `revoke_keys` (ancienne clé), puis détruire l'ancienne clé. Sans cette étape, ces systèmes ne peuvent pas recevoir les publications du Server et il faut réinstaller.
+3. Le secret `NOVARA_UPDATE_ENC_KEY` reste facultatif : la clé AES commune n'est pas un secret (`docs/SECURITY.md`).
 
 ## Limites
 Non testé : application réelle d'une mise à jour publiée sur une installation, redémarrage de plasmashell après mise à jour, canaux « security ». Les fichiers Python déjà chargés ne changent qu'après réouverture des applications.

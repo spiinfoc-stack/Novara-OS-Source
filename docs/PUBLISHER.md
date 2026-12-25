@@ -1,6 +1,6 @@
 # Novara Update Publisher
 
-**Statut : noyau et pipeline testés unitairement (18 tests : publication complète puis installation par le code client, tous les refus). Interface PyQt5 : écrite, non ouverte localement (pas de PyQt5 dans l'environnement de développement), couverte par la CI uniquement via les tests de l'installation. Envoi réel vers GitHub (`gh`) : non testé.**
+**Statut : noyau et pipeline testés unitairement (20 tests). Interface PyQt5 : test automatique par de vrais clics (`tests/publisher-gui-test.py`, fenêtre réelle hors écran) et capture dans la VM installée, en CI. Envoi réel vers GitHub : test CI avec le jeton du dépôt (publication de test signée par une clé jetable, relue puis supprimée). Résultats : voir le rapport de test ; rien n'est présumé acquis avant le run.**
 
 Disponible uniquement sur l'édition Server (`docs/SERVER.md`).
 

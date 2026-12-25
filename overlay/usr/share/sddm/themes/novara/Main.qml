@@ -76,63 +76,6 @@ Rectangle {
     }
 
 
-    // --- Cartes en verre (écran d'accueil) : calendrier du mois et horloges du monde ---
-    Rectangle {
-        id: calCard
-        opacity: 0
-        Component.onCompleted: opacity = 1
-        Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
-        visible: !root.unlockStage
-        x: 40; y: root.height * 0.30; width: 230; height: 210; radius: 18
-        color: "#26ffffff"; border.color: "#30ffffff"; border.width: 1
-        property date now: new Date()
-        property int first: (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7
-        property int days: new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
-        Text { x: 14; y: 10; color: "white"; font.pixelSize: 14; font.weight: Font.DemiBold; text: Qt.formatDate(calCard.now, "MMMM yyyy") }
-        Grid {
-            x: 12; y: 40; columns: 7; spacing: 0
-            Repeater {
-                model: 7 + calCard.first + calCard.days
-                delegate: Rectangle {
-                    width: 29; height: 24; radius: 12
-                    property int d: index - 7 - calCard.first + 1
-                    color: index >= 7 && d === calCard.now.getDate() ? root.accent : "transparent"
-                    Text {
-                        anchors.centerIn: parent; font.pixelSize: 11; color: index < 7 ? "#b0ffffff" : "white"
-                        text: index < 7 ? ["L","M","M","J","V","S","D"][index] : (d >= 1 ? d : "")
-                    }
-                }
-            }
-        }
-    }
-    Rectangle {
-        id: worldCard
-        opacity: 0
-        Component.onCompleted: opacity = 1
-        Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
-        visible: !root.unlockStage
-        x: root.width - 270; y: root.height * 0.30; width: 230; height: 118; radius: 18
-        color: "#26ffffff"; border.color: "#30ffffff"; border.width: 1
-        function at(off) {
-            var d = new Date(), t = new Date(d.getTime() + d.getTimezoneOffset() * 60000 + off * 3600000)
-            return Qt.formatTime(t, "HH:mm")
-        }
-        property string tick: ""
-        Timer { interval: 20000; running: true; repeat: true; triggeredOnStart: true; onTriggered: worldCard.tick = Qt.formatTime(new Date(), "HH:mm") }
-        Column {
-            x: 16; y: 12; spacing: 8
-            Text { text: "Horloges du monde"; color: "#b0ffffff"; font.pixelSize: 12 }
-            Repeater {
-                model: [ { n: "Paris", o: 1 }, { n: "New York", o: -5 }, { n: "Tokyo", o: 9 } ]
-                delegate: Row {
-                    spacing: 0
-                    Text { width: 130; text: modelData.n; color: "white"; font.pixelSize: 13 }
-                    Text { text: worldCard.tick.length > 0 ? worldCard.at(modelData.o) : ""; color: "white"; font.pixelSize: 13 }
-                }
-            }
-        }
-    }
-
     // --- Saisie ---
     Column {
         id: loginBlock

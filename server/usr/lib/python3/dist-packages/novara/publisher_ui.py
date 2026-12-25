@@ -42,6 +42,7 @@ class Publisher(Base):
     def __init__(self):
         super().__init__(_("Novara Update Publisher"), (960, 720))
         self.keys, self.hist = pc.KeyStore(), pc.History()
+        self.uploader_factory = pc.GhUploader
         self.bridge = Bridge()
         self.bridge.step.connect(self.on_step)
         self.bridge.ask.connect(self.on_ask)
@@ -205,7 +206,7 @@ class Publisher(Base):
 
         def work():
             try:
-                res = pc.publish(spec, self.keys, pw, pc.GhUploader(), self.hist, self.bridge.confirm_from_worker,
+                res = pc.publish(spec, self.keys, pw, self.uploader_factory(), self.hist, self.bridge.confirm_from_worker,
                                  lambda i, n, s: self.bridge.step.emit(i, n, s), dry_run=dry)
                 self.bridge.finished.emit(res)
             except Exception as exc:
