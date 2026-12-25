@@ -55,7 +55,9 @@ if [[ -n "${kver}" ]] && mkinitramfs -o /initrd.novara "${kver}"; then
   lsinitramfs /initrd.novara > /tmp/initrd.list 2>/dev/null || true
   ok=1
   for needle in 'scripts/casper' 'isofs' 'squashfs' 'overlay' 'sr_mod' 'usr/share/plymouth/themes/novara'; do
-    if grep -q "${needle}" /tmp/initrd.list; then echo "  initrd contient : ${needle}"; else echo "  initrd MANQUE : ${needle}"; ok=0; fi
+    if grep -q "${needle}" /tmp/initrd.list; then echo "  initrd contient : ${needle}"
+    elif [[ "${needle}" != */* ]] && grep -q -E "(^|/)${needle}\.ko" "/lib/modules/${kver}/modules.builtin" 2>/dev/null; then echo "  noyau (intégré, pas besoin dans l'initrd) : ${needle}"
+    else echo "  initrd MANQUE : ${needle}"; ok=0; fi
   done
   if (( ! ok )); then
     echo "ERREUR : initrd Novara incomplet : le démarrage afficherait encore Kubuntu. Build interrompu." >&2
