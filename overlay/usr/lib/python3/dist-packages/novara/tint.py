@@ -52,6 +52,25 @@ def pixels_of(path: str, size: int = 48) -> list[tuple[int, int, int]]:
             return []
 
 
+PANEL_BASE = "/usr/share/plasma/desktoptheme/novara"
+
+
+def write_panel_theme(color_hex: str, name: str, root: str | None = None, base: str = PANEL_BASE) -> str:
+    """Thème Plasma utilisateur « capsules » avec la couleur de fond explicite (déterministe, sans dépendre de la substitution
+    de feuille de style de Plasma). Retourne le dossier créé."""
+    root = root or os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "plasma", "desktoptheme")
+    d = os.path.join(root, name)
+    os.makedirs(os.path.join(d, "widgets"), exist_ok=True)
+    svg = open(os.path.join(base, "widgets", "panel-background.svg"), encoding="utf-8").read()
+    svg = svg.replace('class="ColorScheme-Background" fill="currentColor"', f'fill="{color_hex}"')
+    with open(os.path.join(d, "widgets", "panel-background.svg"), "w", encoding="utf-8") as fh:
+        fh.write(svg)
+    with open(os.path.join(d, "metadata.desktop"), "w", encoding="utf-8") as fh:
+        fh.write(f"[Desktop Entry]\nName={name}\nComment=Capsules teintées par le fond d'écran\nX-KDE-PluginInfo-Author=Novara Développement Team\n"
+                 f"X-KDE-PluginInfo-Name={name}\nX-KDE-PluginInfo-Version=1.0\nX-KDE-PluginInfo-License=GPL\n\n[Settings]\nFallbackTheme=novara\n")
+    return d
+
+
 def apply_from_wallpaper(path: str, base: str | None = None) -> list[Result]:
     """Génère le schéma « Novara-Adaptive » depuis le fond d'écran et l'applique."""
     if not os.path.exists(path):
@@ -66,4 +85,13 @@ def apply_from_wallpaper(path: str, base: str | None = None) -> list[Result]:
         p = themes.write_scheme(key, base)
     except OSError as exc:
         return [Result(False, 1, "", str(exc))]
-    return [run(["plasma-apply-colorscheme", themes.scheme_name(key)]), Result(True, 0, p, "")]
+    res = [run(["plasma-apply-colorscheme", themes.scheme_name(key)]), Result(True, 0, p, "")]
+    # barre : thème Plasma teinté ; on alterne deux noms pour forcer le rechargement
+    curt = run(["kreadconfig5", "--file", "plasmarc", "--group", "Theme", "--key", "name"]).stdout.strip()
+    tname = "novara-tint-b" if curt == "novara-tint-a" else "novara-tint-a"
+    try:
+        write_panel_theme(pal["bg"], tname)
+        res.append(run(["kwriteconfig5", "--file", "plasmarc", "--group", "Theme", "--key", "name", tname]))
+    except OSError as exc:
+        res.append(Result(False, 1, "", str(exc)))
+    return res

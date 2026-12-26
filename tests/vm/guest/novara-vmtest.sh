@@ -149,6 +149,7 @@ U python3 -c "
 from novara import themes, settings
 c = settings.load(); c['theme'] = 'burgundy'; settings.save(c); themes.apply_theme('burgundy')"
 
+pkill -u "$USER_NAME" -f '/usr/bin/novara-' 2>/dev/null; sleep 3
 echo "=====TEINTE ADAPTATIVE DE LA BARRE (vrai fond d'écran, vraie barre)====="
 for hue in red:'#d01030':'#400010' blue:'#1040d0':'#001040' green:'#10b050':'#002010'; do
   IFS=: read -r nm c1 c2 <<< "$hue"
@@ -171,6 +172,9 @@ assert all(x.ok for x in r), [x.error for x in r]"
     blue)  chk tint-blue-dominant  bash -c "IFS=, read -r r g b <<< '$BGW'; [ \$b -gt \$r ] && [ \$b -gt \$g ]";;
     green) chk tint-green-dominant bash -c "IFS=, read -r r g b <<< '$BGW'; [ \$g -gt \$r ] && [ \$g -gt \$b ]";;
   esac
+  PT="$(U kreadconfig5 --file plasmarc --group Theme --key name)"
+  echo "NOTE tint-$nm thème de barre=$PT fond-svg=$(grep -o 'fill="#[0-9a-f]*"' /home/$USER_NAME/.local/share/plasma/desktoptheme/$PT/widgets/panel-background.svg 2>/dev/null | head -1)"
+  chk "tint-panel-theme-$nm" bash -c "case '$PT' in novara-tint-*) test -s /home/$USER_NAME/.local/share/plasma/desktoptheme/$PT/widgets/panel-background.svg;; *) exit 1;; esac"
   eval "TINT_$nm=\"\$BGW\""
   shot "tint-barre-$nm" 8
 done

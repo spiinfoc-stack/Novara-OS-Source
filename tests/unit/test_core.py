@@ -516,6 +516,13 @@ class Phase3Tests(unittest.TestCase):
         self.assertEqual(len(applied), 3)
         self.assertNotEqual(applied[0], applied[1]); self.assertNotEqual(applied[1], applied[2])
 
+    def test_panel_theme_written_with_explicit_colour(self):
+        d = tempfile.mkdtemp(); self.addCleanup(_shutil.rmtree, d, True)
+        out = tint.write_panel_theme("#0a0e1a", "novara-tint-a", d, os.path.join(REPO, "overlay/usr/share/plasma/desktoptheme/novara"))
+        svg = open(os.path.join(out, "widgets/panel-background.svg")).read()
+        self.assertIn('fill="#0a0e1a"', svg); self.assertNotIn("currentColor", svg)
+        self.assertIn("FallbackTheme=novara", open(os.path.join(out, "metadata.desktop")).read())
+
     def test_polkit_debug_policy(self):
         import xml.dom.minidom
         d = xml.dom.minidom.parse(os.path.join(REPO, "overlay/usr/share/polkit-1/actions/org.novara.debug.policy"))
