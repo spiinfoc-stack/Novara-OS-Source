@@ -1,0 +1,5 @@
+total 5163044
+drwxr-xr-x  2 root   root         4096 Dec 26 20:43 .
+drwxr-xr-x 17 runner runner       4096 Dec 26 21:30 ..
+-rw-r--r--  1 root   root   5286940672 Dec 26 20:43 Novara-OS-Belgrade-amd64.iso
+-rw-r--r--  1 root   root           95 Dec 26 20:43 Novara-OS-Belgrade-amd64.iso.sha256

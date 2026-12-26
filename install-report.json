@@ -1,0 +1,1232 @@
+{
+  "steps": [
+    [
+      "page « Bienvenue » atteinte (démarrage direct sur l'installateur Novara)",
+      true,
+      "page détectée : Bienvenue"
+    ],
+    [
+      "page « Emplacement » atteinte (navigation)",
+      true,
+      "page détectée : Emplacement"
+    ],
+    [
+      "page « Clavier » atteinte (navigation)",
+      true,
+      "page détectée : Clavier"
+    ],
+    [
+      "page « Partitions » atteinte (navigation)",
+      true,
+      "page détectée : Partitions"
+    ],
+    [
+      "page « Utilisateurs » atteinte (partitionnement accepté)",
+      true,
+      "page détectée : Utilisateurs"
+    ],
+    [
+      "page « Résumé » atteinte (compte utilisateur accepté)",
+      true,
+      "page détectée : Résumé"
+    ],
+    [
+      "page « Installer » atteinte (installation lancée)",
+      true,
+      "page détectée : Installer"
+    ],
+    [
+      "installation terminée et redémarrage demandé (QEMU quitte)",
+      true,
+      "575 s"
+    ],
+    [
+      "disque installé démarre sans l'ISO (captures prises)",
+      true,
+      "271 s"
+    ],
+    [
+      "tests fonctionnels dans la VM terminés (216 contrôles)",
+      true,
+      ""
+    ]
+  ],
+  "start": "2026-12-26 21:00:25",
+  "checks": [
+    {
+      "name": "partition EFI (vfat) créée",
+      "ok": true,
+      "detail": "/dev/loop0p1"
+    },
+    {
+      "name": "partition racine Linux créée",
+      "ok": true,
+      "detail": "/dev/loop0p2"
+    },
+    {
+      "name": "os-release = Novara OS Belgrade",
+      "ok": true,
+      "detail": "PRETTY_NAME=\"Novara OS Belgrade 1.0\""
+    },
+    {
+      "name": "utilisateur « testnovara » créé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mot de passe haché (jamais en clair)",
+      "ok": true,
+      "detail": "hash $y$/$6$ attendu"
+    },
+    {
+      "name": "pas de compte root avec mot de passe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "« testnovara » dans le groupe sudo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fstab présent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UFW activé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "thème SDDM Novara configuré",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "paquet Python novara installé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "installateur retiré du système installé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "GRUB_DISTRIBUTOR Novara",
+      "ok": true,
+      "detail": "GRUB_DISTRIBUTOR='Novara OS'"
+    },
+    {
+      "name": "grub.cfg contient l'entrée Novara OS",
+      "ok": true,
+      "detail": "menuentry 'Novara OS GNU/Linux' --class novara --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple-02e939b6-e262-48d8-8e8b-ff325964da1c' { | menuentry \"Memory test (memtest8"
+    },
+    {
+      "name": "noyau installé dans /boot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nom de machine défini",
+      "ok": true,
+      "detail": "test-standardpc"
+    },
+    {
+      "name": "dossier personnel créé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "première session Plasma exécutée (config Novara du premier login)",
+      "ok": true,
+      "detail": "créé par novara-first-login"
+    },
+    {
+      "name": "chargeur EFI installé (grubx64/shimx64)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "session-plasma",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "os-release",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "credits-novara",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no-kubuntu-in-visible-menus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "os-release-not-kubuntu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand-grub-menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand-etc-issue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand-etc-issue-novara",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand-plymouth-theme-novara",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand-start-menu-clean",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand-legal-notice-present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "systemd-no-failed-units",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ufw-active",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "apparmor-enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "polkit-policy-installed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "polkit-action-known",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "helper-installed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "helper-refuse-user-sans-pkexec",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "helper-rejette-arguments",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "helper-ufw-status-root",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unattended-upgrades-enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sysctl-novara",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "apport-whoopsie-off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zram-or-swap",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "locale-fr-en",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nm-running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "network-ip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dns-resolves",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "http-ubuntu-archive",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sysinfo-nmcli",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio-device",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pipewire-running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wireplumber-status",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "volume-control",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "volume-readback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mute-toggle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "apt-update",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "updater-core",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "apt-sources-ubuntu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unattended-dry-run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notificationd-running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dbus-service-introspect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notify-info",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notify-normal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notify-success",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notify-warning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notify-urgent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notify-critical",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "history-has-4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dnd-masks-normal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-burgundy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-burgundy-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-red",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-red-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-orange",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-orange-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-purple",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-purple-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-blue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-blue-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-green",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-green-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-light",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-light-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-dark",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-dark-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-glass",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "theme-glass-appliqué",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wallpaper-files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-apply-red",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-red-dominant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-panel-theme-red",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-apply-blue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-blue-dominant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-panel-theme-blue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-apply-green",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-green-dominant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-panel-theme-green",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tint-schemes-differ",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "panel-svg-follows-scheme",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "i18n-fr",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-settings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-about",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "window-mapped-menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-quick",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "window-mapped-quick",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-control-center",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-security",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-monitor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-notifications",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-devtools",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-debug",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-users",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-recovery",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-updater",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-sysinfo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app-welcome",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "security-collect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recovery-backup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "files-list-home",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "users-parse",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "devtools-journal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "services-list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile-performance-config",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "laf-novara-installed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "laf-no-kde-credit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "laf-selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "discover-hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sddm-real-users-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sddm-theme-files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "photo-set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "photo-files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "photo-refuses-non-png",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "photo-refuses-system-user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "display-name-set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "display-name-refuses-colon",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "photo-remove",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "debug-no-default-pin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "debug-verify-unset",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "debug-pin-set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "debug-verify-ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "debug-verify-wrong",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "debug-pin-refuses-short",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notify-timed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile-performance",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile-economy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile-balanced",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hwdetect-run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "taskbar-apply",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "taskbar-two-capsules",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "taskbar-has-tasks-tray-clock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "taskbar-has-launcher",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "launcher-plasmoid-installed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lock-greeter-running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "anim-effects-enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sound-player-present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-build-info",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-pubkey-shipped",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-refuses-garbage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-refuses-unsigned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-check-api-or-network-unavailable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-cryptography-available",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-product-key-refuses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-tampered-refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-apply",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-build-updated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-marker-present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-apps-still-import",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-user-data-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-rollback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-rollback-build-restored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-rollback-marker-removed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-user-data-kept-after-rollback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ota-e2e-product-key-restored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "secrets-no-signing-private-key",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "secrets-enc-key-root-only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "secrets-no-debug-pin-in-system",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-desktop-has-no-publisher",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-cli-refused-on-desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-install",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-edition-file",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-keydir-private",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-keygen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-key-encrypted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-key-mode-600",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-key-not-the-product-key",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-publish-wrong-passphrase",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-publish-dry-run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-publish",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-publish-assets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-history-recorded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-publish-downgrade-refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-client-verifies-publication",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-gui-window-running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server-cleanup-back-to-desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "installer-no-kde-ubuntu-in-slides",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-daemon-restarted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-count-zero-state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-dbus-count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-held-while-menu-open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-released-after-menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-held-while-quick-open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-released-after-quick",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-count-after-popups",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-auto-dismissed-after-20s",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-kept-in-history-after-20s",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-send-info",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-send-normal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-send-success",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-send-warning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-send-urgent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-send-critical",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-count-8",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-no-duplicate-count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-duplicate-counter-x2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-toast-windows-visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-persist-across-daemon-restart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-single-toast-before-click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-bar-click-closes-toast",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-bar-click-keeps-history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-timed-appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-timed-disappears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-timed-kept-in-history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-sound-files-and-player",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-sound-off-setting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-ui-behaviour",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-count-zero-after-clear",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "session-plasma",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notificationd-running-after-reboot",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-persist-count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-persist-titles",
+      "ok": false,
+      "detail": "Traceback (most recent call last):   File \"<string>\", line 5, in <module> AssertionError: (['Mise à jour', 'Sécurité', 'Doublon'], ['Mise à jour', 'Sécurité', 'Doublon\\n'])"
+    },
+    {
+      "name": "notif-persist-dedup-kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notif-state-regenerated-after-reboot",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

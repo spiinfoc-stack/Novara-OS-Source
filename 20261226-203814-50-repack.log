@@ -1,0 +1,26 @@
+[20:40:30] Manifest et taille
+[20:40:31] Initrd : ajout du thème Plymouth Novara (archive cpio concaténée)
+[20:40:31] initrd : 87M d'origine + 44K Novara
+[20:40:31] Compression du système (zstd) : plusieurs minutes
+	syslog (102)
+	mail (8)
+[20:42:42] Marque Novara dans les menus de démarrage
+[20:42:42] Menu GRUB Novara
+[20:42:42] Somme md5 du contenu
+[20:42:49] Reconstruction de l'ISO (réutilise les paramètres de démarrage de l'ISO d'origine)
+xorriso : UPDATE :  59.62% done, estimate finish Sat Dec 26 20:43:05 2026
+xorriso : UPDATE :  63.43% done, estimate finish Sat Dec 26 20:43:05 2026
+xorriso : UPDATE :  67.37% done, estimate finish Sat Dec 26 20:43:06 2026
+xorriso : UPDATE :  71.35% done, estimate finish Sat Dec 26 20:43:08 2026
+xorriso : UPDATE :  75.16% done, estimate finish Sat Dec 26 20:43:08 2026
+xorriso : UPDATE :  79.16% done, estimate finish Sat Dec 26 20:43:08 2026
+xorriso : UPDATE :  83.04% done, estimate finish Sat Dec 26 20:43:08 2026
+xorriso : UPDATE :  87.05% done, estimate finish Sat Dec 26 20:43:08 2026
+xorriso : UPDATE :  90.96% done, estimate finish Sat Dec 26 20:43:08 2026
+xorriso : UPDATE :  94.87% done
+xorriso : UPDATE :  98.72% done
+ISO image produced: 2581514 sectors
+Written to medium : 2581514 sectors at LBA 0
+Writing to 'stdio:/home/runner/work/Novara-OS-Source/Novara-OS-Source/dist/Novara-OS-Belgrade-amd64.iso' completed successfully.
+
+[20:43:09] ISO créée : /home/runner/work/Novara-OS-Source/Novara-OS-Source/dist/Novara-OS-Belgrade-amd64.iso (5.0G)

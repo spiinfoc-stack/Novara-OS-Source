@@ -1,0 +1,18 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0008 "Novara OS" from HD(1,GPT,110CA5C9-58C8-44CF-A5F7-C875A697572A,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+BdsDxe: starting Boot0008 "Novara OS" from HD(1,GPT,110CA5C9-58C8-44CF-A5F7-C875A697572A,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+=====NOVARA-VMTEST-BEGIN=====
+NOVARA-STAGE2-START
+sam. 26 déc. 2026 21:26:02 UTC
+CHECK session-plasma PASS
+=====ÉTAPE 2 : après redémarrage=====
+CHECK notificationd-running-after-reboot PASS
+CHECK notif-persist-count PASS
+CHECK notif-persist-titles FAIL :: Traceback (most recent call last):   File "<string>", line 5, in <module> AssertionError: (['Mise à jour', 'Sécurité', 'Doublon'], ['Mise à jour', 'Sécurité', 'Doublon\n']) 
+CHECK notif-persist-dedup-kept PASS
+CHECK notif-state-regenerated-after-reboot PASS
+NOVARA-SHOT notif-reboot-pastille
+NOVARA-SHOT notif-reboot-historique-quick
+=====BILAN=====
+MEASURE checks_pass_stage2 4
+MEASURE checks_fail_stage2 1
+=====NOVARA-VMTEST-END=====

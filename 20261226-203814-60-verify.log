@@ -1,0 +1,14 @@
+[20:43:09] OK   entrée de démarrage BIOS (El Torito)
+[20:43:09] OK   entrée de démarrage UEFI
+[20:43:09] OK   casper/filesystem.squashfs présent
+[20:43:09] OK   noyau et initrd présents
+[20:43:09] OK   taille raisonnable (< 6 Go)
+[20:43:09] Inspection du système de fichiers live
+[20:43:33] OK   os-release Novara
+[20:43:33] OK   paquet Python novara
+[20:43:33] OK   thème Plymouth novara
+[20:43:33] OK   thème SDDM novara
+[20:43:33] OK   config Calamares
+[20:43:35] SHA-256 : af266e24be6bc18cc04b22696483577bd23db6cdf42d371cc74822df4061ac92
+[20:43:35] Taille  : 5.0G
+[20:43:35] Vérification de l'ISO terminée avec succès (structure seulement : le test de démarrage QEMU reste à faire)

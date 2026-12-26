@@ -1,0 +1,2 @@
+/dev/loop0p1 vfat 314572800
+/dev/loop0p2 ext4 25198600704

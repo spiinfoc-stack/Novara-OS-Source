@@ -1,0 +1,41 @@
+[nodisk] capture nodisk-01-bienvenue.png page=Bienvenue
+[nodisk] capture nodisk-02-apres-suivant.png page=Bienvenue
+[offline] capture offline-01-bienvenue.png page=Bienvenue
+[offline] capture offline-02-emplacement.png page=Emplacement
+[offline] capture offline-03-clavier.png page=Clavier
+[offline] capture offline-04-partitions.png page=Partitions
+[nat] capture nat-01-bienvenue.png page=Bienvenue
+[nat] capture nat-02-emplacement.png page=Emplacement
+[nat] capture nat-03-clavier.png page=Clavier
+[nat] capture nat-04-partitions.png page=Partitions
+[manual] capture manual-01-bienvenue.png page=Bienvenue
+[manual] capture manual-02-emplacement.png page=Emplacement
+[manual] capture manual-03-clavier.png page=Clavier
+[manual] capture manual-04-partitions.png page=Partitions
+[manual] capture manual-05-manuel-choisi.png page=Partitions
+[manual] capture manual-06-editeur-manuel.png page=Partitions
+# Scénarios de l'installateur
+
+## nodisk (disque=non, réseau=NAT)
+- OK    installateur démarré (page Bienvenue) 
+- OK    sans disque : l'installation reste bloquée sur Bienvenue (contrôle conservé) 
+
+## offline (disque=oui, réseau=aucun)
+- OK    installateur démarré (page Bienvenue) 
+- OK    page « Emplacement » atteinte sans Internet 
+- OK    page « Clavier » atteinte sans Internet 
+- OK    page « Partitions » atteinte sans Internet 
+
+## nat (disque=oui, réseau=NAT)
+- OK    installateur démarré (page Bienvenue) 
+- OK    page « Emplacement » atteinte 
+- OK    page « Clavier » atteinte 
+- OK    page « Partitions » atteinte 
+
+## manual (disque=oui, réseau=NAT)
+- OK    installateur démarré (page Bienvenue) 
+- OK    page « Emplacement » atteinte 
+- OK    page « Clavier » atteinte 
+- OK    page « Partitions » atteinte 
+- OK    éditeur de partitions manuel affiché sans plantage (à vérifier sur la capture) 
+

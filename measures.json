@@ -1,0 +1,17 @@
+{
+  "boot_to_login_screen_s": "9,4",
+  "mem_used_mb_balanced": "1219",
+  "mem_available_mb_balanced": "4695",
+  "processes": "183",
+  "cpu_idle_pct_balanced": "99",
+  "rootfs_used": "9,1G / 23G",
+  "mem_used_mb_balanced_after_apps": "1203",
+  "mem_used_mb_performance": "1204",
+  "mem_available_mb_performance": "4710",
+  "systemd_analyze_time": "",
+  "services_running": "24",
+  "processes_total": "172",
+  "top_mem_processes": "plasmashell=357MiB kded5=335MiB kwin_x11=228MiB novara-notifica=153MiB kdeconnectd=130MiB Xorg=126MiB",
+  "checks_pass": "209",
+  "checks_fail": "0"
+}

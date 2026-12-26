@@ -1,0 +1,28 @@
+[20:38:14] Téléchargement de SHA256SUMS et de sa signature
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   300  100   300    0     0    651      0 --:--:-- --:--:-- --:--:--   650
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   833  100   833    0     0   2399      0 --:--:-- --:--:-- --:--:--  2400
+[20:38:15] Import de la clé de signature Ubuntu et contrôle de l'empreinte
+gpg: keybox '/home/runner/work/Novara-OS-Source/Novara-OS-Source/work/gnupg/pubring.kbx' created
+gpg: /home/runner/work/Novara-OS-Source/Novara-OS-Source/work/gnupg/trustdb.gpg: trustdb created
+gpg: key D94AA3F0EFE21092: public key "Ubuntu CD Image Automatic Signing Key (2012) <cdimage@ubuntu.com>" imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+[20:38:16] Vérification de la signature de SHA256SUMS
+gpg: Signature made Thu Sep 10 16:38:40 2026 UTC
+gpg:                using RSA key 843938DF228D22F7B3742BC0D94AA3F0EFE21092
+gpg: Good signature from "Ubuntu CD Image Automatic Signing Key (2012) <cdimage@ubuntu.com>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 8439 38DF 228D 22F7 B374  2BC0 D94A A3F0 EFE2 1092
+[20:38:16] ISO de base choisie : kubuntu-24.04.5-desktop-amd64.iso
+[20:38:16] Téléchargement (environ 4 Go, reprise possible)
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0 5204M    0 5472k    0     0  4212k      0  0:21:05  0:00:01  0:21:04 4212k  3 5204M    3  175M    0     0  76.3M      0  0:01:08  0:00:02  0:01:06 76.3M  7 5204M    7  377M    0     0   114M      0  0:00:45  0:00:03  0:00:42  114M 11 5204M   11  581M    0     0   135M      0  0:00:38  0:00:04  0:00:34  135M 15 5204M   15  783M    0     0   147M      0  0:00:35  0:00:05  0:00:30  158M 18 5204M   18  986M    0     0   156M      0  0:00:33  0:00:06  0:00:27  196M 22 5204M   22 1188M    0     0   162M      0  0:00:31  0:00:07  0:00:24  202M 26 5204M   26 1391M    0     0   167M      0  0:00:31  0:00:08  0:00:23  202M 30 5204M   30 1594M    0     0   171M      0  0:00:30  0:00:09  0:00:21  202M 34 5204M   34 1796M    0     0   174M      0  0:00:29  0:00:10  0:00:19  202M 38 5204M   38 1998M    0     0   176M      0  0:00:29  0:00:11  0:00:18  202M 42 5204M   42 2201M    0     0   179M      0  0:00:29  0:00:12  0:00:17  202M 46 5204M   46 2404M    0     0   180M      0  0:00:28  0:00:13  0:00:15  202M 50 5204M   50 2606M    0     0   182M      0  0:00:28  0:00:14  0:00:14  202M 52 5204M   52 2736M    0     0   178M      0  0:00:29  0:00:15  0:00:14  188M 56 5204M   56 2936M    0     0   180M      0  0:00:28  0:00:16  0:00:12  187M 60 5204M   60 3139M    0     0   181M      0  0:00:28  0:00:17  0:00:11  187M 64 5204M   64 3343M    0     0   182M      0  0:00:28  0:00:18  0:00:10  187M 68 5204M   68 3545M    0     0   183M      0  0:00:28  0:00:19  0:00:09  187M 72 5204M   72 3748M    0     0   184M      0  0:00:28  0:00:20  0:00:08  202M 75 5204M   75 3950M    0     0   185M      0  0:00:28  0:00:21  0:00:07  202M 79 5204M   79 4152M    0     0   186M      0  0:00:27  0:00:22  0:00:05  202M 83 5204M   83 4354M    0     0   186M      0  0:00:27  0:00:23  0:00:04  202M 86 5204M   86 4502M    0     0   185M      0  0:00:28  0:00:24  0:00:04  190M 87 5204M   87 4577M    0     0   180M      0  0:00:28  0:00:25  0:00:03  164M 91 5204M   91 4774M    0     0   181M      0  0:00:28  0:00:26  0:00:02  164M 95 5204M   95 4975M    0     0   182M      0  0:00:28  0:00:27  0:00:01  164M 99 5204M   99 5179M    0     0   183M      0  0:00:28  0:00:28 --:--:--  164M100 5204M  100 5204M    0     0   183M      0  0:00:28  0:00:28 --:--:--  170M
+[20:38:45] Vérification SHA-256
+kubuntu-24.04.5-desktop-amd64.iso: OK
+[20:38:48] Base vérifiée : /home/runner/work/Novara-OS-Source/Novara-OS-Source/work/download/kubuntu-24.04.5-desktop-amd64.iso

@@ -1,0 +1,12 @@
+logs/install/vmwork/mnt
+logs/install/vmwork/mnt/EFI
+logs/install/vmwork/mnt/EFI/ubuntu
+logs/install/vmwork/mnt/EFI/ubuntu/grubx64.efi
+logs/install/vmwork/mnt/EFI/ubuntu/shimx64.efi
+logs/install/vmwork/mnt/EFI/ubuntu/mmx64.efi
+logs/install/vmwork/mnt/EFI/ubuntu/BOOTX64.CSV
+logs/install/vmwork/mnt/EFI/ubuntu/grub.cfg
+logs/install/vmwork/mnt/EFI/BOOT
+logs/install/vmwork/mnt/EFI/BOOT/BOOTX64.EFI
+logs/install/vmwork/mnt/EFI/BOOT/fbx64.efi
+logs/install/vmwork/mnt/EFI/BOOT/mmx64.efi

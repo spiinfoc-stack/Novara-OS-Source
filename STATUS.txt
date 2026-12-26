@@ -1,0 +1,1 @@
+run=52005027132 sha=33d262702ca4b543e4456881c152d28d3f6aee61 build=success boot=success install=failure scenarios=success install_manual=skipped

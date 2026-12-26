@@ -1,0 +1,374 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0008 "Novara OS" from HD(1,GPT,110CA5C9-58C8-44CF-A5F7-C875A697572A,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+BdsDxe: starting Boot0008 "Novara OS" from HD(1,GPT,110CA5C9-58C8-44CF-A5F7-C875A697572A,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+=====NOVARA-VMTEST-BEGIN=====
+sam. 26 déc. 2026 21:10:22 UTC
+CHECK session-plasma PASS
+=====MESURES : démarrage =====
+Bootup is not yet finished (org.freedesktop.systemd1.Manager.FinishTimestampMonotonic=0).
+Please try again later.
+Hint: Use 'systemctl list-jobs' to see active jobs
+MEASURE boot_to_login_screen_s 9,4
+7.641s snapd.seeded.service
+2.209s apparmor.service
+1.488s snapd.apparmor.service
+ 742ms NetworkManager.service
+ 625ms systemd-udev-settle.service
+ 622ms ssl-cert.service
+ 601ms snapd.service
+ 414ms dev-vda2.device
+ 412ms dev-loop8.device
+ 347ms accounts-daemon.service
+ 330ms udisks2.service
+ 283ms ufw.service
+=====MESURES : mémoire au repos (bureau ouvert)=====
+               total       utilisé      libre     partagé tamp/cache   disponible
+Mem:            5914        1219        3677          29        1280        4695
+Échange:        3469           0        3469
+MEASURE mem_used_mb_balanced 1219
+MEASURE mem_available_mb_balanced 4695
+MEASURE processes 183
+  RSS COMMAND
+389552 plasmashell
+208412 kwin_x11
+164576 novara-welcome
+153996 kded5
+146840 novara-notifica
+133236 kdeconnectd
+124236 Xorg
+121708 polkit-kde-auth
+120328 kaccess
+ 0  0      0 3764504  55440 1256544    0    0     0     0  221  198  0  0 100  0  0  0
+ 0  0      0 3764504  55440 1256544    0    0     0     0  235  204  0  0 100  0  0  0
+MEASURE cpu_idle_pct_balanced 99
+MEASURE rootfs_used 9,1G / 23G
+=====SYSTÈME=====
+CHECK os-release PASS
+CHECK credits-novara PASS
+Entrées de menu visibles mentionnant Kubuntu : aucune
+CHECK no-kubuntu-in-visible-menus PASS
+CHECK os-release-not-kubuntu PASS
+CHECK brand-grub-menu PASS
+CHECK brand-etc-issue PASS
+CHECK brand-etc-issue-novara PASS
+CHECK brand-plymouth-theme-novara PASS
+CHECK brand-start-menu-clean PASS
+CHECK brand-legal-notice-present PASS
+INFO traces Kubuntu restantes (métadonnées, hors menus) : /etc/X11/Xsession.d/70xdg-kubuntu-dir /etc/sddm.conf.d/default.conf /etc/sddm.conf.d/zz-novara.conf /etc/init.d/sddm /etc/apt/sources.list.d/ubuntu.sources /etc/grub.d/10_linux_zfs /etc/grub.d/10_linux /etc/grub.d/05_debian_theme /etc/xdg/plasma-workspace/env/env.sh /etc/xdg/kcm-about-distrorc /etc/xdg/kickoffrc /etc/kde4rc /etc/apparmor.d/abstractions/ubuntu-browsers.d/ubuntu-integration /etc/apparmor.d/abstractions/kde /etc/dbus-1/system.d/org.kubuntu.qaptworker3.conf 
+systemd state: starting
+CHECK systemd-no-failed-units PASS
+failed units: 
+CHECK ufw-active PASS
+CHECK apparmor-enabled PASS
+CHECK polkit-policy-installed PASS
+CHECK polkit-action-known PASS
+CHECK helper-installed PASS
+CHECK helper-refuse-user-sans-pkexec PASS
+CHECK helper-rejette-arguments PASS
+CHECK helper-ufw-status-root PASS
+CHECK unattended-upgrades-enabled PASS
+CHECK sysctl-novara PASS
+CHECK apport-whoopsie-off PASS
+CHECK zram-or-swap PASS
+CHECK locale-fr-en PASS
+=====RÉSEAU=====
+CHECK nm-running PASS
+[32mconnected[0m:[32mfull[0m:missing:[32menabled[0m:missing:[32menabled[0m
+[32menp0s1[0m:[32methernet[0m:[32mconnected[0m:[32mConnexion filaire 1[0m
+[32;2mlo[0m:[32;2mloopback[0m:[32;2mconnected (externally)[0m:[32;2mlo[0m
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s1           UP             10.0.2.15/24 fec0::e66d:8037:9236:d6d3/64 fec0::65ba:46f3:a096:f5d9/64 fe80::def6:97ca:5cb4:21cc/64 
+CHECK network-ip PASS
+CHECK dns-resolves PASS
+CHECK http-ubuntu-archive PASS
+CHECK sysinfo-nmcli PASS
+=====SON=====
+by-path
+controlC0
+hwC0D0
+pcmC0D0c
+pcmC0D0p
+CHECK audio-device PASS
+CHECK pipewire-running PASS
+CHECK wireplumber-status PASS
+CHECK volume-control PASS
+CHECK volume-readback PASS
+CHECK mute-toggle PASS
+=====MISES À JOUR=====
+CHECK apt-update PASS
+mises à jour disponibles : 0
+dont sécurité : 236
+CHECK updater-core PASS
+CHECK apt-sources-ubuntu PASS
+CHECK unattended-dry-run PASS
+=====NOTIFICATIONS=====
+CHECK notificationd-running PASS
+CHECK dbus-service-introspect PASS
+CHECK notify-info PASS
+CHECK notify-normal PASS
+CHECK notify-success PASS
+CHECK notify-warning PASS
+CHECK notify-urgent PASS
+CHECK notify-critical PASS
+CHECK history-has-4 PASS
+CHECK dnd-masks-normal PASS
+NOVARA-SHOT notifications-toasts
+NOVARA-SHOT toasts-4-niveaux
+=====THÈMES=====
+CHECK theme-burgundy PASS
+CHECK theme-burgundy-appliqué PASS
+CHECK theme-red PASS
+CHECK theme-red-appliqué PASS
+CHECK theme-orange PASS
+CHECK theme-orange-appliqué PASS
+CHECK theme-purple PASS
+CHECK theme-purple-appliqué PASS
+CHECK theme-blue PASS
+CHECK theme-blue-appliqué PASS
+CHECK theme-green PASS
+CHECK theme-green-appliqué PASS
+CHECK theme-light PASS
+CHECK theme-light-appliqué PASS
+CHECK theme-dark PASS
+CHECK theme-dark-appliqué PASS
+CHECK theme-glass PASS
+CHECK theme-glass-appliqué PASS
+CHECK wallpaper-files PASS
+NOVARA-SHOT theme-glass-bureau
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/session.environ'
+NOTE plasmashell session restaurée : PID 1966
+=====TEINTE ADAPTATIVE DE LA BARRE (vrai fond d'écran, vraie barre)=====
+CHECK tint-apply-red PASS
+NOTE tint-red Colors:Window BackgroundNormal=26,10,13
+CHECK tint-red-dominant PASS
+NOTE tint-red thème de barre=novara-tint-a fond-svg=fill="#1a0a0d"
+CHECK tint-panel-theme-red PASS
+NOVARA-SHOT tint-barre-red
+CHECK tint-apply-blue PASS
+NOTE tint-blue Colors:Window BackgroundNormal=10,14,26
+CHECK tint-blue-dominant PASS
+NOTE tint-blue thème de barre=novara-tint-b fond-svg=fill="#0a0e1a"
+CHECK tint-panel-theme-blue PASS
+NOVARA-SHOT tint-barre-blue
+CHECK tint-apply-green PASS
+NOTE tint-green Colors:Window BackgroundNormal=10,26,16
+CHECK tint-green-dominant PASS
+NOTE tint-green thème de barre=novara-tint-a fond-svg=fill="#0a1a10"
+CHECK tint-panel-theme-green PASS
+NOVARA-SHOT tint-barre-green
+CHECK tint-schemes-differ PASS
+CHECK panel-svg-follows-scheme PASS
+=====LANGUE=====
+CHECK i18n-fr PASS
+=====APPLICATIONS (ouverture réelle dans la session)=====
+NOTE fenêtres avant la boucle : Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Bureau @ QRect(0,0 1280x800)  — Plasma|
+CHECK app-settings PASS
+NOTE fenêtres visibles pendant settings : novara-settings|Qt Selection Owner for novara-settings|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-settings
+CHECK app-about PASS
+NOTE fenêtres visibles pendant about : novara-settings|Qt Selection Owner for novara-settings|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-about
+CHECK app-menu PASS
+CHECK window-mapped-menu PASS
+NOTE fenêtres visibles pendant menu : Menu Démarrer Novara|novara-menu|Qt Selection Owner for novara-menu|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-menu
+CHECK app-quick PASS
+CHECK window-mapped-quick PASS
+NOTE fenêtres visibles pendant quick : Réglages rapides Novara|novara-quick|Qt Selection Owner for novara-quick|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-quick
+CHECK app-control-center PASS
+NOTE fenêtres visibles pendant control-center : novara-control-center|Qt Selection Owner for novara-control-center|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Centre de contrôle Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-control-center
+CHECK app-security PASS
+NOTE fenêtres visibles pendant security : novara-security|Qt Selection Owner for novara-security|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Sécurité Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-security
+CHECK app-monitor PASS
+NOTE fenêtres visibles pendant monitor : novara-monitor|Qt Selection Owner for novara-monitor|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Moniteur système|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-monitor
+CHECK app-files PASS
+NOTE fenêtres visibles pendant files : novara-files|Qt Selection Owner for novara-files|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Gestionnaire de fichiers Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-files
+CHECK app-notifications PASS
+NOTE fenêtres visibles pendant notifications : novara-notifications|Qt Selection Owner for novara-notifications|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Notifications|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-notifications
+CHECK app-devtools PASS
+NOTE fenêtres visibles pendant devtools : novara-devtools|Qt Selection Owner for novara-devtools|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Outils développeur et administrateur|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-devtools
+CHECK app-debug PASS
+NOTE fenêtres visibles pendant debug : novara-debug|Qt Selection Owner for novara-debug|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Novara Debug|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-debug
+CHECK app-users PASS
+NOTE fenêtres visibles pendant users : novara-users|Qt Selection Owner for novara-users|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Gestionnaire d'utilisateurs|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-users
+CHECK app-recovery PASS
+NOTE fenêtres visibles pendant recovery : novara-recovery|Qt Selection Owner for novara-recovery|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Récupération Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-recovery
+CHECK app-updater PASS
+NOTE fenêtres visibles pendant updater : novara-updater|Qt Selection Owner for novara-updater|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Mises à jour|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-updater
+CHECK app-store PASS
+NOTE fenêtres visibles pendant store : novara-store|Qt Selection Owner for novara-store|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Logithèque Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-store
+CHECK app-sysinfo PASS
+NOTE fenêtres visibles pendant sysinfo : novara-sysinfo|Qt Selection Owner for novara-sysinfo|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Informations système|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-sysinfo
+CHECK app-welcome PASS
+NOTE fenêtres visibles pendant welcome : novara-welcome|Qt Selection Owner for novara-welcome|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kscreen_backend_launcher|Qt Selection Owner for kaccess|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kwalletd5|Qt Selection Owner for kded5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Bienvenue dans Novara OS|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-welcome
+=====SÉCURITÉ / RÉCUPÉRATION / FICHIERS=====
+CHECK security-collect PASS
+CHECK recovery-backup PASS
+CHECK files-list-home PASS
+CHECK users-parse PASS
+CHECK devtools-journal PASS
+CHECK services-list PASS
+=====MESURES : profil Performances=====
+MEASURE mem_used_mb_balanced_after_apps 1203
+profil performances : ['Failed to communicate with power-profiles-daemon: g-dbus-error-quark: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Not Authorized: org.freedesktop.UPower.PowerProfiles.switch-profile (9)']
+CHECK profile-performance-config PASS
+MEASURE mem_used_mb_performance 1204
+MEASURE mem_available_mb_performance 4710
+=====PHASE 3 : identité, comptes, barre des tâches, profils, Debug=====
+CHECK laf-novara-installed PASS
+CHECK laf-no-kde-credit PASS
+CHECK laf-selected PASS
+CHECK discover-hidden PASS
+CHECK sddm-real-users-only PASS
+CHECK sddm-theme-files PASS
+CHECK photo-set PASS
+CHECK photo-files PASS
+CHECK photo-refuses-non-png PASS
+CHECK photo-refuses-system-user PASS
+CHECK display-name-set PASS
+CHECK display-name-refuses-colon PASS
+CHECK photo-remove PASS
+CHECK debug-no-default-pin PASS
+CHECK debug-verify-unset PASS
+CHECK debug-pin-set PASS
+CHECK debug-verify-ok PASS
+CHECK debug-verify-wrong PASS
+CHECK debug-pin-refuses-short PASS
+CHECK notify-timed PASS
+CHECK profile-performance PASS
+CHECK profile-economy PASS
+CHECK profile-balanced PASS
+CHECK hwdetect-run PASS
+CHECK taskbar-apply PASS
+CHECK taskbar-two-capsules PASS
+CHECK taskbar-has-tasks-tray-clock PASS
+CHECK taskbar-has-launcher PASS
+NOVARA-SHOT taskbar
+CHECK launcher-plasmoid-installed PASS
+NOTE lockrc: file:///usr/share/wallpapers/Novara/contents/images/1920x1080.png | -rw-r--r-- 1 root root 651648 déc.  26 21:39 /usr/share/wallpapers/Novara/contents/images/1920x1080.png
+NOVARA-SHOT lockscreen
+NOVARA-SHOT lockscreen-interaction
+CHECK lock-greeter-running PASS
+NOTE profils : powerprofilesctl est refusé par polkit au compte de test (pas de session logind active pour runuser) ; la partie KDE/KWin des profils est vérifiée, le mode power-profiles-daemon ne l'est pas dans cette VM
+MEASURE systemd_analyze_time 
+MEASURE services_running 24
+MEASURE processes_total 172
+MEASURE top_mem_processes plasmashell=357MiB kded5=335MiB kwin_x11=228MiB novara-notifica=153MiB kdeconnectd=130MiB Xorg=126MiB 
+BLAME 7.641s snapd.seeded.service
+BLAME 2.209s apparmor.service
+BLAME 1.488s snapd.apparmor.service
+BLAME  742ms NetworkManager.service
+BLAME  625ms systemd-udev-settle.service
+BLAME  622ms ssl-cert.service
+BLAME  601ms snapd.service
+BLAME  414ms dev-vda2.device
+BLAME  412ms dev-loop8.device
+BLAME  347ms accounts-daemon.service
+BLAME  330ms udisks2.service
+BLAME  283ms ufw.service
+CHECK anim-effects-enabled PASS
+CHECK sound-player-present PASS
+=====NOVARA UPDATE (OTA)=====
+CHECK ota-build-info PASS
+CHECK ota-pubkey-shipped PASS
+CHECK ota-refuses-garbage PASS
+CHECK ota-refuses-unsigned PASS
+CHECK ota-check-api-or-network-unavailable PASS
+=====NOVARA UPDATE : mise à jour réelle sur le système installé (clés JETABLES du disque de test)=====
+CHECK ota-cryptography-available PASS
+CHECK ota-e2e-product-key-refuses PASS
+CHECK ota-e2e-tampered-refused PASS
+CHECK ota-e2e-apply PASS
+CHECK ota-e2e-build-updated PASS
+CHECK ota-e2e-marker-present PASS
+CHECK ota-e2e-apps-still-import PASS
+CHECK ota-e2e-user-data-kept PASS
+CHECK ota-e2e-rollback PASS
+CHECK ota-e2e-rollback-build-restored PASS
+CHECK ota-e2e-rollback-marker-removed PASS
+CHECK ota-e2e-user-data-kept-after-rollback PASS
+CHECK ota-e2e-product-key-restored PASS
+=====SECRETS : aucune clé privée de signature Novara dans le système installé=====
+CHECK secrets-no-signing-private-key PASS
+CHECK secrets-enc-key-root-only PASS
+CHECK secrets-no-debug-pin-in-system PASS
+=====NOVARA OS SERVER : publication signée de bout en bout (clé jetable, dépôt simulé)=====
+CHECK server-desktop-has-no-publisher PASS
+CHECK server-cli-refused-on-desktop PASS
+CHECK server-install PASS
+CHECK server-edition-file PASS
+CHECK server-keydir-private PASS
+CHECK server-keygen PASS
+CHECK server-key-encrypted PASS
+CHECK server-key-mode-600 PASS
+CHECK server-key-not-the-product-key PASS
+CHECK server-publish-wrong-passphrase PASS
+CHECK server-publish-dry-run PASS
+CHECK server-publish PASS
+CHECK server-publish-assets PASS
+CHECK server-history-recorded PASS
+CHECK server-publish-downgrade-refused PASS
+CHECK server-client-verifies-publication PASS
+CHECK server-gui-window-running PASS
+NOVARA-SHOT guest-publisher
+CHECK server-cleanup-back-to-desktop PASS
+CHECK installer-no-kde-ubuntu-in-slides PASS
+=====NOTIFICATIONS (système complet : niveaux, 20 s, doublons, historique, compteur, sons, menus)=====
+CHECK notif-daemon-restarted PASS
+CHECK notif-count-zero-state PASS
+CHECK notif-dbus-count PASS
+CHECK notif-held-while-menu-open PASS
+NOVARA-SHOT notif-menu-ouvert-sans-toast
+CHECK notif-released-after-menu PASS
+CHECK notif-held-while-quick-open PASS
+NOVARA-SHOT notif-quick-ouvert-sans-toast
+CHECK notif-released-after-quick PASS
+CHECK notif-count-after-popups PASS
+NOVARA-SHOT notif-liberees-apres-menus
+CHECK notif-auto-dismissed-after-20s PASS
+CHECK notif-kept-in-history-after-20s PASS
+CHECK notif-send-info PASS
+CHECK notif-send-normal PASS
+CHECK notif-send-success PASS
+CHECK notif-send-warning PASS
+CHECK notif-send-urgent PASS
+CHECK notif-send-critical PASS
+CHECK notif-count-8 PASS
+CHECK notif-no-duplicate-count PASS
+CHECK notif-duplicate-counter-x2 PASS
+NOVARA-SHOT notif-6-niveaux-et-pastille
+CHECK notif-toast-windows-visible PASS
+CHECK notif-persist-across-daemon-restart PASS
+CHECK notif-single-toast-before-click PASS
+NOVARA-SHOT notif-avant-clic-trait
+NOVARA-SHOT notif-clic-trait
+CHECK notif-bar-click-closes-toast PASS
+CHECK notif-bar-click-keeps-history PASS
+CHECK notif-timed-appears PASS
+CHECK notif-timed-disappears PASS
+CHECK notif-timed-kept-in-history PASS
+CHECK notif-sound-files-and-player PASS
+CHECK notif-sound-off-setting PASS
+CHECK notif-ui-behaviour PASS
+CHECK notif-count-zero-after-clear PASS
+NOTE historique attendu après redémarrage : 3 entrées : Mise à jour|Sécurité|Doublon
+NOVARA-SHOT notif-avant-redemarrage
+=====BILAN=====
+MEASURE checks_pass 209
+MEASURE checks_fail 0
+NOVARA-REBOOTING
