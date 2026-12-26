@@ -149,7 +149,7 @@ U python3 -c "
 from novara import themes, settings
 c = settings.load(); c['theme'] = 'burgundy'; settings.save(c); themes.apply_theme('burgundy')"
 
-pkill -u "$USER_NAME" -f '/usr/bin/novara-' 2>/dev/null; sleep 3
+pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|menu|quick|control-center|security|monitor|files|devtools|debug|users|recovery|updater|store|sysinfo|welcome)' 2>/dev/null; sleep 3
 echo "=====TEINTE ADAPTATIVE DE LA BARRE (vrai fond d'écran, vraie barre)====="
 for hue in red:'#d01030':'#400010' blue:'#1040d0':'#001040' green:'#10b050':'#002010'; do
   IFS=: read -r nm c1 c2 <<< "$hue"

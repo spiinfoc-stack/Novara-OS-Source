@@ -67,7 +67,7 @@ def write_panel_theme(color_hex: str, name: str, root: str | None = None, base: 
         fh.write(svg)
     with open(os.path.join(d, "metadata.desktop"), "w", encoding="utf-8") as fh:
         fh.write(f"[Desktop Entry]\nName={name}\nComment=Capsules teintées par le fond d'écran\nX-KDE-PluginInfo-Author=Novara Développement Team\n"
-                 f"X-KDE-PluginInfo-Name={name}\nX-KDE-PluginInfo-Version=1.0\nX-KDE-PluginInfo-License=GPL\n\n[Settings]\nFallbackTheme=novara\n")
+                 f"X-KDE-PluginInfo-Name={name}\nX-KDE-PluginInfo-Version=1.0\nX-KDE-PluginInfo-License=GPL\n\n[Settings]\nFallbackTheme=breeze-dark\n")
     return d
 
 
@@ -91,7 +91,7 @@ def apply_from_wallpaper(path: str, base: str | None = None) -> list[Result]:
     tname = "novara-tint-b" if curt == "novara-tint-a" else "novara-tint-a"
     try:
         write_panel_theme(pal["bg"], tname)
-        res.append(run(["kwriteconfig5", "--file", "plasmarc", "--group", "Theme", "--key", "name", tname]))
+        res.append(run(["plasma-apply-desktoptheme", tname]))   # notifie plasmashell (kwriteconfig5 seul ne recharge pas)
     except OSError as exc:
         res.append(Result(False, 1, "", str(exc)))
     return res

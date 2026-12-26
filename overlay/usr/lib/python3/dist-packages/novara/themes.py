@@ -114,7 +114,7 @@ def apply_theme(theme: str) -> list[Result]:
         return [Result(False, 1, "", str(exc))]
     for cmd in kde_commands(theme):
         results.append(run(cmd))
-    results.append(run(["kwriteconfig5", "--file", "plasmarc", "--group", "Theme", "--key", "name", "novara"]))  # barre non teintée
+    results.append(run(["plasma-apply-desktoptheme", "novara"]))  # barre non teintée
     if os.path.exists(wallpaper_path(theme)):
         results.append(run(["plasma-apply-wallpaperimage", wallpaper_path(theme)]))
     return results

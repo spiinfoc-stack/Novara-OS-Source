@@ -521,7 +521,7 @@ class Phase3Tests(unittest.TestCase):
         out = tint.write_panel_theme("#0a0e1a", "novara-tint-a", d, os.path.join(REPO, "overlay/usr/share/plasma/desktoptheme/novara"))
         svg = open(os.path.join(out, "widgets/panel-background.svg")).read()
         self.assertIn('fill="#0a0e1a"', svg); self.assertNotIn("currentColor", svg)
-        self.assertIn("FallbackTheme=novara", open(os.path.join(out, "metadata.desktop")).read())
+        self.assertIn("FallbackTheme=breeze-dark", open(os.path.join(out, "metadata.desktop")).read())
 
     def test_polkit_debug_policy(self):
         import xml.dom.minidom
