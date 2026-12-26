@@ -507,6 +507,8 @@ class Phase3Tests(unittest.TestCase):
             applied.append(cmd[1]); state["cs"] = cmd[1]
             return tint.Result(True, 0, "", "")
         d = tempfile.mkdtemp(); self.addCleanup(_shutil.rmtree, d, True)
+        for k in ("adaptive", "adaptive2"):
+            self.addCleanup(themes.THEMES.pop, k, None)
         open(os.path.join(d, "w.png"), "wb").write(b"x")
         with mock.patch.object(tint, "run", fake_run), mock.patch.object(tint, "pixels_of", side_effect=[[(200, 20, 60)] * 9, [(20, 60, 200)] * 9, [(20, 200, 60)] * 9]):
             for _ in range(3):
