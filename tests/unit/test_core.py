@@ -510,7 +510,7 @@ class Phase3Tests(unittest.TestCase):
         for k in ("adaptive", "adaptive2"):
             self.addCleanup(themes.THEMES.pop, k, None)
         open(os.path.join(d, "w.png"), "wb").write(b"x")
-        with mock.patch.object(tint, "run", fake_run), mock.patch.object(tint, "pixels_of", side_effect=[[(200, 20, 60)] * 9, [(20, 60, 200)] * 9, [(20, 200, 60)] * 9]):
+        with mock.patch.object(tint, "run", fake_run), mock.patch.object(tint, "_reload_shell"), mock.patch.object(tint, "pixels_of", side_effect=[[(200, 20, 60)] * 9, [(20, 60, 200)] * 9, [(20, 200, 60)] * 9]):
             for _ in range(3):
                 tint.apply_from_wallpaper(os.path.join(d, "w.png"), d)
         self.assertEqual(len(applied), 3)

@@ -71,6 +71,18 @@ def write_panel_theme(color_hex: str, name: str, root: str | None = None, base: 
     return d
 
 
+def _reload_shell() -> None:
+    """Plasma ne recharge pas à chaud le SVG d'un thème de bureau : on relance le shell (barre) proprement, sans bloquer."""
+    import subprocess
+    if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        return
+    try:
+        subprocess.Popen(["plasmashell", "--replace"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        pass
+
+
 def apply_from_wallpaper(path: str, base: str | None = None) -> list[Result]:
     """Génère le schéma « Novara-Adaptive » depuis le fond d'écran et l'applique."""
     if not os.path.exists(path):
@@ -91,7 +103,8 @@ def apply_from_wallpaper(path: str, base: str | None = None) -> list[Result]:
     tname = "novara-tint-b" if curt == "novara-tint-a" else "novara-tint-a"
     try:
         write_panel_theme(pal["bg"], tname)
-        res.append(run(["plasma-apply-desktoptheme", tname]))   # notifie plasmashell (kwriteconfig5 seul ne recharge pas)
+        res.append(run(["plasma-apply-desktoptheme", tname]))
+        _reload_shell()
     except OSError as exc:
         res.append(Result(False, 1, "", str(exc)))
     return res

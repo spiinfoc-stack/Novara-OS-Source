@@ -106,13 +106,17 @@ Rectangle {
                 id: avatarCanvas
                 anchors.fill: parent
                 visible: avatarImg.status === Image.Ready
+                property string src: root.curIcon
+                onSrcChanged: if (src !== "") loadImage(src)
+                Component.onCompleted: if (src !== "") loadImage(src)
+                onImageLoaded: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); ctx.reset()
-                    if (avatarImg.status !== Image.Ready) return
+                    if (src === "" || !isImageLoaded(src)) return
                     ctx.beginPath(); ctx.arc(width / 2, height / 2, width / 2, 0, Math.PI * 2); ctx.closePath(); ctx.clip()
-                    var iw = avatarImg.sourceSize.width, ih = avatarImg.sourceSize.height
+                    var iw = Math.max(1, avatarImg.sourceSize.width), ih = Math.max(1, avatarImg.sourceSize.height)
                     var sc = Math.max(width / iw, height / ih)
-                    ctx.drawImage(avatarImg, (width - iw * sc) / 2, (height - ih * sc) / 2, iw * sc, ih * sc)
+                    ctx.drawImage(src, (width - iw * sc) / 2, (height - ih * sc) / 2, iw * sc, ih * sc)
                 }
             }
             Text {   // initiale si pas de photo

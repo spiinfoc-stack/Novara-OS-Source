@@ -164,7 +164,8 @@ assert im.save('/tmp/tint-$nm.png')"
 from novara import tint
 r = tint.apply_from_wallpaper('/tmp/tint-$nm.png')
 assert all(x.ok for x in r), [x.error for x in r]"
-  sleep 3
+  sleep 14   # relance de plasmashell par tint._reload_shell
+  PID="$(pgrep -u "$USER_NAME" plasmashell | head -1)"
   BGW="$(U kreadconfig5 --file kdeglobals --group Colors:Window --key BackgroundNormal)"
   echo "NOTE tint-$nm Colors:Window BackgroundNormal=$BGW"
   case $nm in
@@ -176,7 +177,7 @@ assert all(x.ok for x in r), [x.error for x in r]"
   echo "NOTE tint-$nm thème de barre=$PT fond-svg=$(grep -o 'fill="#[0-9a-f]*"' /home/$USER_NAME/.local/share/plasma/desktoptheme/$PT/widgets/panel-background.svg 2>/dev/null | head -1)"
   chk "tint-panel-theme-$nm" bash -c "case '$PT' in novara-tint-*) test -s /home/$USER_NAME/.local/share/plasma/desktoptheme/$PT/widgets/panel-background.svg;; *) exit 1;; esac"
   eval "TINT_$nm=\"\$BGW\""
-  shot "tint-barre-$nm" 8
+  shot "tint-barre-$nm" 25
 done
 chk tint-schemes-differ bash -c '[ "'"$TINT_red"'" != "'"$TINT_blue"'" ] && [ "'"$TINT_blue"'" != "'"$TINT_green"'" ]'
 chk panel-svg-follows-scheme grep -q 'class="ColorScheme-Background" fill="currentColor"' /usr/share/plasma/desktoptheme/novara/widgets/panel-background.svg
