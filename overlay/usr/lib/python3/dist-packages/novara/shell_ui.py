@@ -9,14 +9,14 @@ import signal
 import subprocess
 import sys
 
-from PyQt5.QtCore import QEasingCurve, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, QParallelAnimationGroup
+from PyQt5.QtCore import QEasingCurve, QFileSystemWatcher, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, QParallelAnimationGroup
 from PyQt5.QtGui import QBrush, QColor, QIcon, QPainter, QPainterPath, QPen
 from PyQt5.QtWidgets import (
     QApplication, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget, QMenu, QComboBox,
 )
 
-from . import apps_core, controls, quick_core, settings, sysinfo, themes, __version__
+from . import apps_core, controls, notify_core, quick_core, settings, sysinfo, themes, __version__
 from .i18n import _
 from . import ui as base_ui
 
@@ -252,9 +252,36 @@ class Tile(QPushButton):
             self.setToolTip(_("Not available on this computer"))
 
 
+class NotifRow(QWidget):
+    """Une notification de l'historique : clic = ouvre l'application d'origine ; ✕ = suppression définitive."""
+
+    def __init__(self, e: dict, on_open, on_delete):
+        super().__init__()
+        self.e, self.on_open = e, on_open
+        h = QHBoxLayout(self)
+        h.setContentsMargins(6, 3, 4, 3)
+        dot = QLabel("●")
+        dot.setStyleSheet(f"color: {notify_core.LEVELS[e['level']]['color']};")
+        dot.setFixedWidth(16)
+        text = e["title"] + (f"  ×{e['count']}" if e.get("count", 1) > 1 else "")
+        self.lab = QLabel(f"<b>{text}</b><br><span style='color:rgba(246,233,240,150)'>{e.get('body', '')[:70]}</span>")
+        self.lab.setTextFormat(Qt.RichText)
+        x = QPushButton("✕")
+        x.setObjectName("flat")
+        x.setFixedWidth(30)
+        x.setToolTip(_("Delete"))
+        x.clicked.connect(lambda: on_delete(e["id"]))
+        h.addWidget(dot)
+        h.addWidget(self.lab, 1)
+        h.addWidget(x)
+
+    def mousePressEvent(self, ev):
+        self.on_open(self.e)
+
+
 class QuickSettings(GlassPopup):
     def __init__(self):
-        super().__init__((400, 520))
+        super().__init__((400, 640))
         lay = QVBoxLayout(self)
         lay.setContentsMargins(20, 18, 20, 16)
         grid = QGridLayout()
@@ -312,6 +339,31 @@ class QuickSettings(GlassPopup):
         row2.addWidget(self.s_br)
         lay.addLayout(row2)
 
+        # historique des notifications
+        nh = QHBoxLayout()
+        self.n_title = QLabel("")
+        self.btn_clear = QPushButton(_("Clear all"))
+        self.btn_clear.setObjectName("flat")
+        self.n_ask = QLabel(_("Clear all notifications?"))
+        self.btn_yes = QPushButton(_("Yes, clear"))
+        self.btn_no = QPushButton(_("Cancel"))
+        for w in (self.n_ask, self.btn_yes, self.btn_no):
+            w.setVisible(False)
+        self.btn_clear.clicked.connect(lambda: self.ask_clear(True))
+        self.btn_no.clicked.connect(lambda: self.ask_clear(False))
+        self.btn_yes.clicked.connect(self.do_clear)
+        nh.addWidget(self.n_title, 1)
+        for w in (self.n_ask, self.btn_yes, self.btn_no, self.btn_clear):
+            nh.addWidget(w)
+        lay.addLayout(nh)
+        self.n_list = QListWidget()
+        self.n_list.setFixedHeight(170)
+        self.n_list.setFocusPolicy(Qt.NoFocus)
+        lay.addWidget(self.n_list)
+        self.n_watch = QFileSystemWatcher([notify_core.state_dir()] if os.path.isdir(notify_core.state_dir()) else [], self)
+        self.n_watch.directoryChanged.connect(lambda *_: self.refresh_notifs())     # mise à jour instantanée du compteur et de la liste
+        self.refresh_notifs()
+
         self.info = QLabel("")
         self.info.setObjectName("muted")
         self.info.setWordWrap(True)
@@ -339,6 +391,41 @@ class QuickSettings(GlassPopup):
     def report(self, res):
         if not res.ok:
             self.info.setText(res.error)
+
+    def refresh_notifs(self):
+        entries = list(reversed(notify_core.load_history(limit=100)))
+        self.n_title.setText(f"<b>{_('Notifications')}</b>" + (f"  ({len(entries)})" if entries else ""))
+        self.btn_clear.setVisible(bool(entries) and not self.btn_yes.isVisible())
+        self.n_list.clear()
+        if not entries:
+            it = QListWidgetItem(_("No notifications"))
+            it.setFlags(Qt.NoItemFlags)
+            self.n_list.addItem(it)
+            return
+        for e in entries:
+            it = QListWidgetItem()
+            row = NotifRow(e, self.open_notif, self.delete_notif)
+            it.setSizeHint(row.sizeHint())
+            self.n_list.addItem(it)
+            self.n_list.setItemWidget(it, row)
+
+    def open_notif(self, e):
+        if notify_core.open_app(e.get("app", "")):
+            self.close()
+
+    def delete_notif(self, entry_id):
+        notify_core.delete(entry_id)
+        self.refresh_notifs()
+
+    def ask_clear(self, on: bool):
+        for w in (self.n_ask, self.btn_yes, self.btn_no):
+            w.setVisible(on)
+        self.btn_clear.setVisible(not on and notify_core.count() > 0)
+
+    def do_clear(self):
+        notify_core.clear_history()
+        self.ask_clear(False)
+        self.refresh_notifs()
 
     def cycle_profile(self):
         conf = settings.load()

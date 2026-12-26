@@ -487,7 +487,7 @@ def main():
         vm.shot("03-bureau-stabilise")
         report["steps"].append(["disque installé démarre sans l'ISO (captures prises)", vm.alive(), f"{int(time.time()-t1)} s"])
         # Tests fonctionnels invité : on suit le journal série, une capture d'écran à chaque marqueur NOVARA-SHOT
-        seen, done, deadline = set(), False, time.time() + 1500
+        seen, done, deadline, relogged = set(), False, time.time() + 3300, False
         while vm.alive() and time.time() < deadline and not done:
             time.sleep(1)
             try:
@@ -497,11 +497,22 @@ def main():
             for m in re.finditer(r"NOVARA-SHOT (\S+)", text):
                 if m.start() not in seen:
                     seen.add(m.start())
+                    if m.group(1) == "notif-clic-trait":
+                        vm.click(1238, 34)      # le trait de fermeture du premier toast (en haut à droite)
+                        vm.wait(2)
                     if m.group(1) == "lockscreen-interaction":
                         vm.click(640, 400)      # interaction : champ mot de passe / bouton d'accessibilité attendus
                         vm.wait(2)
                     vm.shot("guest-" + m.group(1), analyze=False)
-            done = "NOVARA-VMTEST-END" in text
+            if "NOVARA-STAGE2-START" in text and not relogged:
+                # redémarrage réel de la VM : on se reconnecte pour que l'étape 2 (persistance des notifications) s'exécute
+                relogged = True
+                vm.wait(60)
+                vm.shot("reboot-01-ecran-de-connexion", analyze=False)
+                vm.click(640, 400); vm.wait(2)
+                vm.type(TEST_PASSWORD)
+                vm.key("ret")
+            done = "NOVARA-VMTEST-END" in text and (relogged or "NOVARA-REBOOTING" not in text)
         guest_checks = parse_guest_log(serial_guest)
         vm.cmd("system_powerdown")
         vm.wait(60)

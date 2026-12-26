@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/local/lib/novara-vmtest/novara-vmtest.sh testnovara
-TimeoutStartSec=1500
+TimeoutStartSec=3000
 
 [Install]
 WantedBy=graphical.target

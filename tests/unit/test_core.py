@@ -1,5 +1,6 @@
 """Tests unitaires de la logique Novara (sans Qt, sans root). Lancer : python3 -m unittest discover tests/unit"""
 
+import importlib
 import os
 import sys
 import tempfile
@@ -188,6 +189,77 @@ class ShellCoresTests(unittest.TestCase):
         self.assertNotIn("org.kde.plasma.kickoff", js)
         self.assertTrue(os.path.exists(os.path.join(REPO, "overlay/usr/share/plasma/plasmoids/org.novara.launcher/contents/config/main.xml")))
 
+
+
+class NotificationStoreTests(unittest.TestCase):
+    """Notifications : durée, urgences, doublons, suppression, « tout effacer », compteur, persistance, sons, ouverture d'application."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(); self.addCleanup(_shutil.rmtree, self.d, True)
+        self.p = os.path.join(self.d, "n.jsonl")
+
+    def test_timeouts(self):
+        L = notify_core.LEVELS
+        for lv in ("info", "normal", "success", "warning"):
+            self.assertEqual(L[lv]["timeout_ms"], 20000, lv)         # 20 s puis historique
+        self.assertEqual(L["critical"]["timeout_ms"], 0)              # reste jusqu'à action
+        self.assertGreater(L["urgent"]["timeout_ms"], 20000)          # visible plus longtemps
+
+    def test_no_duplicates(self):
+        a = notify_core.record("info", "Mise à jour", "dispo", "updater", p=self.p, now=1)
+        notify_core.record("normal", "Autre", "x", "novara", p=self.p, now=2)
+        b = notify_core.record("info", "Mise à jour", "dispo", "updater", p=self.p, now=3)
+        h = notify_core.load_history(p=self.p, limit=None)
+        self.assertEqual(len(h), 2)
+        self.assertEqual(a["id"], b["id"])
+        self.assertEqual((h[-1]["title"], h[-1]["count"], h[-1]["ts"]), ("Mise à jour", 2, 3))   # remontée, ×2, nouvelle heure
+        self.assertEqual(notify_core.count(self.p), 2)
+
+    def test_delete_and_clear_are_permanent(self):
+        ids = [notify_core.record("info", f"t{i}", "", "novara", p=self.p)["id"] for i in range(3)]
+        self.assertEqual(len(set(ids)), 3)
+        self.assertTrue(notify_core.delete(ids[1], p=self.p))
+        self.assertFalse(notify_core.delete(ids[1], p=self.p))
+        self.assertEqual([e["title"] for e in notify_core.load_history(p=self.p, limit=None)], ["t0", "t2"])
+        notify_core.clear_history(self.p)
+        self.assertEqual(notify_core.count(self.p), 0)
+
+    def test_history_persists_across_restart(self):
+        notify_core.record("urgent", "Batterie", "5 %", "monitor", p=self.p, now=10)
+        importlib.reload(notify_core)                                   # « redémarrage » : tout l'état en mémoire est perdu
+        h = notify_core.load_history(p=self.p, limit=None)
+        self.assertEqual([(e["title"], e["level"], e["app"]) for e in h], [("Batterie", "urgent", "monitor")])
+
+    def test_dnd_still_recorded_not_shown(self):
+        conf = {"dnd": True, "notify_levels": {lv: True for lv in notify_core.LEVELS}}
+        self.assertFalse(notify_core.should_show("info", conf))
+        self.assertTrue(notify_core.should_show("critical", conf))
+        notify_core.record("info", "silencieuse", "", "novara", p=self.p)
+        self.assertEqual(notify_core.count(self.p), 1)
+
+    def test_state_files_follow_count_instantly(self):
+        d = os.path.join(self.d, "state")
+        for n in (3, 0, 12):
+            notify_core.publish_count(n, d)
+            self.assertEqual([f for f in os.listdir(d) if f.startswith("n")], [f"n{n}"])
+            self.assertEqual(open(os.path.join(d, "count")).read(), str(n))
+
+    def test_sound_per_level(self):
+        sounds = set()
+        for lv in notify_core.LEVELS:
+            cmd = notify_core.sound_command(lv, {"notify_sound": True}, which=lambda n: "/usr/bin/" + n, exists=lambda f: True)
+            self.assertEqual(cmd[0], "/usr/bin/pw-play"); sounds.add(cmd[1])
+        self.assertEqual(len(sounds), len(notify_core.LEVELS))          # un son différent par niveau
+        self.assertIsNone(notify_core.sound_command("info", {"notify_sound": False}, which=lambda n: "/x", exists=lambda f: True))
+        self.assertIsNone(notify_core.sound_command("info", {}, which=lambda n: None, exists=lambda f: True))
+        launched = []
+        notify_core.play_sound("critical", {"notify_sound": True}, popen=lambda c, **k: launched.append(c))
+        # (le lecteur réel dépend de la machine : on vérifie seulement qu'aucune erreur n'est levée)
+
+    def test_open_command(self):
+        self.assertEqual(notify_core.open_command("updater"), ["novara-updater"])
+        self.assertIsNone(notify_core.open_command("../../bin/sh"))
+        self.assertIsNone(notify_core.open_command("inconnue-xyz"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,7 @@ exec > /dev/ttyS0 2>&1
 USER_NAME="${1:-testnovara}"
 UIDN="$(id -u "$USER_NAME")"
 echo "=====NOVARA-VMTEST-BEGIN====="
+[ -f /var/lib/novara-vmtest/stage2 ] && echo "NOVARA-STAGE2-START"
 date -u
 
 PF=0; FF=0
@@ -27,6 +28,42 @@ penv() { tr '\0' '\n' < "/proc/$PID/environ" | grep "^$1=" | head -1 | cut -d= -
 U() { runuser -u "$USER_NAME" -- env DISPLAY="$(penv DISPLAY)" XAUTHORITY="$(penv XAUTHORITY)" XDG_RUNTIME_DIR="/run/user/$UIDN" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UIDN/bus" HOME="/home/$USER_NAME" LANG="$(penv LANG)" "$@"; }
 keep_screen_on() { U xset s off -dpms s noblank 2>/dev/null; U xset dpms force on 2>/dev/null; }
+
+close_all_gui() { pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|menu|quick|control-center|security|monitor|files|notifications|devtools|debug|users|recovery|updater|store|sysinfo|welcome)' 2>/dev/null; rm -f /run/user/$UIDN/novara-menu.pid /run/user/$UIDN/novara-quick.pid; sleep 2; }
+win_titles() { U xwininfo -root -tree 2>/dev/null | grep -E '^ +0x[0-9a-f]+ "' | sed -E 's/^ +0x[0-9a-f]+ "([^"]*)".*/\1/'; }
+ntoasts() { win_titles | grep -c "^Notification Novara$"; }
+nstate() { U sh -c 'ls "$XDG_RUNTIME_DIR/novara-notif" 2>/dev/null | grep "^n" | head -1'; }
+ncount() { U python3 -c 'from novara import notify_core as n; print(n.count())'; }
+export -f close_all_gui win_titles ntoasts nstate ncount
+
+# ===================== ÉTAPE 2 : après un VRAI redémarrage (persistance de l'historique des notifications) =====================
+if [ -f /var/lib/novara-vmtest/stage2 ]; then
+  echo "=====ÉTAPE 2 : après redémarrage====="
+  EXP="$(cat /var/lib/novara-vmtest/notif-expected-count)"
+  chk notificationd-running-after-reboot bash -c 'pgrep -u '"$USER_NAME"' -f novara-notificationd >/dev/null'
+  chk notif-persist-count bash -c "test \"\$(ncount)\" = \"$EXP\""
+  chk notif-persist-titles bash -c 'U python3 -c "
+from novara import notify_core as n
+t = [e[\"title\"] for e in n.load_history(limit=None)]
+exp = open(\"/var/lib/novara-vmtest/notif-expected-titles\").read().split(\"|\")
+assert t == exp, (t, exp)"'
+  chk notif-persist-dedup-kept bash -c 'U python3 -c "
+from novara import notify_core as n
+e = [x for x in n.load_history(limit=None) if x[\"title\"] == \"Doublon\"]
+assert len(e) == 1 and e[0][\"count\"] == 2, e"'
+  sleep 5
+  chk notif-state-regenerated-after-reboot bash -c "test \"\$(nstate)\" = \"n$EXP\""
+  shot notif-reboot-pastille 8
+  U novara-quick > /tmp/q2.log 2>&1 &
+  sleep 7
+  shot notif-reboot-historique-quick 8
+  close_all_gui
+  echo "=====BILAN====="
+  echo "MEASURE checks_pass_stage2 $PF"
+  echo "MEASURE checks_fail_stage2 $FF"
+  echo "=====NOVARA-VMTEST-END====="
+  exit 0
+fi
 
 export -f penv U
 export PID USER_NAME UIDN
@@ -437,7 +474,143 @@ fi
 
 chk installer-no-kde-ubuntu-in-slides bash -c '! grep -rIil "kde\|ubuntu\|kubuntu" /etc/calamares/branding/novara/ 2>/dev/null'
 
+echo "=====NOTIFICATIONS (système complet : niveaux, 20 s, doublons, historique, compteur, sons, menus)====="
+close_all_gui
+U python3 -c "from novara import notify_core as n; n.clear_history()"
+pkill -u "$USER_NAME" -f novara-notificationd 2>/dev/null; sleep 2
+U novara-notificationd > /tmp/notifd.log 2>&1 &
+sleep 4
+chk notif-daemon-restarted bash -c 'pgrep -u '"$USER_NAME"' -f novara-notificationd >/dev/null'
+chk notif-count-zero-state bash -c 'test "$(nstate)" = n0'
+chk notif-dbus-count U bash -c 'gdbus call --session --dest org.novara.Notifications --object-path /org/novara/Notifications --method org.novara.Notifications.Count | grep -q "(0,)"'
+
+# --- jamais au-dessus du menu Démarrer / des Quick Settings
+for pop in menu quick; do
+  U novara-$pop > /tmp/pop-$pop.log 2>&1 &
+  sleep 6
+  U novara-notify info "Pendant $pop" "Ne doit pas masquer le $pop" >/dev/null 2>&1
+  sleep 3
+  chk "notif-held-while-$pop-open" bash -c 'test "$(ntoasts)" = 0'
+  shot "notif-$pop-ouvert-sans-toast" 8
+  close_all_gui
+  sleep 3
+  chk "notif-released-after-$pop" bash -c 'test "$(ntoasts)" -ge 1'
+done
+chk notif-count-after-popups bash -c 'test "$(ncount)" = 2 && test "$(nstate)" = n2'
+shot notif-liberees-apres-menus 8
+sleep 26
+chk notif-auto-dismissed-after-20s bash -c 'test "$(ntoasts)" = 0'
+chk notif-kept-in-history-after-20s bash -c 'test "$(ncount)" = 2'
+
+# --- niveaux, doublons, compteur
+for lv in info normal success warning urgent critical; do
+  chk "notif-send-$lv" U novara-notify "$lv" "Niveau $lv" "Notification de test ($lv)"
+done
+chk notif-count-8 bash -c 'test "$(ncount)" = 8 && test "$(nstate)" = n8'
+U novara-notify info "Doublon" "même texte" >/dev/null 2>&1
+U novara-notify info "Doublon" "même texte" >/dev/null 2>&1
+chk notif-no-duplicate-count bash -c 'test "$(ncount)" = 9'
+chk notif-duplicate-counter-x2 bash -c 'U python3 -c "
+from novara import notify_core as n
+e = [x for x in n.load_history(limit=None) if x[\"title\"] == \"Doublon\"]
+assert len(e) == 1 and e[0][\"count\"] == 2, e"'
+sleep 2
+shot notif-6-niveaux-et-pastille 10
+chk notif-toast-windows-visible bash -c 'test "$(ntoasts)" -ge 6'
+
+# --- l'historique survit à un redémarrage du service de notifications
+pkill -u "$USER_NAME" -f novara-notificationd 2>/dev/null; sleep 2
+U novara-notificationd > /tmp/notifd2.log 2>&1 &
+sleep 4
+chk notif-persist-across-daemon-restart bash -c 'test "$(ncount)" = 9 && test "$(nstate)" = n9'
+
+# --- fermeture avec le trait : l'hôte clique sur le trait du toast (marqueur), la notification reste dans l'historique
+U novara-notify critical "À fermer" "avec le trait" >/dev/null 2>&1
+sleep 3
+chk notif-single-toast-before-click bash -c 'test "$(ntoasts)" = 1'
+shot notif-avant-clic-trait 6
+shot notif-clic-trait 12
+chk notif-bar-click-closes-toast bash -c 'test "$(ntoasts)" = 0'
+chk notif-bar-click-keeps-history bash -c 'test "$(ncount)" = 10 && test "$(nstate)" = n10'
+
+# --- durée choisie : un toast de 2 s disparaît tout seul, l'historique le garde
+N0="$(ntoasts)"
+U gdbus call --session --dest org.novara.Notifications --object-path /org/novara/Notifications --method org.novara.Notifications.SendTimed info "Éphémère" "2 s" test 2000 >/dev/null 2>&1
+sleep 1.2
+chk notif-timed-appears bash -c 'test "$(ntoasts)" -gt '"$N0"
+sleep 4
+chk notif-timed-disappears bash -c 'test "$(ntoasts)" -le '"$N0"
+chk notif-timed-kept-in-history bash -c 'test "$(ncount)" = 11'
+
+# --- sons : un son distinct par niveau, fichiers et lecteur présents (la lecture audible n'est pas vérifiable dans la VM)
+chk notif-sound-files-and-player U python3 -c "
+from novara import notify_core as n
+cmds = [n.sound_command(lv, {'notify_sound': True}) for lv in n.LEVELS]
+assert all(cmds), cmds
+assert len({c[1] for c in cmds}) == len(n.LEVELS), cmds"
+chk notif-sound-off-setting U python3 -c "
+from novara import notify_core as n
+assert n.sound_command('info', {'notify_sound': False}) is None"
+
+# --- interface réelle (hors écran) : trait, animations, suppression, « Tout effacer » avec confirmation, maintien
+chk notif-ui-behaviour U env QT_QPA_PLATFORM=offscreen python3 -c "
+import os, time
+from PyQt5.QtWidgets import QApplication, QPushButton
+from novara import notify_core as n, shell_ui, ui, settings
+app = QApplication([])
+def spin(ms):
+    end = time.time() + ms / 1000
+    while time.time() < end:
+        app.processEvents(); time.sleep(0.01)
+# durées
+assert ui.Toast('info', 'T', 'b').timeout == 20000
+assert ui.Toast('critical', 'T', 'b').timeout == 0
+assert ui.Toast('urgent', 'T', 'b').timeout > 20000
+# sons demandés à l'affichage
+played = []
+n.play_sound = lambda lv, conf, **k: played.append(lv)
+before = n.count()
+t = ui.Toast('info', 'Anim', 'x', 0, 'updater'); t.animated = True
+t._display(); spin(450)
+assert t.isVisible() and abs(t.windowOpacity() - 1.0) < 0.02, t.windowOpacity()      # fondu d'entrée terminé
+assert played == ['info'], played
+t.bar.clicked.emit(); spin(450)                                                      # le trait ferme (fondu de sortie)
+assert not t.isVisible() and t.closing
+assert n.count() == before                                                           # fermer à l'écran ne supprime rien
+# maintien pendant un menu ouvert
+rt = os.environ['XDG_RUNTIME_DIR']; pf = os.path.join(rt, 'novara-quick.pid'); open(pf, 'w').write(str(os.getpid()))
+h = ui.Toast('info', 'Tenue', 'x', 0); h.present()
+assert h in ui.Toast.HELD and not h.isVisible()
+os.unlink(pf); ui.Toast._release(); spin(300)
+assert h.isVisible() and h not in ui.Toast.HELD
+h.dismiss(); spin(400)
+# Quick Settings : liste, suppression, tout effacer avec confirmation
+q = shell_ui.QuickSettings()
+total = n.count(); assert total > 0 and q.n_list.count() == total, (total, q.n_list.count())
+btn = [b for b in q.n_list.itemWidget(q.n_list.item(0)).findChildren(QPushButton)][0]
+btn.click(); assert n.count() == total - 1 and q.n_list.count() == total - 1
+q.ask_clear(True); assert not q.btn_yes.isHidden() and not q.n_ask.isHidden()
+q.ask_clear(False); assert n.count() == total - 1                                    # annuler ne supprime rien
+q.ask_clear(True); q.do_clear(); assert n.count() == 0 and q.n_list.count() == 1     # (1 ligne « Aucune notification »)
+print('ui ok')"
+chk notif-count-zero-after-clear bash -c 'sleep 1; test "$(nstate)" = n0'
+
+# --- recrée un historique connu pour la vérification après VRAI redémarrage (étape 2)
+for t in "Mise à jour" "Sécurité" "Doublon"; do U novara-notify normal "$t" "persistance" >/dev/null 2>&1; done
+U novara-notify normal "Doublon" "persistance" >/dev/null 2>&1
+sleep 2
+mkdir -p /var/lib/novara-vmtest
+ncount > /var/lib/novara-vmtest/notif-expected-count
+U python3 -c 'from novara import notify_core as n; print("|".join(e["title"] for e in n.load_history(limit=None)))' > /var/lib/novara-vmtest/notif-expected-titles
+echo "NOTE historique attendu après redémarrage : $(cat /var/lib/novara-vmtest/notif-expected-count) entrées : $(cat /var/lib/novara-vmtest/notif-expected-titles)"
+shot notif-avant-redemarrage 8
+close_all_gui
+
 echo "=====BILAN====="
 echo "MEASURE checks_pass $PF"
 echo "MEASURE checks_fail $FF"
-echo "=====NOVARA-VMTEST-END====="
+# redémarrage RÉEL : l'étape 2 (même script) vérifie que l'historique a persisté
+touch /var/lib/novara-vmtest/stage2
+sync
+echo "NOVARA-REBOOTING"
+systemctl reboot

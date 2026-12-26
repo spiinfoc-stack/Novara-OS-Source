@@ -24,6 +24,7 @@ DEFAULTS: dict[str, Any] = {
     "profile": "balanced",
     "language": "auto",
     "dnd": False,             # ne pas déranger
+    "notify_sound": True,     # son discret à l'affichage d'une notification (coupé en « Ne pas déranger » sauf urgences)
     "auto_profile": True,     # au premier démarrage, choisit le profil selon le matériel détecté
     "update_channel": "beta",  # beta (tout), stable (versions validées + sécurité) ou security (correctifs de sécurité seuls)
     "auto_check_novara_updates": True,   # une requête GET vers l'API GitHub Releases à l'ouverture de session (aucune donnée envoyée)
@@ -52,7 +53,7 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
     t = data.get("transparency")
     if isinstance(t, int) and not isinstance(t, bool):
         out["transparency"] = max(30, min(100, t))
-    for k in ("animations", "blur", "dnd"):
+    for k in ("animations", "blur", "dnd", "notify_sound"):
         if isinstance(data.get(k), bool):
             out[k] = data[k]
     if data.get("update_channel") in ("beta", "stable", "security"):

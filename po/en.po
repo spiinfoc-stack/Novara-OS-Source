@@ -597,3 +597,30 @@ msgstr "{n} update(s) available ({s} security)."
 msgid "{n} update(s), {s} security"
 msgstr "{n} update(s), {s} security"
 
+
+msgid "Dismiss (kept in the Control Center)"
+msgstr "Dismiss (kept in the Control Center)"
+
+msgid "Clear all"
+msgstr "Clear all"
+
+msgid "Yes, clear"
+msgstr "Yes, clear"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Clear all notifications?"
+msgstr "Clear all notifications?"
+
+msgid "No notifications"
+msgstr "No notifications"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Delete selected"
+msgstr "Delete selected"
+
+msgid "Play a sound when a notification appears"
+msgstr "Play a sound when a notification appears"

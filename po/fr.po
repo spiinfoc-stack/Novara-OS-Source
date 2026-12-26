@@ -1227,3 +1227,30 @@ msgstr "Licences open source"
 
 msgid "Novara OS includes free software released under the GNU GPL, LGPL and other licences. The licence texts are in /usr/share/doc and /usr/share/common-licenses, and the full notice is in /usr/share/doc/novara-legal/NOTICE."
 msgstr "Novara OS inclut des logiciels libres publiés sous GNU GPL, LGPL et d’autres licences. Les textes des licences se trouvent dans /usr/share/doc et /usr/share/common-licenses ; l’avis complet est dans /usr/share/doc/novara-legal/NOTICE."
+
+msgid "Dismiss (kept in the Control Center)"
+msgstr "Fermer (conservée dans le Centre de contrôle)"
+
+msgid "Clear all"
+msgstr "Tout effacer"
+
+msgid "Yes, clear"
+msgstr "Oui, effacer"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Clear all notifications?"
+msgstr "Effacer toutes les notifications ?"
+
+msgid "No notifications"
+msgstr "Aucune notification"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete selected"
+msgstr "Supprimer la sélection"
+
+msgid "Play a sound when a notification appears"
+msgstr "Jouer un son à l’arrivée d’une notification"

@@ -11,8 +11,8 @@ import subprocess
 import signal
 import sys
 
-from PyQt5.QtCore import QObject, Qt, QThread, QTimer, Q_CLASSINFO, pyqtSignal, pyqtSlot
-from PyQt5.QtGui import QColor, QIcon
+from PyQt5.QtCore import QEasingCurve, QObject, QPoint, QPropertyAnimation, Qt, QThread, QTimer, Q_CLASSINFO, pyqtSignal, pyqtSlot
+from PyQt5.QtGui import QColor, QIcon, QPainter
 from PyQt5.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSlider, QTableWidget,
@@ -1262,6 +1262,11 @@ class NotificationsApp(Base):
         self.dnd.setChecked(self.conf["dnd"])
         self.dnd.toggled.connect(self.save)
         self.root.addWidget(self.dnd)
+        self.sound = QCheckBox(_("Play a sound when a notification appears"))
+        self.sound.setChecked(self.conf["notify_sound"])
+        self.sound.toggled.connect(self.save)
+        self.root.addWidget(self.sound)
+        self.list.itemDoubleClicked.connect(lambda it: notify_core.open_app(it.data(Qt.UserRole + 1) or ""))
         self.levels = {}
         for lv in settings.LEVELS:
             c = QCheckBox(_(LEVEL_LABELS[lv]))
@@ -1276,7 +1281,10 @@ class NotificationsApp(Base):
             b = QPushButton(_("Test: {l}").format(l=_(LEVEL_LABELS[lv])))
             b.clicked.connect(lambda _=False, l=lv: self.test(l))
             row.addWidget(b)
-        clear = QPushButton(_("Clear history"))
+        delete = QPushButton(_("Delete selected"))
+        delete.clicked.connect(self.delete_selected)
+        row.addWidget(delete)
+        clear = QPushButton(_("Clear all"))
         clear.clicked.connect(self.clear)
         row.addWidget(clear)
         self.root.addLayout(row)
@@ -1286,18 +1294,25 @@ class NotificationsApp(Base):
         self.refresh()
 
     def save(self, *_a):
-        self.conf = settings.save({**self.conf, "dnd": self.dnd.isChecked(), "notify_levels": {k: v.isChecked() for k, v in self.levels.items()}})
+        self.conf = settings.save({**self.conf, "dnd": self.dnd.isChecked(), "notify_sound": self.sound.isChecked(), "notify_levels": {k: v.isChecked() for k, v in self.levels.items()}})
 
     def refresh(self):
         self.list.clear()
         for e in reversed(notify_core.load_history(limit=200)):
             it = QListWidgetItem(notify_core.format_entry(e))
+            it.setData(Qt.UserRole, e["id"])
+            it.setData(Qt.UserRole + 1, e.get("app", ""))
             it.setForeground(QColor(notify_core.LEVELS[notify_core.normalize_level(e.get("level", "normal"))]["color"]))
             self.list.addItem(it)
 
     def test(self, lv):
         notify_core.send(lv, _("Test notification"), _(LEVEL_LABELS[lv]), "notifications")
         QTimer.singleShot(500, self.refresh)
+
+    def delete_selected(self):
+        for it in self.list.selectedItems():
+            notify_core.delete(it.data(Qt.UserRole))
+        self.refresh()
 
     def clear(self):
         if self.confirm(_("Clear the notification history?")):
@@ -1410,34 +1425,106 @@ class Welcome(Base):
 
 
 # ---------------------------------------------------------------- Démon de notifications (D-Bus)
+class CloseBar(QWidget):
+    """Petit trait discret : ferme la notification à l'écran (elle reste dans l'historique du Centre de contrôle)."""
+    clicked = pyqtSignal()
+
+    def __init__(self):
+        super().__init__()
+        self.setFixedSize(40, 20)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip(_("Dismiss (kept in the Control Center)"))
+        self.hover = False
+        self.setMouseTracking(True)
+
+    def enterEvent(self, e):
+        self.hover = True; self.update()
+
+    def leaveEvent(self, e):
+        self.hover = False; self.update()
+
+    def mousePressEvent(self, e):
+        self.clicked.emit()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(255, 255, 255, 230 if self.hover else 110))
+        p.drawRoundedRect(8, 8, 24, 4, 2, 2)
+
+
+def popup_open() -> bool:
+    """Vrai si le menu Démarrer ou les Quick Settings sont ouverts (leur fichier pid pointe un processus vivant)."""
+    rt = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+    for n in ("menu", "quick"):
+        try:
+            os.kill(int(open(os.path.join(rt, f"novara-{n}.pid")).read()), 0)
+            return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
 class Toast(QWidget):
     OPEN: list["Toast"] = []
+    HELD: list["Toast"] = []        # en attente : jamais au-dessus du menu Démarrer / des Quick Settings
+    _poll: QTimer | None = None
+    TITLE = "Notification Novara"
 
-    def __init__(self, level: str, title: str, body: str, timeout_ms: int | None = None):
+    def __init__(self, level: str, title: str, body: str, timeout_ms: int | None = None, app: str = "novara"):
         super().__init__(None, Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        self.setWindowTitle(Toast.TITLE)
         color = notify_core.LEVELS[level]["color"]
-        t = themes.THEMES[settings.load()["theme"]]
+        conf = settings.load()
+        t = themes.THEMES[conf["theme"]]
         self.setStyleSheet(f"QWidget#toast {{ background: {t['surface']}; border: 1px solid {color}; border-left: 8px solid {color}; border-radius: 10px; }}"
                            f"QLabel {{ background: transparent; color: {t['text']}; }}")
         self.setObjectName("toast")
         self.setAttribute(Qt.WA_StyledBackground, True)
         lay = QVBoxLayout(self)
+        head = QHBoxLayout()
         h = QLabel(f"<b>{title}</b>")
         h.setWordWrap(True)
-        lay.addWidget(h)
+        head.addWidget(h, 1)
+        self.bar = CloseBar()
+        self.bar.clicked.connect(self.dismiss)
+        head.addWidget(self.bar, 0, Qt.AlignTop)
+        lay.addLayout(head)
         if body:
             b = QLabel(body)
             b.setWordWrap(True)
             lay.addWidget(b)
         self.setFixedWidth(360)
         self.adjustSize()
-        self.level = level
-        timeout = notify_core.LEVELS[level]["timeout_ms"] if timeout_ms is None else max(0, min(600000, timeout_ms))
-        if timeout:
-            QTimer.singleShot(timeout, self.close)
+        self.level, self.app = level, app
+        self.animated = bool(conf.get("animations", True))
+        self.timeout = notify_core.LEVELS[level]["timeout_ms"] if timeout_ms is None else max(0, min(600000, timeout_ms))
+        self.closing = False
+        self.anim_in = self.anim_out = None
 
+    # --- interactions
     def mousePressEvent(self, e):
-        self.close()
+        if e.button() == Qt.LeftButton:
+            notify_core.open_app(self.app)      # clic : ouvre l'application d'origine (si connue)
+        self.dismiss()
+
+    def dismiss(self):
+        """Ferme à l'écran (fondu) SANS supprimer de l'historique."""
+        if self.closing:
+            return
+        self.closing = True
+        if self in Toast.HELD:
+            Toast.HELD.remove(self)
+        if self.animated and self.isVisible():
+            self.anim_out = QPropertyAnimation(self, b"windowOpacity", self)
+            self.anim_out.setDuration(160)
+            self.anim_out.setStartValue(self.windowOpacity())
+            self.anim_out.setEndValue(0.0)
+            self.anim_out.finished.connect(self.close)
+            self.anim_out.start()
+        else:
+            self.close()
 
     def closeEvent(self, e):
         if self in Toast.OPEN:
@@ -1453,39 +1540,93 @@ class Toast(QWidget):
             t.move(geo.right() - t.width() - 12, y)
             y += t.height() + 8
 
+    # --- affichage
     def present(self):
+        if popup_open():
+            Toast.HELD.append(self)
+            Toast._ensure_poll()
+            return
+        self._display()
+
+    def _display(self):
         Toast.OPEN.append(self)
         Toast.layout_all()
+        if self.animated:
+            self.setWindowOpacity(0.0)
         self.show()
+        if self.animated:
+            end = self.pos()
+            self.anim_in = QPropertyAnimation(self, b"windowOpacity", self)
+            self.anim_in.setDuration(200)
+            self.anim_in.setStartValue(0.0)
+            self.anim_in.setEndValue(1.0)
+            slide = QPropertyAnimation(self, b"pos", self)
+            slide.setDuration(220)
+            slide.setStartValue(end + QPoint(36, 0))
+            slide.setEndValue(end)
+            slide.setEasingCurve(QEasingCurve.OutCubic)
+            self.slide = slide
+            self.anim_in.start()
+            slide.start()
+        if self.timeout:
+            QTimer.singleShot(self.timeout, self.dismiss)       # décompte à partir de l'affichage réel
+        notify_core.play_sound(self.level, settings.load())
+
+    @staticmethod
+    def _ensure_poll():
+        if Toast._poll is None:
+            Toast._poll = QTimer()
+            Toast._poll.timeout.connect(Toast._release)
+        if not Toast._poll.isActive():
+            Toast._poll.start(400)
+
+    @staticmethod
+    def _release():
+        if popup_open():
+            return
+        Toast._poll.stop()
+        held, Toast.HELD = Toast.HELD, []
+        for t in held:
+            if not t.closing:
+                t._display()
 
 
 class NotificationService(QObject):
-    """Service D-Bus de session `org.novara.Notifications` : méthode Send(niveau, titre, texte, application) -> id."""
+    """Service D-Bus de session `org.novara.Notifications` : Send / SendTimed (→ id), Count, Delete, ClearAll."""
 
     Q_CLASSINFO("D-Bus Interface", "org.novara.Notifications")
 
     def __init__(self):
         super().__init__()
-        self._next = 1
+        notify_core.publish_count(notify_core.count())      # l'état en mémoire est recréé à chaque démarrage depuis le disque
+
+    def _post(self, level, title, body, app, timeout_ms=None):
+        level = notify_core.normalize_level(level)
+        entry = notify_core.record(level, title, body, app)
+        if notify_core.should_show(level, settings.load()):
+            Toast(level, title, body, timeout_ms, app).present()
+        return entry["id"]
 
     @pyqtSlot(str, str, str, str, result=int)
     def Send(self, level, title, body, app):
-        level = notify_core.normalize_level(level)
-        notify_core.record(level, title, body, app)
-        if notify_core.should_show(level, settings.load()):
-            Toast(level, title, body).present()
-        self._next += 1
-        return self._next - 1
+        return self._post(level, title, body, app)
 
     @pyqtSlot(str, str, str, str, int, result=int)
     def SendTimed(self, level, title, body, app, timeout_ms):
         """Comme Send, avec une durée d'affichage choisie (ms ; 0 = jusqu'à fermeture). Utilisé par Novara Debug."""
-        level = notify_core.normalize_level(level)
-        notify_core.record(level, title, body, app)
-        if notify_core.should_show(level, settings.load()):
-            Toast(level, title, body, timeout_ms).present()
-        self._next += 1
-        return self._next - 1
+        return self._post(level, title, body, app, timeout_ms)
+
+    @pyqtSlot(result=int)
+    def Count(self):
+        return notify_core.count()
+
+    @pyqtSlot(int, result=bool)
+    def Delete(self, entry_id):
+        return notify_core.delete(entry_id)
+
+    @pyqtSlot()
+    def ClearAll(self):
+        notify_core.clear_history()
 
 
 def run_daemon(app: QApplication) -> int:
