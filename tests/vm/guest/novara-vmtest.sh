@@ -38,6 +38,8 @@ export -f close_all_gui win_titles ntoasts nstate ncount
 
 # ===================== ÉTAPE 2 : après un VRAI redémarrage (persistance de l'historique des notifications) =====================
 if [ -f /var/lib/novara-vmtest/stage2 ]; then
+  export -f penv U
+  export PID USER_NAME UIDN
   echo "=====ÉTAPE 2 : après redémarrage====="
   EXP="$(cat /var/lib/novara-vmtest/notif-expected-count)"
   chk notificationd-running-after-reboot bash -c 'pgrep -u '"$USER_NAME"' -f novara-notificationd >/dev/null'
@@ -506,6 +508,7 @@ for pop in menu quick; do
   close_all_gui
   sleep 3
   chk "notif-released-after-$pop" bash -c 'test "$(ntoasts)" -gt '"$NB"
+  sleep 22   # laisse expirer (20 s) la notification libérée pour que la mesure suivante parte de zéro
 done
 chk notif-count-after-popups bash -c 'test "$(ncount)" = 2 && test "$(nstate)" = n2'
 shot notif-liberees-apres-menus 8

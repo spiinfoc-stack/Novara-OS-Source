@@ -267,7 +267,7 @@ class NotifRow(QWidget):
         text = e["title"] + (f"  ×{e['count']}" if e.get("count", 1) > 1 else "")
         self.lab = QLabel(f"<b>{text}</b><br><span style='color:rgba(246,233,240,150)'>{e.get('body', '')[:70]}</span>")
         self.lab.setTextFormat(Qt.RichText)
-        x = QPushButton("✕")
+        x = QPushButton("×")
         x.setObjectName("flat")
         x.setFixedWidth(30)
         x.setToolTip(_("Delete"))
