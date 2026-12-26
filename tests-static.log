@@ -1,0 +1,87 @@
+OK    syntaxe bash build/00-install-host-deps.sh
+OK    syntaxe bash build/01-check-host.sh
+OK    syntaxe bash build/10-fetch-base.sh
+OK    syntaxe bash build/20-extract.sh
+OK    syntaxe bash build/30-render-branding.sh
+OK    syntaxe bash build/40-customize.sh
+OK    syntaxe bash build/50-repack.sh
+OK    syntaxe bash build/60-verify.sh
+OK    syntaxe bash build/build-iso.sh
+OK    syntaxe bash build/lib/chroot-setup.sh
+OK    syntaxe bash build/lib/common.sh
+OK    syntaxe bash tests/test-repo.sh
+OK    syntaxe bash tests/vm/boot-test.sh
+OK    syntaxe bash tests/vm/make_ota_fixture.sh
+OK    syntaxe bash overlay/usr/bin/novara-first-login
+OK    syntaxe bash overlay/usr/bin/novara-terminal
+OK    syntaxe bash overlay/usr/libexec/start-kubuntu-live-env
+OK    syntaxe python overlay/usr/bin/novara-sysinfo
+OK    syntaxe python overlay/usr/bin/novara-updater
+OK    syntaxe python overlay/usr/bin/novara-store
+OK    syntaxe python overlay/usr/bin/novara-control-center
+OK    syntaxe python overlay/usr/bin/novara-welcome
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/__init__.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/accounts_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/admin_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/apps_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/controls.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/debug_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/files_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/hwdetect.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/i18n.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/monitor_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/notify_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/ota_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/publisher_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/quick_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/recovery_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/runner.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/security_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/settings.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/shell_ui.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/store_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/sysinfo.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/taskbar.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/themes.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/tint.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/ui.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/updater_core.py
+OK    syntaxe python overlay/usr/lib/python3/dist-packages/novara/users_core.py
+OK    syntaxe python tests/vm/install_test.py
+OK    XML valide overlay/usr/share/novara/branding/arc.svg
+OK    XML valide overlay/usr/share/novara/branding/novara-logo-white.svg
+OK    XML valide overlay/usr/share/novara/branding/novara-logo.svg
+OK    XML valide overlay/usr/share/novara/branding/novara-wordmark.svg
+OK    XML valide overlay/usr/share/novara/branding/wallpaper-burgundy.svg
+OK    présent overlay/usr/share/plymouth/themes/novara/novara.plymouth
+OK    présent overlay/usr/share/plymouth/themes/novara/novara.script
+OK    présent overlay/usr/share/sddm/themes/novara/Main.qml
+OK    présent overlay/usr/share/sddm/themes/novara/metadata.desktop
+OK    présent overlay/usr/share/color-schemes/Novara.colors
+OK    présent installer/calamares/branding/novara/branding.desc
+OK    présent docs/PROJECT_AUDIT.md
+OK    présent docs/ARCHITECTURE.md
+OK    présent docs/IMPLEMENTATION_PLAN.md
+OK    présent docs/FEATURE_STATUS.md
+OK    overlay/usr/share/applications/novara-control-center.desktop -> novara-control-center
+OK    overlay/usr/share/applications/novara-debug.desktop -> novara-debug
+OK    overlay/usr/share/applications/novara-devtools.desktop -> novara-devtools
+OK    overlay/usr/share/applications/novara-files.desktop -> novara-files
+OK    overlay/usr/share/applications/novara-menu.desktop -> novara-menu
+OK    overlay/usr/share/applications/novara-monitor.desktop -> novara-monitor
+OK    overlay/usr/share/applications/novara-notifications.desktop -> novara-notifications
+OK    overlay/usr/share/applications/novara-quick.desktop -> novara-quick
+OK    overlay/usr/share/applications/novara-recovery.desktop -> novara-recovery
+OK    overlay/usr/share/applications/novara-security.desktop -> novara-security
+OK    overlay/usr/share/applications/novara-settings.desktop -> novara-settings
+OK    overlay/usr/share/applications/novara-store.desktop -> novara-store
+OK    overlay/usr/share/applications/novara-sysinfo.desktop -> novara-sysinfo
+OK    overlay/usr/share/applications/novara-terminal.desktop -> novara-terminal
+OK    overlay/usr/share/applications/novara-updater.desktop -> novara-updater
+OK    overlay/usr/share/applications/novara-users.desktop -> novara-users
+OK    overlay/usr/share/applications/novara-welcome.desktop -> novara-welcome
+OK    aucun mot de passe en clair
+OK    aucune télémétrie
+OK    diaporama sans mention KDE/Ubuntu
+
+Tous les contrôles passent.
