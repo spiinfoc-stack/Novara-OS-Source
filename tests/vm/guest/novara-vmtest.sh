@@ -185,8 +185,18 @@ shot theme-glass-bureau 6
 U python3 -c "
 from novara import themes, settings
 c = settings.load(); c['theme'] = 'burgundy'; settings.save(c); themes.apply_theme('burgundy')"
+# remet un plasmashell identique à la session d'origine (même environnement) : la relance faite par tint depuis le test n'a pas cet environnement
+U python3 -c "
+import os, subprocess, time
+env = dict(kv.split('=', 1) for kv in open('/tmp/session.environ').read().split('\\0') if '=' in kv)
+subprocess.run(['pkill', '-x', 'plasmashell']); time.sleep(3)
+subprocess.Popen(['plasmashell'], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)"
+sleep 20
+PID="$(pgrep -u "$USER_NAME" plasmashell | head -1)"; export PID
+echo "NOTE plasmashell session restaurée : PID $PID"
 
 pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|menu|quick|control-center|security|monitor|files|devtools|debug|users|recovery|updater|store|sysinfo|welcome)' 2>/dev/null; sleep 3
+cp /proc/$PID/environ /tmp/session.environ; chmod 644 /tmp/session.environ
 echo "=====TEINTE ADAPTATIVE DE LA BARRE (vrai fond d'écran, vraie barre)====="
 for hue in red:'#d01030':'#400010' blue:'#1040d0':'#001040' green:'#10b050':'#002010'; do
   IFS=: read -r nm c1 c2 <<< "$hue"
@@ -488,13 +498,14 @@ chk notif-dbus-count U bash -c 'gdbus call --session --dest org.novara.Notificat
 for pop in menu quick; do
   U novara-$pop > /tmp/pop-$pop.log 2>&1 &
   sleep 6
+  NB="$(ntoasts)"
   U novara-notify info "Pendant $pop" "Ne doit pas masquer le $pop" >/dev/null 2>&1
   sleep 3
-  chk "notif-held-while-$pop-open" bash -c 'test "$(ntoasts)" = 0'
+  chk "notif-held-while-$pop-open" bash -c 'test "$(ntoasts)" = '"$NB"
   shot "notif-$pop-ouvert-sans-toast" 8
   close_all_gui
   sleep 3
-  chk "notif-released-after-$pop" bash -c 'test "$(ntoasts)" -ge 1'
+  chk "notif-released-after-$pop" bash -c 'test "$(ntoasts)" -gt '"$NB"
 done
 chk notif-count-after-popups bash -c 'test "$(ncount)" = 2 && test "$(nstate)" = n2'
 shot notif-liberees-apres-menus 8
@@ -575,7 +586,8 @@ t._display(); spin(450)
 assert t.isVisible() and abs(t.windowOpacity() - 1.0) < 0.02, t.windowOpacity()      # fondu d'entrée terminé
 assert played == ['info'], played
 t.bar.clicked.emit(); spin(450)                                                      # le trait ferme (fondu de sortie)
-assert not t.isVisible() and t.closing
+from PyQt5 import sip
+assert sip.isdeleted(t) or not t.isVisible()
 assert n.count() == before                                                           # fermer à l'écran ne supprime rien
 # maintien pendant un menu ouvert
 rt = os.environ['XDG_RUNTIME_DIR']; pf = os.path.join(rt, 'novara-quick.pid'); open(pf, 'w').write(str(os.getpid()))
@@ -583,7 +595,8 @@ h = ui.Toast('info', 'Tenue', 'x', 0); h.present()
 assert h in ui.Toast.HELD and not h.isVisible()
 os.unlink(pf); ui.Toast._release(); spin(300)
 assert h.isVisible() and h not in ui.Toast.HELD
-h.dismiss(); spin(400)
+h.dismiss(); spin(450)
+assert sip.isdeleted(h) or not h.isVisible()
 # Quick Settings : liste, suppression, tout effacer avec confirmation
 q = shell_ui.QuickSettings()
 total = n.count(); assert total > 0 and q.n_list.count() == total, (total, q.n_list.count())

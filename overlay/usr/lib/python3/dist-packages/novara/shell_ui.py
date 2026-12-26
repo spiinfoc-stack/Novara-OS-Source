@@ -260,6 +260,7 @@ class NotifRow(QWidget):
         self.e, self.on_open = e, on_open
         h = QHBoxLayout(self)
         h.setContentsMargins(6, 3, 4, 3)
+        self.setMinimumHeight(48)
         dot = QLabel("●")
         dot.setStyleSheet(f"color: {notify_core.LEVELS[e['level']]['color']};")
         dot.setFixedWidth(16)
@@ -357,7 +358,7 @@ class QuickSettings(GlassPopup):
             nh.addWidget(w)
         lay.addLayout(nh)
         self.n_list = QListWidget()
-        self.n_list.setFixedHeight(170)
+        self.n_list.setFixedHeight(180)
         self.n_list.setFocusPolicy(Qt.NoFocus)
         lay.addWidget(self.n_list)
         self.n_watch = QFileSystemWatcher([notify_core.state_dir()] if os.path.isdir(notify_core.state_dir()) else [], self)
@@ -405,7 +406,7 @@ class QuickSettings(GlassPopup):
         for e in entries:
             it = QListWidgetItem()
             row = NotifRow(e, self.open_notif, self.delete_notif)
-            it.setSizeHint(row.sizeHint())
+            it.setSizeHint(QSize(0, 54))
             self.n_list.addItem(it)
             self.n_list.setItemWidget(it, row)
 

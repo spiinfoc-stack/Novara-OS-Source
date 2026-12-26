@@ -1475,6 +1475,7 @@ class Toast(QWidget):
     def __init__(self, level: str, title: str, body: str, timeout_ms: int | None = None, app: str = "novara"):
         super().__init__(None, Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setWindowTitle(Toast.TITLE)
+        self.setAttribute(Qt.WA_DeleteOnClose, True)      # une notification fermée n'existe plus (ni fenêtre, ni mémoire)
         color = notify_core.LEVELS[level]["color"]
         conf = settings.load()
         t = themes.THEMES[conf["theme"]]

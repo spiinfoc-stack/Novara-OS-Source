@@ -204,7 +204,7 @@ def inject_guest_tests(raw, user):
         sh(["sudo", "losetup", "-d", loop], check=False)
 
 
-def parse_guest_log(path):
+def parse_guest_log(path, write_measures=True):
     """Lit le journal série de la VM et retourne [(nom, ok, détail)] pour chaque ligne CHECK ; écrit measures.json."""
     try:
         text = open(path, errors="replace").read()
@@ -215,8 +215,9 @@ def parse_guest_log(path):
         checks.append((m.group(1), m.group(2) != "FAIL", (m.group(3) or "").strip()))
     measures = {m.group(1): m.group(2).strip() for m in re.finditer(r"^MEASURE (\S+) (.*)$", text, re.M)}
     outdir = os.path.dirname(path)
-    with open(os.path.join(outdir, "measures.json"), "w") as fh:
-        json.dump(measures, fh, indent=2, ensure_ascii=False)
+    if write_measures:
+        with open(os.path.join(outdir, "measures.json"), "w") as fh:
+            json.dump(measures, fh, indent=2, ensure_ascii=False)
     return checks
 
 
@@ -487,33 +488,45 @@ def main():
         vm.shot("03-bureau-stabilise")
         report["steps"].append(["disque installé démarre sans l'ISO (captures prises)", vm.alive(), f"{int(time.time()-t1)} s"])
         # Tests fonctionnels invité : on suit le journal série, une capture d'écran à chaque marqueur NOVARA-SHOT
-        seen, done, deadline, relogged = set(), False, time.time() + 3300, False
-        while vm.alive() and time.time() < deadline and not done:
-            time.sleep(1)
-            try:
-                text = open(serial_guest, errors="replace").read()
-            except OSError:
-                continue
-            for m in re.finditer(r"NOVARA-SHOT (\S+)", text):
-                if m.start() not in seen:
-                    seen.add(m.start())
-                    if m.group(1) == "notif-clic-trait":
-                        vm.click(1238, 34)      # le trait de fermeture du premier toast (en haut à droite)
-                        vm.wait(2)
-                    if m.group(1) == "lockscreen-interaction":
-                        vm.click(640, 400)      # interaction : champ mot de passe / bouton d'accessibilité attendus
-                        vm.wait(2)
-                    vm.shot("guest-" + m.group(1), analyze=False)
-            if "NOVARA-STAGE2-START" in text and not relogged:
-                # redémarrage réel de la VM : on se reconnecte pour que l'étape 2 (persistance des notifications) s'exécute
-                relogged = True
-                vm.wait(60)
-                vm.shot("reboot-01-ecran-de-connexion", analyze=False)
-                vm.click(640, 400); vm.wait(2)
-                vm.type(TEST_PASSWORD)
-                vm.key("ret")
-            done = "NOVARA-VMTEST-END" in text and (relogged or "NOVARA-REBOOTING" not in text)
+        def watch(machine, serial, seconds, stop_marker):
+            seen, deadline, text = set(), time.time() + seconds, ""
+            while machine.alive() and time.time() < deadline:
+                time.sleep(1)
+                try:
+                    text = open(serial, errors="replace").read()
+                except OSError:
+                    continue
+                for m in re.finditer(r"NOVARA-SHOT (\S+)", text):
+                    if m.start() not in seen:
+                        seen.add(m.start())
+                        if m.group(1) == "notif-clic-trait":
+                            machine.click(1238, 34)      # le trait de fermeture du toast (en haut à droite)
+                            machine.wait(2)
+                        if m.group(1) == "lockscreen-interaction":
+                            machine.click(640, 400)      # interaction : champ mot de passe / bouton d'accessibilité attendus
+                            machine.wait(2)
+                        machine.shot("guest-" + m.group(1), analyze=False)
+                if stop_marker in text:
+                    break
+            return text
+        text = watch(vm, serial_guest, 3300, "NOVARA-REBOOTING")
         guest_checks = parse_guest_log(serial_guest)
+        if "NOVARA-REBOOTING" in text:
+            # REDÉMARRAGE RÉEL de la VM (QEMU est lancé avec -no-reboot : il se termine, on relance le même disque)
+            for _ in range(60):
+                if not vm.alive():
+                    break
+                time.sleep(2)
+            vm.stop()
+            serial2 = os.path.abspath(os.path.join(a.outdir, "guest-serial-stage2.log"))
+            vm = VM("rebooted", base + ["-serial", "file:" + serial2], a.outdir)
+            vm.wait(100)
+            vm.shot("01-ecran-de-connexion-apres-redemarrage", analyze=False)
+            vm.click(640, 400); vm.wait(2)
+            vm.type(TEST_PASSWORD)
+            vm.key("ret")
+            watch(vm, serial2, 1200, "NOVARA-VMTEST-END")
+            guest_checks += parse_guest_log(serial2, write_measures=False)
         vm.cmd("system_powerdown")
         vm.wait(60)
     finally:
