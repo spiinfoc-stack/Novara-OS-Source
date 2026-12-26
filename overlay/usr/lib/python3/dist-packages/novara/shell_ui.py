@@ -269,6 +269,7 @@ class NotifRow(QWidget):
         self.lab.setTextFormat(Qt.RichText)
         x = QPushButton("×")
         x.setObjectName("flat")
+        x.setStyleSheet("font-size: 20px;")
         x.setFixedWidth(30)
         x.setToolTip(_("Delete"))
         x.clicked.connect(lambda: on_delete(e["id"]))
