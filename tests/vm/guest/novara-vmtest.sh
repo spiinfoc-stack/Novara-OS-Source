@@ -47,7 +47,7 @@ if [ -f /var/lib/novara-vmtest/stage2 ]; then
   chk notif-persist-titles bash -c 'U python3 -c "
 from novara import notify_core as n
 t = [e[\"title\"] for e in n.load_history(limit=None)]
-exp = open(\"/var/lib/novara-vmtest/notif-expected-titles\").read().split(\"|\")
+exp = open(\"/var/lib/novara-vmtest/notif-expected-titles\").read().strip().split(\"|\")
 assert t == exp, (t, exp)"'
   chk notif-persist-dedup-kept bash -c 'U python3 -c "
 from novara import notify_core as n
