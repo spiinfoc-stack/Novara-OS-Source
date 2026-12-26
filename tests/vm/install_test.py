@@ -98,12 +98,12 @@ class VM:
         for ch in text:
             self.key(*KEYMAP[ch])
 
-    def shot(self, label):
+    def shot(self, label, analyze=True):
         self.shots += 1
         base = os.path.join(self.outdir, f"{self.name}-{self.shots:02d}-{label}")
         self.cmd("screendump", filename=base + ".ppm")
         time.sleep(1)
-        self.page = sidebar_page(base + ".ppm") if os.path.exists(base + ".ppm") else None
+        self.page = sidebar_page(base + ".ppm") if analyze and os.path.exists(base + ".ppm") else None
         if os.path.exists(base + ".ppm"):
             subprocess.run(["convert", base + ".ppm", base + ".png"], check=False)
             os.remove(base + ".ppm")
@@ -500,7 +500,7 @@ def main():
                     if m.group(1) == "lockscreen-interaction":
                         vm.click(640, 400)      # interaction : champ mot de passe / bouton d'accessibilité attendus
                         vm.wait(2)
-                    vm.shot("guest-" + m.group(1))
+                    vm.shot("guest-" + m.group(1), analyze=False)
             done = "NOVARA-VMTEST-END" in text
         guest_checks = parse_guest_log(serial_guest)
         vm.cmd("system_powerdown")

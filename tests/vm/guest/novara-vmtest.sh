@@ -172,7 +172,7 @@ assert all(x.ok for x in r), [x.error for x in r]"
     green) chk tint-green-dominant bash -c "IFS=, read -r r g b <<< '$BGW'; [ \$g -gt \$r ] && [ \$g -gt \$b ]";;
   esac
   eval "TINT_$nm=\"\$BGW\""
-  shot "tint-barre-$nm" 5
+  shot "tint-barre-$nm" 8
 done
 chk tint-schemes-differ bash -c '[ "'"$TINT_red"'" != "'"$TINT_blue"'" ] && [ "'"$TINT_blue"'" != "'"$TINT_green"'" ]'
 chk panel-svg-follows-scheme grep -q 'class="ColorScheme-Background" fill="currentColor"' /usr/share/plasma/desktoptheme/novara/widgets/panel-background.svg

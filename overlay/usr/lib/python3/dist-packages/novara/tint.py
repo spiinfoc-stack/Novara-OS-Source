@@ -57,9 +57,13 @@ def apply_from_wallpaper(path: str, base: str | None = None) -> list[Result]:
     if not os.path.exists(path):
         return [Result(False, 1, "", f"fond d'écran introuvable : {path}")]
     pal = palette_from(dominant_color(pixels_of(path)))
-    themes.THEMES["adaptive"] = pal
+    # plasma-apply-colorscheme ne recharge rien si le schéma actif porte déjà ce nom : on alterne entre deux noms,
+    # sinon un deuxième changement de fond d'écran ne reteinterait pas le bureau.
+    cur = run(["kreadconfig5", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme"]).stdout.strip()
+    key = "adaptive2" if cur == themes.scheme_name("adaptive") else "adaptive"
+    themes.THEMES[key] = pal
     try:
-        p = themes.write_scheme("adaptive", base)
+        p = themes.write_scheme(key, base)
     except OSError as exc:
         return [Result(False, 1, "", str(exc))]
-    return [run(["plasma-apply-colorscheme", themes.scheme_name("adaptive")]), Result(True, 0, p, "")]
+    return [run(["plasma-apply-colorscheme", themes.scheme_name(key)]), Result(True, 0, p, "")]

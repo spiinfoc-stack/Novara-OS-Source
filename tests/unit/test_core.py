@@ -497,6 +497,23 @@ class Phase3Tests(unittest.TestCase):
         pal = tint.palette_from(c)
         self.assertTrue(pal)
 
+    def test_tint_reapplies_when_wallpaper_changes(self):
+        """Régression : plasma-apply-colorscheme ne recharge pas un schéma de même nom ; on alterne donc deux noms."""
+        from unittest import mock
+        state = {"cs": "Novara-Burgundy"}; applied = []
+        def fake_run(cmd, timeout=20):
+            if cmd[0] == "kreadconfig5":
+                return tint.Result(True, 0, state["cs"] + "\n", "")
+            applied.append(cmd[1]); state["cs"] = cmd[1]
+            return tint.Result(True, 0, "", "")
+        d = tempfile.mkdtemp(); self.addCleanup(_shutil.rmtree, d, True)
+        open(os.path.join(d, "w.png"), "wb").write(b"x")
+        with mock.patch.object(tint, "run", fake_run), mock.patch.object(tint, "pixels_of", side_effect=[[(200, 20, 60)] * 9, [(20, 60, 200)] * 9, [(20, 200, 60)] * 9]):
+            for _ in range(3):
+                tint.apply_from_wallpaper(os.path.join(d, "w.png"), d)
+        self.assertEqual(len(applied), 3)
+        self.assertNotEqual(applied[0], applied[1]); self.assertNotEqual(applied[1], applied[2])
+
     def test_polkit_debug_policy(self):
         import xml.dom.minidom
         d = xml.dom.minidom.parse(os.path.join(REPO, "overlay/usr/share/polkit-1/actions/org.novara.debug.policy"))
