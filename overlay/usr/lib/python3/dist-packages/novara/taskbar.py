@@ -73,6 +73,7 @@ def enable_floating(expected: int = 4, appletsrc: str | None = None, wait_s: flo
         if len(ids) >= expected:
             break
         time.sleep(1)
+    ids = sorted(ids)[-expected:]
     for cmd in floating_commands(ids):
         run(cmd)
     if ids:

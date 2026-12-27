@@ -429,7 +429,7 @@ class Settings(Base):
         self.tb_hide = QCheckBox(_("Hide automatically"))
         self.tb_hide.setChecked(tb["hiding"] == "autohide")
         self.tb_height = QSlider(Qt.Horizontal)
-        self.tb_height.setRange(36, 64)
+        self.tb_height.setRange(40, 64)
         self.tb_height.setValue(tb["height"])
         self.tb_opacity = QComboBox()
         for key, label in (("adaptive", "Adaptive"), ("translucent", "Translucent"), ("opaque", "Opaque")):

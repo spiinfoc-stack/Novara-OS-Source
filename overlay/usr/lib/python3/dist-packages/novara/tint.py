@@ -72,12 +72,15 @@ def write_panel_theme(color_hex: str, name: str, root: str | None = None, base: 
 
 
 def _reload_shell() -> None:
-    """Plasma ne recharge pas à chaud le SVG d'un thème de bureau : on relance le shell (barre) proprement, sans bloquer."""
+    """Plasma ne recharge pas à chaud le SVG d'un thème ni les panneaux flottants : on arrête plasmashell PROPREMENT (la configuration est
+    alors écrite sur disque), on attend sa fin, puis on le relance. `--replace` relisait la configuration avant son enregistrement."""
     import subprocess
     if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
         return
+    script = ("kquitapp5 plasmashell >/dev/null 2>&1; for i in $(seq 1 40); do pgrep -u \"$(id -u)\" -x plasmashell >/dev/null || break; sleep 0.5; done; "
+              "pkill -u \"$(id -u)\" -x plasmashell 2>/dev/null; sleep 1; exec plasmashell")
     try:
-        subprocess.Popen(["plasmashell", "--replace"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+        subprocess.Popen(["bash", "-c", script], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, start_new_session=True)
     except OSError:
         pass

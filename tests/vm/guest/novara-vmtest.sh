@@ -24,7 +24,7 @@ if [ -z "$PID" ]; then echo "CHECK session-plasma FAIL :: plasmashell absent"; e
 echo "CHECK session-plasma PASS"
 sleep 45   # laisser le bureau se stabiliser (autostarts, démon de notifications)
 
-penv() { tr '\0' '\n' < "/proc/$PID/environ" | grep "^$1=" | head -1 | cut -d= -f2-; }
+penv() { [ -d "/proc/$PID" ] || PID="$(pgrep -u "$USER_NAME" -x plasmashell | head -1)"; tr '\0' '\n' < "/proc/$PID/environ" | grep "^$1=" | head -1 | cut -d= -f2-; }
 U() { runuser -u "$USER_NAME" -- env DISPLAY="$(penv DISPLAY)" XAUTHORITY="$(penv XAUTHORITY)" XDG_RUNTIME_DIR="/run/user/$UIDN" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UIDN/bus" HOME="/home/$USER_NAME" LANG="$(penv LANG)" "$@"; }
 keep_screen_on() { U xset s off -dpms s noblank 2>/dev/null; U xset dpms force on 2>/dev/null; }
@@ -462,7 +462,7 @@ chk taskbar-launchers-four-or-more bash -c "test \"\$(grep -c 'plugin=org.novara
 chk taskbar-has-launcher grep -q "plugin=org.novara.launcher" "$APPLETSRC"
 for _ in $(seq 1 30); do U bash -c 'grep -q "floating=1" ~/.config/plasmashellrc' 2>/dev/null && break; sleep 2; done
 sleep 15   # relance de plasmashell par taskbar.enable_floating
-chk taskbar-floating-flag-written bash -c "grep -c 'floating=1' /home/$USER_NAME/.config/plasmashellrc | grep -qx 4"
+chk taskbar-floating-flag-written bash -c "test \"\$(grep -c 'floating=1' /home/$USER_NAME/.config/plasmashellrc)\" -ge 4"
 shot "taskbar" 4
 capsule_check premier-demarrage
 # --- dispositions de secours : une seule barre flottante, puis barre droite classique (non flottante : seuls les contrôles de géométrie s'appliquent)

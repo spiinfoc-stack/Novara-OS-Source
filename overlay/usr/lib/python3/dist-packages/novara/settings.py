@@ -73,7 +73,7 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
                 out["taskbar"][key] = tb[key]
         h = tb.get("height")
         if isinstance(h, int) and not isinstance(h, bool):
-            out["taskbar"]["height"] = max(32, min(64, h))
+            out["taskbar"]["height"] = max(40, min(64, h))
         sl = tb.get("slots")
         if isinstance(sl, int) and not isinstance(sl, bool):
             out["taskbar"]["slots"] = max(3, min(14, sl))
