@@ -36,6 +36,106 @@ nstate() { U sh -c 'ls "$XDG_RUNTIME_DIR/novara-notif" 2>/dev/null | grep "^n" |
 ncount() { U python3 -c 'from novara import notify_core as n; print(n.count())'; }
 export -f close_all_gui win_titles ntoasts nstate ncount
 
+# ---------- mesure automatique des capsules (fond uni -> marges, écarts, coins arrondis) + diagnostic du thème/panneaux ----------
+mkdir -p /usr/local/lib/novara-vmtest
+cat > /usr/local/lib/novara-vmtest/measure-capsules.py <<'PYEOF'
+import json, sys
+from PyQt5.QtGui import QGuiApplication, QColor
+app = QGuiApplication([])
+scr = QGuiApplication.primaryScreen()
+im = scr.grabWindow(0).toImage()
+W, H = im.width(), im.height()
+wp = QColor(im.pixel(W // 2, H // 3)).getRgb()[:3]
+def is_wp(x, y):
+    c = QColor(im.pixel(x, y)).getRgb()[:3]
+    return max(abs(c[i] - wp[i]) for i in range(3)) <= 12
+band0 = H - 110
+cols = []
+for x in range(W):
+    n = sum(1 for y in range(band0, H) if not is_wp(x, y))
+    cols.append(n >= 25)
+runs, x = [], 0
+while x < W:
+    if cols[x]:
+        x0 = x
+        while x < W and cols[x]:
+            x += 1
+        runs.append([x0, x - 1])
+    else:
+        x += 1
+runs = [r for r in runs if r[1] - r[0] >= 40]
+out = {"screen": [W, H], "wallpaper_rgb": wp, "runs": []}
+for x0, x1 in runs:
+    xm = (x0 + x1) // 2
+    ys = [y for y in range(band0, H) if not is_wp(xm, y)]
+    top, bottom = (min(ys), max(ys)) if ys else (None, None)
+    def depth(xc, start, step):
+        d = 0
+        y = start
+        while 0 <= y < H and d < 60 and is_wp(xc, y):
+            d += 1
+            y += step
+        return d
+    # profondeur de coin : combien de pixels du fond restent visibles à l'extrémité gauche/droite avant la capsule
+    out["runs"].append({"x0": x0, "x1": x1, "top": top, "bottom": bottom,
+        "tl_wp": is_wp(x0 + 1, top + 1) if top is not None else None,
+        "tr_wp": is_wp(x1 - 1, top + 1) if top is not None else None,
+        "bl_wp": is_wp(x0 + 1, bottom - 1) if bottom is not None else None,
+        "br_wp": is_wp(x1 - 1, bottom - 1) if bottom is not None else None,
+        "left_corner_depth": next((y - top for y in range(top, bottom) if not is_wp(x0, y)), 0) if top is not None else 0})
+gaps = [runs[i + 1][0] - runs[i][1] - 1 for i in range(len(runs) - 1)]
+out["gaps"] = gaps
+out["left_gap"] = runs[0][0] if runs else None
+out["right_gap"] = W - 1 - runs[-1][1] if runs else None
+out["bottom_gap"] = min((H - 1 - r["bottom"] for r in out["runs"] if r["bottom"] is not None), default=None)
+checks = {
+  "quatre-capsules": len(runs) == 4,
+  "ecarts-entre-capsules>=12px": len(gaps) == 3 and all(g >= 12 for g in gaps),
+  "marge-gauche>=6px": (out["left_gap"] or 0) >= 6,
+  "marge-droite>=6px": (out["right_gap"] or 0) >= 6,
+  "marge-bas>=6px": (out["bottom_gap"] or 0) >= 6,
+  "coins-arrondis": bool(out["runs"]) and all(r["tl_wp"] and r["tr_wp"] and r["bl_wp"] and r["br_wp"] and r["left_corner_depth"] >= 8 for r in out["runs"]),
+}
+out["checks"] = checks
+print("MEASURE-CAPSULES " + json.dumps(out))
+for k, v in checks.items():
+    print("CAPSULECHECK %s %s" % (k, "PASS" if v else "FAIL"))
+PYEOF
+cat > /tmp/solid.py <<'PYEOF'
+from PyQt5.QtGui import QGuiApplication, QImage, QColor
+app = QGuiApplication([])
+im = QImage(1280, 800, QImage.Format_RGB32); im.fill(QColor(255, 0, 255)); assert im.save('/tmp/solid-magenta.png')
+PYEOF
+chmod 644 /usr/local/lib/novara-vmtest/measure-capsules.py /tmp/solid.py
+set_wall() { U qdbus org.kde.plasmashell /PlasmaShell evaluateScript "var d = desktops(); for (var i = 0; i < d.length; i++) { d[i].wallpaperPlugin = 'org.kde.image'; d[i].currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General']; d[i].writeConfig('Image', '$1'); d[i].reloadConfig(); }" >/dev/null 2>&1; }
+capsule_diag() {
+  PID="$(pgrep -u "$USER_NAME" plasmashell | head -1)"; export PID
+  echo "=====DIAGNOSTIC BARRE ($1)====="
+  echo "DIAG plasmarc Theme: $(U kreadconfig5 --file plasmarc --group Theme --key name)"
+  echo "DIAG themes utilisateur: $(ls /home/$USER_NAME/.local/share/plasma/desktoptheme 2>/dev/null | tr '\n' ' ')"
+  echo "DIAG svg système: floating-center=$(grep -c 'id="floating-center"' /usr/share/plasma/desktoptheme/novara/widgets/panel-background.svg) floating-hint-top-margin=$(grep -c 'id="floating-hint-top-margin"' /usr/share/plasma/desktoptheme/novara/widgets/panel-background.svg)"
+  for d in /home/$USER_NAME/.local/share/plasma/desktoptheme/*/; do [ -f "$d/widgets/panel-background.svg" ] && echo "DIAG svg $(basename $d): floating-center=$(grep -c 'id="floating-center"' $d/widgets/panel-background.svg)"; done
+  echo "DIAG plasmashellrc PlasmaViews:"; U bash -c 'grep -A3 "PlasmaViews" ~/.config/plasmashellrc | head -60' 2>&1 | sed 's/^/DIAG   /'
+  echo "DIAG panneaux (script Plasma):"; U qdbus org.kde.plasmashell /PlasmaShell evaluateScript "var p = panels(); var s = ''; for (var i = 0; i < p.length; i++) { s += 'id=' + p[i].id + ' loc=' + p[i].location + ' h=' + p[i].height + ' off=' + p[i].offset + ' len=' + p[i].length + ' min=' + p[i].minimumLength + ' max=' + p[i].maximumLength + ' align=' + p[i].alignment + ' widgets=' + p[i].widgetIds.length + '\n'; } s" 2>&1 | sed 's/^/DIAG   /'
+  echo "DIAG fenêtres plasmashell (géométrie X11):"; U xwininfo -root -tree 2>/dev/null | grep '"plasmashell"' | sed 's/^/DIAG   /' | head -20
+}
+capsule_check() {   # $1 = étiquette
+  PID="$(pgrep -u "$USER_NAME" plasmashell | head -1)"; export PID
+  capsule_diag "$1"
+  [ -f /tmp/solid-magenta.png ] || U env QT_QPA_PLATFORM=offscreen python3 /tmp/solid.py
+  set_wall file:///tmp/solid-magenta.png
+  sleep 8
+  shot "capsules-fond-uni-$1" 4
+  U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/measure-capsules.py > /tmp/capsules-$1.txt 2>&1
+  sed 's/^/MC /' /tmp/capsules-$1.txt | cut -c1-1500
+  for c in quatre-capsules "ecarts-entre-capsules>=12px" "marge-gauche>=6px" "marge-droite>=6px" "marge-bas>=6px" coins-arrondis; do
+    chk "capsules-$1-$c" grep -q "CAPSULECHECK $c PASS" /tmp/capsules-$1.txt
+  done
+  set_wall file:///usr/share/wallpapers/Novara
+  sleep 4
+}
+export -f set_wall capsule_diag capsule_check
+
 # ===================== ÉTAPE 2 : après un VRAI redémarrage (persistance de l'historique des notifications) =====================
 if [ -f /var/lib/novara-vmtest/stage2 ]; then
   export -f penv U
@@ -60,6 +160,7 @@ assert len(e) == 1 and e[0][\"count\"] == 2, e"'
   sleep 7
   shot notif-reboot-historique-quick 8
   close_all_gui
+  capsule_check apres-redemarrage
   echo "=====BILAN====="
   echo "MEASURE checks_pass_stage2 $PF"
   echo "MEASURE checks_fail_stage2 $FF"
@@ -356,7 +457,11 @@ chk taskbar-four-capsules bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APP
 chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock org.kde.plasma.keyboardlayout; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
 chk taskbar-launchers-four-or-more bash -c "test \"\$(grep -c 'plugin=org.novara.launcher' $APPLETSRC)\" -ge 4"
 chk taskbar-has-launcher grep -q "plugin=org.novara.launcher" "$APPLETSRC"
+for _ in $(seq 1 30); do U bash -c 'grep -q "floating=1" ~/.config/plasmashellrc' 2>/dev/null && break; sleep 2; done
+sleep 15   # relance de plasmashell par taskbar.enable_floating
+chk taskbar-floating-flag-written bash -c "grep -c 'floating=1' /home/$USER_NAME/.config/plasmashellrc | grep -qx 4"
 shot "taskbar" 4
+capsule_check premier-demarrage
 chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
 # écran de verrouillage : verrouillage réel de la session puis capture
 echo "NOTE lockrc: $(U kreadconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image) | $(ls -l /usr/share/wallpapers/Novara/contents/images/1920x1080.png 2>&1)"

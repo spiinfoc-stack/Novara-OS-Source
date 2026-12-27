@@ -2,7 +2,7 @@
 //   qdbus org.kde.plasmashell /PlasmaShell evaluateScript "$(cat script.js)"
 // Les marqueurs @…@ sont remplacés par novara.taskbar.render() à partir de ~/.config/novara/settings.json.
 //   1. Novara (logo + recherche)  2. Applications  3. Système (réseau, Bluetooth, son, batterie, Quick Settings)  4. Informations (clavier, notifications, date/heure)
-// Plasma 5.27 n'a pas de panneau flottant : le thème « novara » dessine la capsule avec 8 px de marge transparente (voir docs/DESIGN.md).
+// Plasma 5.27 gère les panneaux flottants (clé floating=1 de plasmashellrc, écrite par novara.taskbar) ; le thème « novara » fournit les éléments floating-*.
 
 var old = panels();
 for (var i = 0; i < old.length; i++) { old[i].remove(); }
@@ -11,7 +11,7 @@ var sw = 1366;
 try { sw = screenGeometry(0).width; } catch (e) {}
 
 var H = @HEIGHT@;               // hauteur de la capsule
-var T = H + 16;                 // épaisseur du panneau = capsule + 2 × 8 px de marge transparente
+var P = 10;                     // espace flottant (px) autour de la capsule, ajouté par Plasma (floating-hint-*-margin du thème)
 var compact = (sw < 1100);
 var showLabel = (@SEARCH@ && !compact);
 var cell = H + 6;               // largeur d'une icône d'application
@@ -21,13 +21,13 @@ var infW = (@DATE@ ? 226 : 190);
 if (compact) { infW -= 20; }
 var slots = Math.max(3, Math.min(14, @SLOTS@));
 var appsW = slots * cell + 40;
-var avail = sw - novW - sysW - infW;
+var avail = sw - novW - sysW - infW - 8 * P;
 if (appsW > avail - 16) { appsW = Math.max(3 * cell + 40, avail - 16); }
 
 function newBar(x, w) {
   var b = new Panel;
   b.location = "@LOCATION@";
-  b.height = T;
+  b.height = H;
   b.hiding = "@HIDING@";
   b.alignment = "left";
   try { b.lengthMode = "custom"; } catch (e) {}
@@ -38,7 +38,7 @@ function newBar(x, w) {
   return b;
 }
 
-function launcher(bar, icon, command, label, badge) {
+function launcher(bar, icon, command, label, badge, px) {
   var w = bar.addWidget("org.novara.launcher");
   try {
     w.currentConfigGroup = ["General"];
@@ -46,25 +46,27 @@ function launcher(bar, icon, command, label, badge) {
     w.writeConfig("command", command);
     w.writeConfig("label", label);
     w.writeConfig("badge", badge ? "true" : "false");
+    w.writeConfig("iconpx", String(px || 0));
   } catch (e) {}
   return w;
 }
 
-// positions horizontales (alignement à gauche + décalage) des quatre capsules
+// positions horizontales : chaque fenêtre de panneau = capsule + P de chaque côté (alignement à gauche + décalage)
+var wNov = novW + 2 * P, wApps = appsW + 2 * P, wSys = sysW + 2 * P, wInf = infW + 2 * P;
 var xNov, xApps, xSys, xInf;
 if ("@LAYOUT@" == "center") {
-  var total = novW + appsW + sysW + infW;
-  xNov = (sw - total) / 2; xApps = xNov + novW; xSys = xApps + appsW; xInf = xSys + sysW;
+  var total = wNov + wApps + wSys + wInf;
+  xNov = (sw - total) / 2; xApps = xNov + wNov; xSys = xApps + wApps; xInf = xSys + wSys;
 } else {
-  xNov = 0; xInf = sw - infW; xSys = xInf - sysW;
-  xApps = Math.round((sw - appsW) / 2);
-  if (xApps < novW) { xApps = novW; }
-  if (xApps + appsW > xSys) { xApps = xSys - appsW; }
+  xNov = 0; xInf = sw - wInf; xSys = xInf - wSys;
+  xApps = Math.round((sw - wApps) / 2);
+  if (xApps < wNov) { xApps = wNov; }
+  if (xApps + wApps > xSys) { xApps = xSys - wApps; }
 }
 
 // --- 1. Novara : logo, menu Démarrer, recherche ---
 var pNov = newBar(xNov, novW);
-launcher(pNov, "novara-logo", "novara-menu", "", false);
+launcher(pNov, "novara-logo", "novara-menu", "", false, Math.round(H * 0.70));
 launcher(pNov, "edit-find", "novara-menu", showLabel ? "Rechercher" : "", false);
 
 // --- 2. Applications : épinglées, ouvertes, indicateurs d'activité ---

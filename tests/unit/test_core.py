@@ -588,6 +588,23 @@ class Phase3Tests(unittest.TestCase):
             self.assertIn("org.kde.plasma.systemtray", o)
             self.assertIn("org.kde.plasma.icontasks", o)
 
+    def test_panel_ids_and_floating_commands(self):
+        txt = ("[Containments][1]\nplugin=org.kde.desktopcontainment\n\n[Containments][5]\nlocation=4\nplugin=org.kde.panel\n\n"
+               "[Containments][5][Applets][6]\nplugin=org.kde.plasma.icontasks\n\n[Containments][9]\nplugin=org.kde.panel\n")
+        self.assertEqual(taskbar.panel_ids(txt), [5, 9])
+        cmds = taskbar.floating_commands([5, 9])
+        self.assertEqual(cmds[0][-6:], ["PlasmaViews", "--group", "Panel 5", "--key", "floating", "1"][-6:])
+        self.assertEqual(len(cmds), 2)
+
+    def test_panel_svg_has_floating_elements(self):
+        svg = open(os.path.join(REPO, "overlay/usr/share/plasma/desktoptheme/novara/widgets/panel-background.svg"), encoding="utf-8").read()
+        for part in ("topleft", "top", "topright", "left", "center", "right", "bottomleft", "bottom", "bottomright"):
+            self.assertIn(f'id="floating-{part}"', svg)
+            self.assertIn(f'id="{part}"', svg)
+        for side in ("top", "bottom", "left", "right"):
+            self.assertIn(f'id="floating-hint-{side}-margin"', svg)
+        self.assertIn('class="ColorScheme-Background" fill="currentColor"', svg)   # la teinte adaptative remplace cette couleur
+
     def test_tint(self):
         px = [(200, 20, 60)] * 50 + [(10, 10, 10)] * 5
         c = tint.dominant_color(px)

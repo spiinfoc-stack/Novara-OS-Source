@@ -10,9 +10,10 @@ Item {
     id: root
     property string cmd: plasmoid.configuration.command
     property string lbl: plasmoid.configuration.label
+    readonly property int iconPx: plasmoid.configuration.iconpx > 0 ? plasmoid.configuration.iconpx : PlasmaCore.Units.iconSizes.smallMedium
     Plasmoid.preferredRepresentation: Plasmoid.fullRepresentation
-    Layout.minimumWidth: PlasmaCore.Units.iconSizes.medium + PlasmaCore.Units.largeSpacing
-    Layout.preferredWidth: lbl.length > 0 ? PlasmaCore.Units.gridUnit * 10 : PlasmaCore.Units.iconSizes.medium + PlasmaCore.Units.largeSpacing * 1.5
+    Layout.minimumWidth: iconPx + PlasmaCore.Units.largeSpacing
+    Layout.preferredWidth: lbl.length > 0 ? PlasmaCore.Units.gridUnit * 10 : iconPx + PlasmaCore.Units.largeSpacing * 1.5
 
     PlasmaCore.DataSource {
         id: exec
@@ -79,8 +80,8 @@ Item {
             PlasmaCore.IconItem {
                 id: ico
                 source: plasmoid.configuration.icon
-                Layout.preferredHeight: PlasmaCore.Units.iconSizes.smallMedium
-                Layout.preferredWidth: PlasmaCore.Units.iconSizes.smallMedium
+                Layout.preferredHeight: root.iconPx
+                Layout.preferredWidth: root.iconPx
                 Rectangle {   // rond blanc, chiffre noir ; absent s'il n'y a aucune notification
                     id: badge
                     visible: root.isQuick && opacity > 0
