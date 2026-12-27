@@ -1454,7 +1454,7 @@ class Welcome(Base):
 # ---------------------------------------------------------------- Démon de notifications (D-Bus)
 def app_label(app: str) -> str:
     """Nom lisible (traduit) de l'application d'origine d'une notification."""
-    names = {"novara": "Novara", "updater": _("Updates"), "security": _("Security"), "store": _("Store"), "settings": _("Settings"),
+    names = {"novara": "Novara", "cli": "Novara", "debug-cli": "Novara", "updater": _("Updates"), "security": _("Security"), "store": _("Store"), "settings": _("Settings"),
              "files": _("Files"), "monitor": _("Monitor"), "debug": _("Novara Debug"), "notifications": _("Notifications"),
              "devtools": _("Developer tools"), "users": _("Accounts"), "recovery": _("Recovery"), "sysinfo": _("System information")}
     return names.get(app) or (app[:1].upper() + app[1:] if app else "Novara")
