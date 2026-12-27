@@ -1299,3 +1299,12 @@ msgstr "Haut"
 
 msgid "{a} is sending many notifications. The next ones are kept in the history."
 msgstr "{a} envoie beaucoup de notifications. Les suivantes sont conservées dans l'historique."
+
+msgid "Mute"
+msgstr "Couper le son"
+
+msgid "One floating bar"
+msgstr "Une seule barre flottante"
+
+msgid "Straight bar (ChromeOS style)"
+msgstr "Barre droite (style ChromeOS)"

@@ -64,13 +64,32 @@ if ("@LAYOUT@" == "center") {
   if (xApps + wApps > xSys) { xApps = xSys - wApps; }
 }
 
+// modes de secours : « single » = UNE grande barre flottante ; « bar » = barre droite classique pleine largeur (style ChromeOS)
+var single = ("@LAYOUT@" == "single"), classic = ("@LAYOUT@" == "bar");
+function newOne() {
+  var b = new Panel;
+  b.location = "@LOCATION@";
+  b.height = H;
+  b.hiding = "@HIDING@";
+  b.alignment = "left";
+  if (classic) {
+    try { b.lengthMode = "fill"; } catch (e) {}
+  } else {
+    var w1 = Math.min(sw - 4 * P, 1400);
+    try { b.lengthMode = "custom"; b.minimumLength = w1; b.maximumLength = w1; b.length = w1; b.offset = Math.round((sw - (w1 + 2 * P)) / 2); } catch (e) {}
+  }
+  try { b.opacity = "@OPACITY@"; } catch (e) {}
+  return b;
+}
+var one = (single || classic) ? newOne() : null;
+
 // --- 1. Novara : logo, menu Démarrer, recherche ---
-var pNov = newBar(xNov, novW);
+var pNov = one ? one : newBar(xNov, novW);
 launcher(pNov, "novara-logo", "novara-menu", "", false, Math.round(H * 0.70));
 launcher(pNov, "edit-find", "novara-menu", showLabel ? "Rechercher" : "", false);
 
 // --- 2. Applications : épinglées, ouvertes, indicateurs d'activité ---
-var pApps = newBar(xApps, appsW);
+var pApps = one ? one : newBar(xApps, appsW);
 var tasks = pApps.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", @LAUNCHERS@);
@@ -79,7 +98,7 @@ tasks.writeConfig("indicateAudioStreams", "true");
 tasks.writeConfig("groupingStrategy", "0");
 
 // --- 3. Système : réseau, Bluetooth, son, batterie, Quick Settings ---
-var pSys = newBar(xSys, sysW);
+var pSys = one ? one : newBar(xSys, sysW);
 var tray = pSys.addWidget("org.kde.plasma.systemtray");
 try {
   var tid = tray.readConfig("SystrayContainmentId");
@@ -92,7 +111,7 @@ try {
 launcher(pSys, "preferences-system", "novara-quick", "", false);
 
 // --- 4. Informations : clavier, notifications (pastille du nombre), date et heure ---
-var pInf = newBar(xInf, infW);
+var pInf = one ? one : newBar(xInf, infW);
 try { pInf.addWidget("org.kde.plasma.keyboardlayout"); } catch (e) {}
 launcher(pInf, "preferences-system-notifications", "novara-quick", "", true);
 var clock = pInf.addWidget("org.kde.plasma.digitalclock");

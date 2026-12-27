@@ -12,15 +12,15 @@ import signal
 import sys
 import time
 
-from PyQt5.QtCore import QEasingCurve, QObject, QPoint, QPropertyAnimation, Qt, QThread, QTimer, Q_CLASSINFO, pyqtSignal, pyqtSlot
-from PyQt5.QtGui import QColor, QIcon, QPainter
+from PyQt5.QtCore import QEasingCurve, QObject, QPoint, QRectF, QPropertyAnimation, Qt, QThread, QTimer, Q_CLASSINFO, pyqtSignal, pyqtSlot
+from PyQt5.QtGui import QBrush, QColor, QIcon, QPainter, QPainterPath, QPen
 from PyQt5.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton, QSlider, QTableWidget,
     QTableWidgetItem, QTabWidget, QSpinBox, QVBoxLayout, QWidget, QDialog, QFormLayout, QDialogButtonBox,
 )
 
-from . import (accounts_core, ota_core, admin_core, debug_core, hwdetect, taskbar, tint,
+from . import (vicons, accounts_core, ota_core, admin_core, debug_core, hwdetect, taskbar, tint,
                admin_core, controls, files_core, monitor_core, notify_core, recovery_core, security_core, settings,
                store_core, sysinfo, themes, updater_core, users_core, __version__)
 from .i18n import _, set_language
@@ -412,6 +412,8 @@ class Settings(Base):
         self.tb_layout = QComboBox()
         self.tb_layout.addItem(_("Spread across the width"), "spread")
         self.tb_layout.addItem(_("Grouped in the centre"), "center")
+        self.tb_layout.addItem(_("One floating bar"), "single")
+        self.tb_layout.addItem(_("Straight bar (ChromeOS style)"), "bar")
         self.tb_layout.setCurrentIndex(settings.TASKBAR_LAYOUT.index(tb["layout"]))
         self.tb_pos = QComboBox()
         self.tb_pos.addItem(_("Bottom"), "bottom")
@@ -1229,7 +1231,8 @@ class FileManager(Base):
         self.entries, err = files_core.list_dir(self.path, self.hidden.isChecked())
         self.list.clear()
         for e in self.entries:
-            self.list.addItem(("📁 " if e["dir"] else "📄 ") + e["name"] + (f"   {e['size_h']}" if e["size_h"] else "") + f"   {e['mtime']}")
+            it = QListWidgetItem(vicons.icon("folder" if e["dir"] else "file"), e["name"] + (f"   {e['size_h']}" if e["size_h"] else "") + f"   {e['mtime']}")
+            self.list.addItem(it)
         self.status.setText(err or _("{n} item(s)").format(n=len(self.entries)))
 
     def current(self):
@@ -1511,18 +1514,20 @@ class Toast(QWidget):
         super().__init__(None, Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setWindowTitle(Toast.TITLE)
         self.setAttribute(Qt.WA_DeleteOnClose, True)      # une notification fermée n'existe plus (ni fenêtre, ni mémoire)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)   # coins réellement transparents (pas de carré sombre autour de la carte)
         color = notify_core.LEVELS[level]["color"]
         conf = settings.load()
         t = themes.THEMES[conf["theme"]]
         self.setStyleSheet(
-            f"QWidget#toast {{ background: rgba({themes._rgb(t['surface'])},238); border: 1px solid rgba(255,255,255,28); border-radius: 18px; }}"
+            "QWidget#toast { background: transparent; border: none; }"
             f"QLabel {{ background: transparent; color: {t['text']}; }}"
             "QLabel#app { color: rgba(255,255,255,150); font-size: 11px; }"
             "QLabel#title { font-size: 14px; font-weight: 600; }"
             "QLabel#body { color: rgba(255,255,255,200); font-size: 13px; }"
             f"QProgressBar {{ background: transparent; border: none; }} QProgressBar::chunk {{ background: {color}; border-radius: 1px; }}")
         self.setObjectName("toast")
-        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.fill = QColor(t["surface"])
+        self.fill.setAlpha(240)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(16, 12, 10, 10)
         lay.setSpacing(3)
@@ -1563,6 +1568,15 @@ class Toast(QWidget):
         self.prog.setVisible(bool(self.timeout))           # trait de temps restant (absent pour les notifications persistantes)
         self.closing = False
         self.anim_in = self.anim_out = None
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 18, 18)
+        p.fillPath(path, QBrush(self.fill))
+        p.setPen(QPen(QColor(255, 255, 255, 30), 1))
+        p.drawPath(path)
 
     # --- interactions
     def mousePressEvent(self, e):

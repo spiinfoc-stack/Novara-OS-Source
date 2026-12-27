@@ -17,7 +17,7 @@ from PyQt5.QtWidgets import (
     QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget, QMenu, QComboBox,
 )
 
-from . import apps_core, controls, notify_core, quick_core, settings, sysinfo, themes, __version__
+from . import apps_core, controls, notify_core, quick_core, settings, sysinfo, themes, vicons, __version__
 from .i18n import _
 from . import ui as base_ui
 
@@ -158,9 +158,8 @@ class StartMenu(GlassPopup):
         sett.setObjectName("flat")
         sett.clicked.connect(lambda: self.open_settings(""))
         foot.addWidget(sett)
-        power = QPushButton("⏻")
+        power = vicons.IconButton("power", _("Power"), 18, 3)
         power.setObjectName("flat")
-        power.setToolTip(_("Power"))
         power.clicked.connect(lambda: power_menu(self, power))
         foot.addWidget(power)
         lay.addLayout(foot)
@@ -291,17 +290,11 @@ class NotifRow(QWidget):
         self.on_open(self.e)
 
 
-def round_button(theme_icon: str, fallback: str, tip: str, fn) -> QPushButton:
-    b = QPushButton()
+def round_button(kind: str, tip: str, fn) -> QPushButton:
+    """Bouton rond à icône vectorielle Novara (voir vicons.py), animée au survol."""
+    b = vicons.IconButton(kind, tip, 18, 3)
     b.setObjectName("round")
     b.setFixedSize(38, 38)
-    ic = QIcon.fromTheme(theme_icon)
-    if ic.isNull():
-        b.setText(fallback)
-    else:
-        b.setIcon(ic)
-        b.setIconSize(QSize(20, 20))
-    b.setToolTip(tip)
     b.clicked.connect(fn)
     return b
 
@@ -326,9 +319,9 @@ class QuickSettings(GlassPopup):
         col.addWidget(who)
         col.addWidget(when)
         head.addLayout(col, 1)
-        head.addWidget(round_button("preferences-system", "⚙", _("Settings"), lambda: (launch(["novara-settings"]), self.close())))
-        head.addWidget(round_button("system-lock-screen", "🔒", _("Lock"), lambda: do_power(self, "lock")))
-        self.pw = round_button("system-shutdown", "⏻", _("Power"), lambda: power_menu(self, self.pw))
+        head.addWidget(round_button("gear", _("Settings"), lambda: (launch(["novara-settings"]), self.close())))
+        head.addWidget(round_button("lock", _("Lock"), lambda: do_power(self, "lock")))
+        self.pw = round_button("power", _("Power"), lambda: power_menu(self, self.pw))
         head.addWidget(self.pw)
         lay.addLayout(head)
         # --- tuiles
@@ -351,14 +344,14 @@ class QuickSettings(GlassPopup):
         vol = quick_core.volume()
         self.s_vol = QSlider(Qt.Horizontal)
         self.s_vol.setRange(0, 100)
-        self.mute = QPushButton("🔊")
+        self.mute = vicons.IconButton("volume", _("Mute"), 20, 3)
         self.mute.setObjectName("flat")
         self.mute.setFixedWidth(40)
         if vol:
             self.s_vol.setValue(vol[0])
-            self.mute.setText("🔇" if vol[1] else "🔊")
+            self.mute.set_kind("mute" if vol[1] else "volume")
             self.s_vol.valueChanged.connect(lambda v: quick_core.set_volume(v))
-            self.mute.clicked.connect(lambda: (quick_core.toggle_mute(), None))
+            self.mute.clicked.connect(lambda: (quick_core.toggle_mute(), self.mute.set_kind("volume" if self.mute.kind == "mute" else "mute")))
         else:
             self.s_vol.setEnabled(False)
             self.mute.setEnabled(False)
@@ -369,9 +362,11 @@ class QuickSettings(GlassPopup):
         br = quick_core.brightness()
         self.s_br = QSlider(Qt.Horizontal)
         self.s_br.setRange(5, 100)
-        icon = QLabel("☀")
-        icon.setFixedWidth(40)
-        icon.setAlignment(Qt.AlignCenter)
+        icon = QLabel()
+        icon.setPixmap(vicons.pixmap("sun", "#f6e9f0", 40))
+        icon.setScaledContents(True)
+        icon.setFixedSize(20, 20)
+        icon.setContentsMargins(0, 0, 0, 0)
         if br is not None:
             self.s_br.setValue(br)
             self.s_br.valueChanged.connect(lambda v: quick_core.set_brightness(v))

@@ -89,8 +89,8 @@ def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Resul
     except OSError as exc:
         return Result(False, 1, "", str(exc))
     res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
-    if res.ok and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-        enable_floating()
+    if res.ok and tb.get("layout") != "bar" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        enable_floating(expected=1 if tb.get("layout") == "single" else 4)
     return res
 
 

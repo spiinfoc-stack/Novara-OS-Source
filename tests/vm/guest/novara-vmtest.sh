@@ -39,7 +39,8 @@ export -f close_all_gui win_titles ntoasts nstate ncount
 # ---------- mesure automatique des capsules (fond uni -> marges, écarts, coins arrondis) + diagnostic du thème/panneaux ----------
 mkdir -p /usr/local/lib/novara-vmtest
 cat > /usr/local/lib/novara-vmtest/measure-capsules.py <<'PYEOF'
-import json, sys
+import json, os, sys
+EXP = int(os.environ.get('NOVARA_EXPECT_RUNS', '4'))
 from PyQt5.QtGui import QGuiApplication, QColor
 app = QGuiApplication([])
 scr = QGuiApplication.primaryScreen()
@@ -89,8 +90,8 @@ out["left_gap"] = runs[0][0] if runs else None
 out["right_gap"] = W - 1 - runs[-1][1] if runs else None
 out["bottom_gap"] = min((H - 1 - r["bottom"] for r in out["runs"] if r["bottom"] is not None), default=None)
 checks = {
-  "quatre-capsules": len(runs) == 4,
-  "ecarts-entre-capsules>=12px": len(gaps) == 3 and all(g >= 12 for g in gaps),
+  "quatre-capsules": len(runs) == EXP,
+  "ecarts-entre-capsules>=12px": len(gaps) == EXP - 1 and all(g >= 12 for g in gaps),
   "marge-gauche>=6px": (out["left_gap"] or 0) >= 6,
   "marge-droite>=6px": (out["right_gap"] or 0) >= 6,
   "marge-bas>=6px": (out["bottom_gap"] or 0) >= 6,
@@ -126,9 +127,11 @@ capsule_check() {   # $1 = étiquette
   set_wall file:///tmp/solid-magenta.png
   sleep 8
   shot "capsules-fond-uni-$1" 4
-  U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/measure-capsules.py > /tmp/capsules-$1.txt 2>&1
+  U env QT_QPA_PLATFORM=xcb NOVARA_EXPECT_RUNS="${2:-4}" python3 /usr/local/lib/novara-vmtest/measure-capsules.py > /tmp/capsules-$1.txt 2>&1
   sed 's/^/MC /' /tmp/capsules-$1.txt | cut -c1-1500
-  for c in quatre-capsules "ecarts-entre-capsules>=12px" "marge-gauche>=6px" "marge-droite>=6px" "marge-bas>=6px" coins-arrondis; do
+  LIST='quatre-capsules ecarts-entre-capsules>=12px marge-gauche>=6px marge-droite>=6px marge-bas>=6px coins-arrondis'
+  [ "$1" = "layout-bar" ] && LIST='quatre-capsules'   # barre droite classique : pas de flottement attendu
+  for c in $LIST; do
     chk "capsules-$1-$c" grep -q "CAPSULECHECK $c PASS" /tmp/capsules-$1.txt
   done
   set_wall file:///usr/share/wallpapers/Novara
@@ -462,6 +465,21 @@ sleep 15   # relance de plasmashell par taskbar.enable_floating
 chk taskbar-floating-flag-written bash -c "grep -c 'floating=1' /home/$USER_NAME/.config/plasmashellrc | grep -qx 4"
 shot "taskbar" 4
 capsule_check premier-demarrage
+# --- dispositions de secours : une seule barre flottante, puis barre droite classique (non flottante : seuls les contrôles de géométrie s'appliquent)
+for alt in single:1 bar:1; do
+  IFS=: read -r lay nexp <<< "$alt"
+  U python3 -c "
+from novara import settings, taskbar
+c = settings.load(); c['taskbar']['layout'] = '$lay'; settings.save(c)
+r = taskbar.apply(c['taskbar']); print(r.ok, r.error)"
+  sleep 25
+  capsule_check "layout-$lay" "$nexp"
+done
+U python3 -c "
+from novara import settings, taskbar
+c = settings.load(); c['taskbar']['layout'] = 'spread'; settings.save(c)
+r = taskbar.apply(c['taskbar']); print(r.ok, r.error)"
+sleep 25
 chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
 # écran de verrouillage : verrouillage réel de la session puis capture
 echo "NOTE lockrc: $(U kreadconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image) | $(ls -l /usr/share/wallpapers/Novara/contents/images/1920x1080.png 2>&1)"
