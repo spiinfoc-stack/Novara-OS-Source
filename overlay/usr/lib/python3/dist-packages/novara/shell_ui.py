@@ -8,6 +8,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 
 from PyQt5.QtCore import QEasingCurve, QFileSystemWatcher, QPoint, QPropertyAnimation, QRectF, QSize, Qt, QTimer, QParallelAnimationGroup
 from PyQt5.QtGui import QBrush, QColor, QIcon, QPainter, QPainterPath, QPen
@@ -53,9 +54,10 @@ class GlassPopup(QWidget):
     QLabel { color: #f6e9f0; background: transparent; }
     QLabel#muted { color: rgba(246,233,240,150); }
     QLineEdit { background: rgba(255,255,255,26); color: #fff; border: 1px solid rgba(255,255,255,40); border-radius: 16px; padding: 8px 14px; }
-    QPushButton { background: rgba(255,255,255,20); color: #f6e9f0; border: 1px solid rgba(255,255,255,24); border-radius: 12px; padding: 8px 12px; text-align: left; }
-    QPushButton:hover { background: rgba(255,255,255,46); }
-    QPushButton:checked { background: rgba(224,36,94,200); border-color: rgba(255,255,255,60); }
+    QPushButton { background: rgba(255,255,255,18); color: #f6e9f0; border: none; border-radius: 14px; padding: 8px 14px; text-align: left; }
+    QPushButton:hover { background: rgba(255,255,255,40); }
+    QPushButton:checked { background: rgba(224,36,94,215); }
+    QPushButton#round { border-radius: 19px; padding: 0; text-align: center; }
     QPushButton:disabled { color: rgba(246,233,240,90); }
     QPushButton#flat { background: transparent; border: none; }
     QPushButton#flat:hover { background: rgba(255,255,255,36); }
@@ -242,75 +244,116 @@ def do_power(parent: QWidget, action: str) -> None:
 
 # ---------------------------------------------------------------- Centre de contrôle
 class Tile(QPushButton):
+    """Tuile à bascule : fond discret au repos, accent du thème quand elle est active."""
     def __init__(self, label: str, available: bool | None, on: bool):
         super().__init__(label)
         self.setCheckable(True)
         self.setChecked(bool(on))
-        self.setMinimumHeight(54)
+        self.setMinimumHeight(58)
         if available is None:
             self.setEnabled(False)
             self.setToolTip(_("Not available on this computer"))
 
 
+app_label = base_ui.app_label
+
+
 class NotifRow(QWidget):
-    """Une notification de l'historique : clic = ouvre l'application d'origine ; ✕ = suppression définitive."""
+    """Une notification de l'historique : clic = ouvre l'application d'origine ; × = suppression définitive."""
 
     def __init__(self, e: dict, on_open, on_delete):
         super().__init__()
         self.e, self.on_open = e, on_open
         h = QHBoxLayout(self)
-        h.setContentsMargins(6, 3, 4, 3)
+        h.setContentsMargins(4, 4, 2, 4)
+        h.setSpacing(10)
         self.setMinimumHeight(48)
         dot = QLabel("●")
-        dot.setStyleSheet(f"color: {notify_core.LEVELS[e['level']]['color']};")
-        dot.setFixedWidth(16)
-        text = e["title"] + (f"  ×{e['count']}" if e.get("count", 1) > 1 else "")
-        self.lab = QLabel(f"<b>{text}</b><br><span style='color:rgba(246,233,240,150)'>{e.get('body', '')[:70]}</span>")
+        dot.setStyleSheet(f"color: {notify_core.LEVELS[e['level']]['color']}; font-size: 10px;")
+        dot.setFixedWidth(12)
+        dot.setAlignment(Qt.AlignTop | Qt.AlignHCenter)
+        hhmm = time.strftime("%H:%M", time.localtime(e.get("ts", 0)))
+        title = e["title"] + (f"  ×{e['count']}" if e.get("count", 1) > 1 else "")
+        self.lab = QLabel(f"<span style='color:rgba(246,233,240,140);font-size:11px'>{app_label(e.get('app', ''))} · {hhmm}</span><br>"
+                          f"<b>{title}</b><br><span style='color:rgba(246,233,240,170)'>{e.get('body', '')[:64]}</span>")
         self.lab.setTextFormat(Qt.RichText)
         x = QPushButton("×")
         x.setObjectName("flat")
-        x.setStyleSheet("font-size: 20px;")
         x.setFixedWidth(30)
+        x.setStyleSheet("font-size: 20px;")
         x.setToolTip(_("Delete"))
         x.clicked.connect(lambda: on_delete(e["id"]))
-        h.addWidget(dot)
+        h.addWidget(dot, 0, Qt.AlignTop)
         h.addWidget(self.lab, 1)
-        h.addWidget(x)
+        h.addWidget(x, 0, Qt.AlignTop)
 
     def mousePressEvent(self, ev):
         self.on_open(self.e)
 
 
+def round_button(theme_icon: str, fallback: str, tip: str, fn) -> QPushButton:
+    b = QPushButton()
+    b.setObjectName("round")
+    b.setFixedSize(38, 38)
+    ic = QIcon.fromTheme(theme_icon)
+    if ic.isNull():
+        b.setText(fallback)
+    else:
+        b.setIcon(ic)
+        b.setIconSize(QSize(20, 20))
+    b.setToolTip(tip)
+    b.clicked.connect(fn)
+    return b
+
+
 class QuickSettings(GlassPopup):
+    """Centre de contrôle : en-tête, 4 tuiles, son/luminosité, profil, carte Notifications (voir docs/DESIGN.md)."""
+
     def __init__(self):
-        super().__init__((400, 640))
+        avail = QApplication.primaryScreen().availableGeometry().height()
+        super().__init__((384, min(668, max(520, avail - 24))))
         lay = QVBoxLayout(self)
         lay.setContentsMargins(20, 18, 20, 16)
+        lay.setSpacing(12)
+        # --- en-tête : utilisateur + date, accès rapides
+        head = QHBoxLayout()
+        col = QVBoxLayout()
+        col.setSpacing(0)
+        who = QLabel(f"<b style='font-size:15px'>{sysinfo_user()}</b>")
+        day = time.strftime("%A %d %B")
+        when = QLabel(day[:1].upper() + day[1:])
+        when.setObjectName("muted")
+        col.addWidget(who)
+        col.addWidget(when)
+        head.addLayout(col, 1)
+        head.addWidget(round_button("preferences-system", "⚙", _("Settings"), lambda: (launch(["novara-settings"]), self.close())))
+        head.addWidget(round_button("system-lock-screen", "🔒", _("Lock"), lambda: do_power(self, "lock")))
+        self.pw = round_button("system-shutdown", "⏻", _("Power"), lambda: power_menu(self, self.pw))
+        head.addWidget(self.pw)
+        lay.addLayout(head)
+        # --- tuiles
         grid = QGridLayout()
+        grid.setSpacing(8)
         wifi, bt = quick_core.wifi_enabled(), quick_core.bluetooth_enabled()
         ssid = quick_core.wifi_ssid() if wifi else ""
         self.t_wifi = Tile("Wi-Fi" + (f"\n{ssid}" if ssid else ""), wifi, bool(wifi))
         self.t_bt = Tile("Bluetooth", bt, bool(bt))
         self.t_dnd = Tile(_("Do not disturb"), True, quick_core.dnd_enabled())
         self.t_night = Tile(_("Night light"), True, quick_core.night_light_enabled())
-        prof = settings.load()["profile"]
-        self.t_prof = QPushButton(_("Profile") + "\n" + _(base_ui.PROFILE_NAMES.get(prof, prof)))
-        self.t_prof.setMinimumHeight(54)
-        self.t_prof.clicked.connect(self.cycle_profile)
         self.t_wifi.clicked.connect(lambda on: self.report(quick_core.set_wifi(on)))
         self.t_bt.clicked.connect(lambda on: self.report(quick_core.set_bluetooth(on)))
         self.t_dnd.clicked.connect(lambda on: quick_core.set_dnd(on))
         self.t_night.clicked.connect(lambda on: self.report(quick_core.set_night_light(on)))
-        for i, w in enumerate((self.t_wifi, self.t_bt, self.t_dnd, self.t_night, self.t_prof)):
+        for i, w in enumerate((self.t_wifi, self.t_bt, self.t_dnd, self.t_night)):
             grid.addWidget(w, i // 2, i % 2)
         lay.addLayout(grid)
-
+        # --- son et luminosité
         vol = quick_core.volume()
         self.s_vol = QSlider(Qt.Horizontal)
         self.s_vol.setRange(0, 100)
         self.mute = QPushButton("🔊")
         self.mute.setObjectName("flat")
-        self.mute.setFixedWidth(44)
+        self.mute.setFixedWidth(40)
         if vol:
             self.s_vol.setValue(vol[0])
             self.mute.setText("🔇" if vol[1] else "🔊")
@@ -323,12 +366,11 @@ class QuickSettings(GlassPopup):
         row.addWidget(self.mute)
         row.addWidget(self.s_vol)
         lay.addLayout(row)
-
         br = quick_core.brightness()
         self.s_br = QSlider(Qt.Horizontal)
         self.s_br.setRange(5, 100)
         icon = QLabel("☀")
-        icon.setFixedWidth(44)
+        icon.setFixedWidth(40)
         icon.setAlignment(Qt.AlignCenter)
         if br is not None:
             self.s_br.setValue(br)
@@ -340,8 +382,28 @@ class QuickSettings(GlassPopup):
         row2.addWidget(icon)
         row2.addWidget(self.s_br)
         lay.addLayout(row2)
-
-        # historique des notifications
+        # --- profil de performance (3 choix, un seul actif)
+        prow = QHBoxLayout()
+        prow.setSpacing(6)
+        self.prof_btns = {}
+        cur = settings.load()["profile"]
+        for key in ("performance", "balanced", "economy"):
+            b = QPushButton(_(base_ui.PROFILE_NAMES[key]))
+            b.setCheckable(True)
+            b.setChecked(key == cur)
+            b.setStyleSheet("text-align: center;")
+            b.clicked.connect(lambda _c=False, k=key: self.set_profile(k))
+            self.prof_btns[key] = b
+            prow.addWidget(b)
+        lay.addLayout(prow)
+        self.info = QLabel("")
+        self.info.setObjectName("muted")
+        self.info.setWordWrap(True)
+        bat = quick_core.battery()
+        if bat:
+            self.info.setText(_("Battery: {pct} % ({state})").format(pct=bat[0], state=bat[1]))
+        lay.addWidget(self.info)
+        # --- notifications
         nh = QHBoxLayout()
         self.n_title = QLabel("")
         self.btn_clear = QPushButton(_("Clear all"))
@@ -359,35 +421,16 @@ class QuickSettings(GlassPopup):
             nh.addWidget(w)
         lay.addLayout(nh)
         self.n_list = QListWidget()
-        self.n_list.setFixedHeight(180)
+        self.n_list.setMinimumHeight(150)
         self.n_list.setFocusPolicy(Qt.NoFocus)
-        lay.addWidget(self.n_list)
+        lay.addWidget(self.n_list, 1)
+        manage = QPushButton(_("Manage notifications…"))
+        manage.setObjectName("flat")
+        manage.clicked.connect(lambda: (launch(["novara-notifications"]), self.close()))
+        lay.addWidget(manage)
         self.n_watch = QFileSystemWatcher([notify_core.state_dir()] if os.path.isdir(notify_core.state_dir()) else [], self)
         self.n_watch.directoryChanged.connect(lambda *_: self.refresh_notifs())     # mise à jour instantanée du compteur et de la liste
         self.refresh_notifs()
-
-        self.info = QLabel("")
-        self.info.setObjectName("muted")
-        self.info.setWordWrap(True)
-        bat = quick_core.battery()
-        if bat:
-            self.info.setText(_("Battery: {pct} % ({state})").format(pct=bat[0], state=bat[1]))
-        lay.addWidget(self.info)
-        lay.addStretch(1)
-        foot = QHBoxLayout()
-        for label, cmd in ((_("Settings"), ["novara-settings"]), (_("Notifications"), ["novara-notifications"])):
-            b = QPushButton(label)
-            b.clicked.connect(lambda _=False, c=cmd: (launch(c), self.close()))
-            foot.addWidget(b)
-        lock = QPushButton("🔒")
-        lock.setFixedWidth(52)
-        lock.clicked.connect(lambda: do_power(self, "lock"))
-        pw = QPushButton("⏻")
-        pw.setFixedWidth(52)
-        pw.clicked.connect(lambda: power_menu(self, pw))
-        foot.addWidget(lock)
-        foot.addWidget(pw)
-        lay.addLayout(foot)
         self.place("right")
 
     def report(self, res):
@@ -407,7 +450,7 @@ class QuickSettings(GlassPopup):
         for e in entries:
             it = QListWidgetItem()
             row = NotifRow(e, self.open_notif, self.delete_notif)
-            it.setSizeHint(QSize(0, 54))
+            it.setSizeHint(QSize(0, 62))
             self.n_list.addItem(it)
             self.n_list.setItemWidget(it, row)
 
@@ -429,15 +472,25 @@ class QuickSettings(GlassPopup):
         self.ask_clear(False)
         self.refresh_notifs()
 
-    def cycle_profile(self):
+    def set_profile(self, key: str):
         conf = settings.load()
-        conf["profile"] = quick_core.next_profile(conf["profile"])
+        conf["profile"] = key
         settings.save(conf)
-        self.t_prof.setText(_("Profile") + "\n" + _(base_ui.PROFILE_NAMES.get(conf["profile"], conf["profile"])))
-        for r in themes.apply_profile(conf["profile"], conf["animations"], conf["blur"]):
+        for k, b in self.prof_btns.items():
+            b.setChecked(k == key)
+        for r in themes.apply_profile(key, conf["animations"], conf["blur"]):
             if not r.ok:
                 self.info.setText(r.error)
                 break
+
+
+def sysinfo_user() -> str:
+    import pwd
+    try:
+        pw = pwd.getpwuid(os.getuid())
+        return (pw.pw_gecos.split(",")[0] or pw.pw_name)
+    except KeyError:
+        return os.environ.get("USER", "Novara")
 
 
 # ---------------------------------------------------------------- Paramètres Novara (hub)

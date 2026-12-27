@@ -24,7 +24,7 @@ Item {
     // --- Pastille du nombre de notifications (uniquement sur le bouton du Centre de contrôle) ---
     // Le démon écrit un fichier « n<k> » dans $XDG_RUNTIME_DIR/novara-notif : un renommage = changement détecté instantanément par le
     // modèle de dossier (inotify). Un relevé léger toutes les 3 s sert de filet de sécurité.
-    readonly property bool isQuick: cmd.indexOf("novara-quick") >= 0
+    readonly property bool isQuick: plasmoid.configuration.badge === true || String(plasmoid.configuration.badge) === "true"
     property int notifCount: 0
     property var flm: null
     function setCount(n) { notifCount = (isNaN(n) || n < 0) ? 0 : n }

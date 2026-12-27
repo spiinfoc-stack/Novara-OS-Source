@@ -96,3 +96,16 @@ Légende identique. « Unitaire » = test exécuté localement (105 tests) ; « 
 Implémenté : trait de fermeture discret ; 20 s à l'écran puis historique ; `urgent` 60 s, `critical` jusqu'à action ; historique persistant (`~/.local/share/novara/notifications.jsonl`), sans doublon (compteur ×N) ; fermer à l'écran ne supprime rien ; suppression unitaire et « Tout effacer » avec confirmation (Quick Settings et fenêtre Notifications) ; pastille blanche à chiffre noir sur le bouton du Centre de contrôle (fichier d'état dans `$XDG_RUNTIME_DIR/novara-notif` surveillé par le shell, relevé de secours toutes les 3 s) ; les notifications attendent tant que le menu Démarrer ou les Quick Settings sont ouverts ; clic sur une notification = ouvre l'application d'origine (liste blanche Novara) ; un son par niveau (réglage « Jouer un son »).
 Testé en CI (VM installée) : niveaux, maintien pendant menu/Quick Settings (avec captures), disparition à 20 s avec conservation, doublons, compteur, fermeture par clic réel sur le trait, durée choisie, animations/suppression/confirmation (Qt hors écran), persistance au redémarrage du service ET après un vrai redémarrage de la VM (pastille « 3 » et historique visibles).
 Non vérifié : le son n'est pas audible dans la VM (on vérifie fichiers, lecteur, commande par niveau) ; le clic sur une notification d'une application tierce (ex. Discord) n'est pas testé ; l'API « notifications des applications avec consentement » reste à faire.
+
+## Barre des tâches à quatre capsules, Centre de contrôle, notifications (lot 27/12)
+
+| Élément | État | Vérification |
+|---|---|---|
+| Quatre capsules flottantes (Novara / Applications / Système / Informations) | Écrit, **non vérifié tant que la CI n'a pas produit de captures** | Contrôles guest `taskbar-four-capsules`, applets présentes ; captures à relire |
+| Flottement | Émulé par des marges transparentes dans le thème Plasma (Plasma 5.27 n'a pas de panneau flottant natif) | Capture |
+| Flou réel | Dépend du matériel ; non visible en VM | Non testable en VM |
+| Réglages (disposition, position, emplacements, libellé, date, hauteur) | Écrits ; validés par tests unitaires | Tests unitaires ; interaction réelle à vérifier en CI |
+| Centre de contrôle refait | Écrit ; comportements de notifications conservés | Test offscreen `notif-ui-behaviour` + captures |
+| Notification épurée (app · heure, trait de temps restant) | Écrit | Captures |
+| Anti-spam (plus de 5 notifications/10 s par application → historique seul, un résumé ; critique jamais limité ; désactivable dans Novara Security et Notifications) | Unitaire validé ; test guest ajouté | Tests unitaires + `notif-antispam-*` |
+| Tout testé sur matériel réel | **Non** | — |

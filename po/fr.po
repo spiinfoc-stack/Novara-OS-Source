@@ -1254,3 +1254,48 @@ msgstr "Supprimer la sélection"
 
 msgid "Play a sound when a notification appears"
 msgstr "Jouer un son à l’arrivée d’une notification"
+
+msgid "Application slots"
+msgstr "Emplacements d'applications"
+
+msgid "Capsule layout"
+msgstr "Disposition des capsules"
+
+msgid "Developer tools"
+msgstr "Outils de développement"
+
+msgid "Grouped in the centre"
+msgstr "Regroupées au centre"
+
+msgid "Manage notifications…"
+msgstr "Gérer les notifications…"
+
+msgid "Monitor"
+msgstr "Moniteur"
+
+msgid "Notification anti-spam protection"
+msgstr "Protection anti-spam des notifications"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Show the Search label"
+msgstr "Afficher le libellé Rechercher"
+
+msgid "Show the date next to the time"
+msgstr "Afficher la date à côté de l'heure"
+
+msgid "Spread across the width"
+msgstr "Réparties sur la largeur"
+
+msgid "System information"
+msgstr "Informations système"
+
+msgid "Too many notifications"
+msgstr "Trop de notifications"
+
+msgid "Top"
+msgstr "Haut"
+
+msgid "{a} is sending many notifications. The next ones are kept in the history."
+msgstr "{a} envoie beaucoup de notifications. Les suivantes sont conservées dans l'historique."

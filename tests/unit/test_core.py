@@ -198,6 +198,25 @@ class NotificationStoreTests(unittest.TestCase):
         self.d = tempfile.mkdtemp(); self.addCleanup(_shutil.rmtree, self.d, True)
         self.p = os.path.join(self.d, "n.jsonl")
 
+    def test_antispam_limits_burst_but_not_critical(self):
+        a = notify_core.AntiSpam(limit=5, window=10)
+        v = [a.check("x", "info", True, now=i * 0.1) for i in range(12)]
+        self.assertEqual(v[:5], ["show"] * 5)
+        self.assertEqual(v[5], "summary")                      # un seul résumé par salve
+        self.assertEqual(v[6:], ["mute"] * 6)
+        self.assertEqual(a.check("x", "critical", True, now=1.5), "show")   # le critique n'est jamais limité
+        self.assertEqual(a.check("autre", "info", True, now=1.5), "show")   # limite par application
+        self.assertEqual(a.check("x", "info", True, now=30), "show")        # salve terminée : de nouveau affichée
+
+    def test_antispam_disabled_shows_everything(self):
+        a = notify_core.AntiSpam(limit=2, window=10)
+        self.assertEqual({a.check("x", "info", False, now=i * 0.1) for i in range(20)}, {"show"})
+
+    def test_antispam_setting_default_and_validation(self):
+        self.assertTrue(settings.DEFAULTS["antispam"] if hasattr(settings, "DEFAULTS") else settings.load()["antispam"])
+        self.assertFalse(settings.validate({"antispam": False})["antispam"])
+        self.assertTrue(settings.validate({"antispam": "non"})["antispam"])
+
     def test_timeouts(self):
         L = notify_core.LEVELS
         for lv in ("info", "normal", "success", "warning"):
@@ -561,6 +580,13 @@ class Phase3Tests(unittest.TestCase):
         self.assertIn("applications:", out)
         bad = taskbar.render("@HIDING@|@ALIGN@|@LOCATION@", {"hiding": "x;rm", "align": "x", "height": 5, "opacity": "?", "pinned": ["a'b.desktop"]}, "evil")
         self.assertEqual(bad, "none|center|bottom")
+        for lay in ("spread", "center"):
+            tb = dict(settings.load()["taskbar"], layout=lay)
+            o = taskbar.render(tpl, tb)
+            self.assertIn("org.kde.plasma.digitalclock", o)
+            self.assertIn("org.kde.plasma.keyboardlayout", o)
+            self.assertIn("org.kde.plasma.systemtray", o)
+            self.assertIn("org.kde.plasma.icontasks", o)
 
     def test_tint(self):
         px = [(200, 20, 60)] * 50 + [(10, 10, 10)] * 5

@@ -11,7 +11,9 @@ PROFILES = ("balanced", "performance", "economy")
 LANGUAGES = ("auto", "fr", "en")
 LEVELS = ("critical", "urgent", "warning", "success", "normal", "info")
 LEVEL_ALIASES = {"important": "warning"}   # ancien nom du niveau « avertissement »
-TASKBAR_ALIGN = ("center", "left")
+TASKBAR_ALIGN = ("center", "left")      # ancien réglage (une seule barre) : conservé pour la compatibilité
+TASKBAR_LAYOUT = ("spread", "center")   # capsules réparties sur la largeur ou groupées au centre
+TASKBAR_POSITION = ("bottom", "top")
 TASKBAR_HIDING = ("none", "autohide")
 TASKBAR_OPACITY = ("adaptive", "translucent", "opaque")
 DEFAULT_PINNED = ("novara-files.desktop", "novara-store.desktop", "novara-terminal.desktop", "novara-settings.desktop", "novara-debug.desktop")
@@ -24,13 +26,15 @@ DEFAULTS: dict[str, Any] = {
     "profile": "balanced",
     "language": "auto",
     "dnd": False,             # ne pas déranger
+    "antispam": True,         # protection anti-spam des notifications (désactivable dans Novara Security)
     "notify_sound": True,     # son discret à l'affichage d'une notification (coupé en « Ne pas déranger » sauf urgences)
     "auto_profile": True,     # au premier démarrage, choisit le profil selon le matériel détecté
     "update_channel": "beta",  # beta (tout), stable (versions validées + sécurité) ou security (correctifs de sécurité seuls)
     "auto_check_novara_updates": True,   # une requête GET vers l'API GitHub Releases à l'ouverture de session (aucune donnée envoyée)
     "adaptive_tint": True,    # teinte du bureau dérivée des couleurs dominantes du fond d'écran
     "notify_levels": {lv: True for lv in LEVELS},
-    "taskbar": {"align": "center", "hiding": "none", "height": 48, "opacity": "adaptive", "pinned": list(DEFAULT_PINNED)},
+    "taskbar": {"align": "center", "hiding": "none", "height": 48, "opacity": "adaptive", "pinned": list(DEFAULT_PINNED),
+                "layout": "spread", "position": "bottom", "slots": 8, "search_label": True, "show_date": True},
 }
 
 
@@ -53,7 +57,7 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
     t = data.get("transparency")
     if isinstance(t, int) and not isinstance(t, bool):
         out["transparency"] = max(30, min(100, t))
-    for k in ("animations", "blur", "dnd", "notify_sound"):
+    for k in ("animations", "blur", "dnd", "notify_sound", "antispam"):
         if isinstance(data.get(k), bool):
             out[k] = data[k]
     if data.get("update_channel") in ("beta", "stable", "security"):
@@ -63,12 +67,19 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
             out[k] = data[k]
     tb = data.get("taskbar")
     if isinstance(tb, dict):
-        for key, allowed in (("align", TASKBAR_ALIGN), ("hiding", TASKBAR_HIDING), ("opacity", TASKBAR_OPACITY)):
+        for key, allowed in (("align", TASKBAR_ALIGN), ("hiding", TASKBAR_HIDING), ("opacity", TASKBAR_OPACITY),
+                             ("layout", TASKBAR_LAYOUT), ("position", TASKBAR_POSITION)):
             if tb.get(key) in allowed:
                 out["taskbar"][key] = tb[key]
         h = tb.get("height")
         if isinstance(h, int) and not isinstance(h, bool):
-            out["taskbar"]["height"] = max(32, min(80, h))
+            out["taskbar"]["height"] = max(32, min(64, h))
+        sl = tb.get("slots")
+        if isinstance(sl, int) and not isinstance(sl, bool):
+            out["taskbar"]["slots"] = max(3, min(14, sl))
+        for key in ("search_label", "show_date"):
+            if isinstance(tb.get(key), bool):
+                out["taskbar"][key] = tb[key]
         pin = tb.get("pinned")
         if isinstance(pin, list):
             out["taskbar"]["pinned"] = [p for p in pin if isinstance(p, str) and p.endswith(".desktop") and "/" not in p and len(p) < 120][:30]

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import signal
 import sys
+import time
 
 from PyQt5.QtCore import QEasingCurve, QObject, QPoint, QPropertyAnimation, Qt, QThread, QTimer, Q_CLASSINFO, pyqtSignal, pyqtSlot
 from PyQt5.QtGui import QColor, QIcon, QPainter
@@ -408,14 +409,25 @@ class Settings(Base):
         bar = QWidget()
         bf = QFormLayout(bar)
         tb = self.conf["taskbar"]
-        self.tb_align = QComboBox()
-        self.tb_align.addItem(_("Centered"), "center")
-        self.tb_align.addItem(_("Left"), "left")
-        self.tb_align.setCurrentIndex(settings.TASKBAR_ALIGN.index(tb["align"]))
+        self.tb_layout = QComboBox()
+        self.tb_layout.addItem(_("Spread across the width"), "spread")
+        self.tb_layout.addItem(_("Grouped in the centre"), "center")
+        self.tb_layout.setCurrentIndex(settings.TASKBAR_LAYOUT.index(tb["layout"]))
+        self.tb_pos = QComboBox()
+        self.tb_pos.addItem(_("Bottom"), "bottom")
+        self.tb_pos.addItem(_("Top"), "top")
+        self.tb_pos.setCurrentIndex(settings.TASKBAR_POSITION.index(tb["position"]))
+        self.tb_slots = QSpinBox()
+        self.tb_slots.setRange(3, 14)
+        self.tb_slots.setValue(tb["slots"])
+        self.tb_search = QCheckBox(_("Show the Search label"))
+        self.tb_search.setChecked(tb["search_label"])
+        self.tb_date = QCheckBox(_("Show the date next to the time"))
+        self.tb_date.setChecked(tb["show_date"])
         self.tb_hide = QCheckBox(_("Hide automatically"))
         self.tb_hide.setChecked(tb["hiding"] == "autohide")
         self.tb_height = QSlider(Qt.Horizontal)
-        self.tb_height.setRange(32, 80)
+        self.tb_height.setRange(36, 64)
         self.tb_height.setValue(tb["height"])
         self.tb_opacity = QComboBox()
         for key, label in (("adaptive", "Adaptive"), ("translucent", "Translucent"), ("opaque", "Opaque")):
@@ -432,7 +444,11 @@ class Settings(Base):
         pin_row.addWidget(pin_del)
         pin_add.clicked.connect(self.pin_app)
         pin_del.clicked.connect(lambda: self.pinned.takeItem(self.pinned.currentRow()))
-        bf.addRow(_("Alignment"), self.tb_align)
+        bf.addRow(_("Capsule layout"), self.tb_layout)
+        bf.addRow(_("Position"), self.tb_pos)
+        bf.addRow(_("Application slots"), self.tb_slots)
+        bf.addRow(self.tb_search)
+        bf.addRow(self.tb_date)
         bf.addRow(self.tb_hide)
         bf.addRow(_("Size"), self.tb_height)
         bf.addRow(_("Transparency"), self.tb_opacity)
@@ -467,13 +483,16 @@ class Settings(Base):
             self.pinned.addItem(item)
 
     def collect(self) -> dict:
-        return {"theme": self.theme.currentData(), "transparency": self.transp.value(), "animations": self.anim.isChecked(),
-                "blur": self.blur.isChecked(), "profile": self.profile.currentData(), "language": self.lang.currentData(),
-                "dnd": self.conf["dnd"], "notify_levels": self.conf["notify_levels"],
-                "auto_profile": self.auto_profile.isChecked(), "adaptive_tint": self.tint.isChecked(),
-                "taskbar": {"align": self.tb_align.currentData(), "hiding": "autohide" if self.tb_hide.isChecked() else "none",
-                            "height": self.tb_height.value(), "opacity": self.tb_opacity.currentData(),
-                            "pinned": [self.pinned.item(i).text() for i in range(self.pinned.count())]}}
+        out = dict(self.conf)      # conserve les réglages que cette page ne modifie pas (son des notifications, anti-spam, canal de mises à jour…)
+        out.update({"theme": self.theme.currentData(), "transparency": self.transp.value(), "animations": self.anim.isChecked(),
+                    "blur": self.blur.isChecked(), "profile": self.profile.currentData(), "language": self.lang.currentData(),
+                    "auto_profile": self.auto_profile.isChecked(), "adaptive_tint": self.tint.isChecked(),
+                    "taskbar": {"align": self.conf["taskbar"]["align"], "hiding": "autohide" if self.tb_hide.isChecked() else "none",
+                                "height": self.tb_height.value(), "opacity": self.tb_opacity.currentData(),
+                                "layout": self.tb_layout.currentData(), "position": self.tb_pos.currentData(), "slots": self.tb_slots.value(),
+                                "search_label": self.tb_search.isChecked(), "show_date": self.tb_date.isChecked(),
+                                "pinned": [self.pinned.item(i).text() for i in range(self.pinned.count())]}})
+        return out
 
     def apply(self):
         self.conf = settings.save(self.collect())
@@ -898,6 +917,10 @@ class Security(Base):
         for b in (self.fw_on, self.fw_off, self.rule, self.refresh_btn):
             row.addWidget(b)
         self.root.addLayout(row)
+        self.spam = QCheckBox(_("Notification anti-spam protection"))
+        self.spam.setChecked(settings.load()["antispam"])
+        self.spam.toggled.connect(lambda v: settings.save({**settings.load(), "antispam": bool(v)}))
+        self.root.addWidget(self.spam)
         self.root.addWidget(self.status)
         self.fw_on.clicked.connect(lambda: self.fw("ufw-enable"))
         self.fw_off.clicked.connect(lambda: self.fw("ufw-disable"))
@@ -1266,6 +1289,10 @@ class NotificationsApp(Base):
         self.sound.setChecked(self.conf["notify_sound"])
         self.sound.toggled.connect(self.save)
         self.root.addWidget(self.sound)
+        self.spam = QCheckBox(_("Notification anti-spam protection"))
+        self.spam.setChecked(self.conf["antispam"])
+        self.spam.toggled.connect(self.save)
+        self.root.addWidget(self.spam)
         self.list.itemDoubleClicked.connect(lambda it: notify_core.open_app(it.data(Qt.UserRole + 1) or ""))
         self.levels = {}
         for lv in settings.LEVELS:
@@ -1294,7 +1321,7 @@ class NotificationsApp(Base):
         self.refresh()
 
     def save(self, *_a):
-        self.conf = settings.save({**self.conf, "dnd": self.dnd.isChecked(), "notify_sound": self.sound.isChecked(), "notify_levels": {k: v.isChecked() for k, v in self.levels.items()}})
+        self.conf = settings.save({**self.conf, "dnd": self.dnd.isChecked(), "notify_sound": self.sound.isChecked(), "antispam": self.spam.isChecked(), "notify_levels": {k: v.isChecked() for k, v in self.levels.items()}})
 
     def refresh(self):
         self.list.clear()
@@ -1425,6 +1452,14 @@ class Welcome(Base):
 
 
 # ---------------------------------------------------------------- Démon de notifications (D-Bus)
+def app_label(app: str) -> str:
+    """Nom lisible (traduit) de l'application d'origine d'une notification."""
+    names = {"novara": "Novara", "updater": _("Updates"), "security": _("Security"), "store": _("Store"), "settings": _("Settings"),
+             "files": _("Files"), "monitor": _("Monitor"), "debug": _("Novara Debug"), "notifications": _("Notifications"),
+             "devtools": _("Developer tools"), "users": _("Accounts"), "recovery": _("Recovery"), "sysinfo": _("System information")}
+    return names.get(app) or (app[:1].upper() + app[1:] if app else "Novara")
+
+
 class CloseBar(QWidget):
     """Petit trait discret : ferme la notification à l'écran (elle reste dans l'historique du Centre de contrôle)."""
     clicked = pyqtSignal()
@@ -1479,28 +1514,53 @@ class Toast(QWidget):
         color = notify_core.LEVELS[level]["color"]
         conf = settings.load()
         t = themes.THEMES[conf["theme"]]
-        self.setStyleSheet(f"QWidget#toast {{ background: {t['surface']}; border: 1px solid {color}; border-left: 8px solid {color}; border-radius: 10px; }}"
-                           f"QLabel {{ background: transparent; color: {t['text']}; }}")
+        self.setStyleSheet(
+            f"QWidget#toast {{ background: rgba({themes._rgb(t['surface'])},238); border: 1px solid rgba(255,255,255,28); border-radius: 18px; }}"
+            f"QLabel {{ background: transparent; color: {t['text']}; }}"
+            "QLabel#app { color: rgba(255,255,255,150); font-size: 11px; }"
+            "QLabel#title { font-size: 14px; font-weight: 600; }"
+            "QLabel#body { color: rgba(255,255,255,200); font-size: 13px; }"
+            f"QProgressBar {{ background: transparent; border: none; }} QProgressBar::chunk {{ background: {color}; border-radius: 1px; }}")
         self.setObjectName("toast")
         self.setAttribute(Qt.WA_StyledBackground, True)
         lay = QVBoxLayout(self)
+        lay.setContentsMargins(16, 12, 10, 10)
+        lay.setSpacing(3)
         head = QHBoxLayout()
-        h = QLabel(f"<b>{title}</b>")
-        h.setWordWrap(True)
-        head.addWidget(h, 1)
+        head.setSpacing(7)
+        dot = QLabel("●")
+        dot.setStyleSheet(f"color: {color}; font-size: 9px;")
+        head.addWidget(dot)
+        who = QLabel(f"{app_label(app)} · {time.strftime('%H:%M')}")
+        who.setObjectName("app")
+        head.addWidget(who, 1)
         self.bar = CloseBar()
         self.bar.clicked.connect(self.dismiss)
         head.addWidget(self.bar, 0, Qt.AlignTop)
         lay.addLayout(head)
+        h = QLabel(title)
+        h.setObjectName("title")
+        h.setWordWrap(True)
+        lay.addWidget(h)
         if body:
-            b = QLabel(body)
+            b = QLabel(body if len(body) <= 220 else body[:219] + "…")
+            b.setObjectName("body")
             b.setWordWrap(True)
+            b.setMaximumHeight(3 * b.fontMetrics().lineSpacing() + 4)
             lay.addWidget(b)
+        self.prog = QProgressBar()
+        self.prog.setRange(0, 1000)
+        self.prog.setValue(1000)
+        self.prog.setTextVisible(False)
+        self.prog.setFixedHeight(2)
+        lay.addSpacing(4)
+        lay.addWidget(self.prog)
         self.setFixedWidth(360)
         self.adjustSize()
         self.level, self.app = level, app
         self.animated = bool(conf.get("animations", True))
         self.timeout = notify_core.LEVELS[level]["timeout_ms"] if timeout_ms is None else max(0, min(600000, timeout_ms))
+        self.prog.setVisible(bool(self.timeout))           # trait de temps restant (absent pour les notifications persistantes)
         self.closing = False
         self.anim_in = self.anim_out = None
 
@@ -1571,6 +1631,11 @@ class Toast(QWidget):
             slide.start()
         if self.timeout:
             QTimer.singleShot(self.timeout, self.dismiss)       # décompte à partir de l'affichage réel
+            self.prog_anim = QPropertyAnimation(self.prog, b"value", self)
+            self.prog_anim.setDuration(self.timeout)
+            self.prog_anim.setStartValue(1000)
+            self.prog_anim.setEndValue(0)
+            self.prog_anim.start()
         notify_core.play_sound(self.level, settings.load())
 
     @staticmethod
@@ -1601,10 +1666,18 @@ class NotificationService(QObject):
         super().__init__()
         notify_core.publish_count(notify_core.count())      # l'état en mémoire est recréé à chaque démarrage depuis le disque
 
+    antispam = notify_core.AntiSpam()
+
     def _post(self, level, title, body, app, timeout_ms=None):
         level = notify_core.normalize_level(level)
         entry = notify_core.record(level, title, body, app)
-        if notify_core.should_show(level, settings.load()):
+        conf = settings.load()
+        verdict = self.antispam.check(app, level, conf.get("antispam", True))
+        if verdict == "summary":
+            Toast("warning", _("Too many notifications"),
+                  _("{a} is sending many notifications. The next ones are kept in the history.").format(a=app_label(app)),
+                  None, "security").present()
+        elif verdict == "show" and notify_core.should_show(level, conf):
             Toast(level, title, body, timeout_ms, app).present()
         return entry["id"]
 

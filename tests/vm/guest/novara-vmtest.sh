@@ -352,8 +352,9 @@ chk taskbar-apply U python3 -c 'from novara import taskbar; r = taskbar.apply();
 sleep 5
 APPLETSRC="/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 for _ in $(seq 1 20); do grep -q "org.kde.plasma.icontasks" "$APPLETSRC" 2>/dev/null && break; sleep 2; done
-chk taskbar-two-capsules bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APPLETSRC)\" = 2"
-chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
+chk taskbar-four-capsules bash -c "test \"\$(grep -c 'plugin=org.kde.panel' $APPLETSRC)\" = 4"
+chk taskbar-has-tasks-tray-clock bash -c "for w in org.kde.plasma.icontasks org.kde.plasma.systemtray org.kde.plasma.digitalclock org.kde.plasma.keyboardlayout; do grep -q \"plugin=\$w\" $APPLETSRC || exit 1; done"
+chk taskbar-launchers-four-or-more bash -c "test \"\$(grep -c 'plugin=org.novara.launcher' $APPLETSRC)\" -ge 4"
 chk taskbar-has-launcher grep -q "plugin=org.novara.launcher" "$APPLETSRC"
 shot "taskbar" 4
 chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
@@ -515,6 +516,29 @@ shot notif-liberees-apres-menus 8
 sleep 26
 chk notif-auto-dismissed-after-20s bash -c 'test "$(ntoasts)" = 0'
 chk notif-kept-in-history-after-20s bash -c 'test "$(ncount)" = 2'
+
+# --- anti-spam : 12 notifications d'une même application en salve
+cleanup_spam() { U python3 -c 'from novara import notify_core as n
+for e in n.load_history(limit=None):
+    if e.get("app") == "spamtest": n.delete(e["id"])'; }
+export -f cleanup_spam
+U python3 -c 'from novara import notify_core as n
+for i in range(12): n.send("info", "Salve %d" % i, "message %d" % i, "spamtest")'
+sleep 4
+chk notif-antispam-history-keeps-all bash -c 'test "$(ncount)" = 14'
+chk notif-antispam-limits-toasts bash -c 'test "$(ntoasts)" -ge 1 && test "$(ntoasts)" -le 6'
+shot notif-antispam-actif 6
+cleanup_spam
+sleep 24
+U python3 -c 'from novara import settings; settings.save({**settings.load(), "antispam": False})'
+U python3 -c 'from novara import notify_core as n
+for i in range(8): n.send("info", "Libre %d" % i, "message %d" % i, "spamtest")'
+sleep 4
+chk notif-antispam-off-shows-all bash -c 'test "$(ntoasts)" -ge 7'
+cleanup_spam
+U python3 -c 'from novara import settings; settings.save({**settings.load(), "antispam": True})'
+sleep 24
+chk notif-antispam-cleanup-count bash -c 'test "$(ncount)" = 2 && test "$(ntoasts)" = 0'
 
 # --- niveaux, doublons, compteur
 for lv in info normal success warning urgent critical; do

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import collections
 import contextlib
 import fcntl
 import json
@@ -30,6 +31,38 @@ SOUND_PLAYERS = ("pw-play", "paplay")
 # applications Novara qu'une notification peut ouvrir au clic (commande novara-<nom>)
 OPENABLE = ("updater", "store", "settings", "security", "monitor", "files", "notifications", "devtools", "debug", "users",
             "recovery", "sysinfo", "control-center", "publisher")
+
+
+ANTISPAM_LIMIT = 5          # notifications affichées par application ...
+ANTISPAM_WINDOW = 10.0      # ... sur cette fenêtre (secondes) ; au-delà : historique seulement
+
+
+class AntiSpam:
+    """Protection anti-spam : une application qui dépasse ANTISPAM_LIMIT notifications en ANTISPAM_WINDOW s n'est plus
+    affichée (ni sonore) ; tout reste enregistré dans l'historique. Un seul résumé est affiché par salve. Le niveau
+    critique n'est jamais limité. Désactivable (réglage « antispam », Novara Security)."""
+
+    def __init__(self, limit: int = ANTISPAM_LIMIT, window: float = ANTISPAM_WINDOW):
+        self.limit, self.window = limit, window
+        self.shown: dict[str, collections.deque] = {}
+        self.summarised: set[str] = set()
+
+    def check(self, app: str, level: str, enabled: bool = True, now: float | None = None) -> str:
+        """Retourne « show », « summary » (afficher le résumé de la salve) ou « mute » (historique seulement)."""
+        if not enabled or level == "critical":
+            return "show"
+        now = time.monotonic() if now is None else now
+        q = self.shown.setdefault(app, collections.deque())
+        while q and now - q[0] > self.window:
+            q.popleft()
+        if len(q) < self.limit:
+            q.append(now)
+            self.summarised.discard(app)
+            return "show"
+        if app in self.summarised:
+            return "mute"
+        self.summarised.add(app)
+        return "summary"
 
 
 def history_path() -> str:

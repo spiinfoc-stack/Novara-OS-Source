@@ -1,58 +1,105 @@
-// Barre des tâches Novara — appliquée par novara-first-login et par Paramètres > Barre des tâches.
+// Barre Novara : QUATRE capsules indépendantes (panneaux Plasma séparés). Appliquée par novara-first-login et Paramètres > Barre des tâches.
 //   qdbus org.kde.plasmashell /PlasmaShell evaluateScript "$(cat script.js)"
 // Les marqueurs @…@ sont remplacés par novara.taskbar.render() à partir de ~/.config/novara/settings.json.
-// Deux capsules flottantes épurées : au centre (menu, recherche, applications), à droite (réseau, son, heure, Centre de contrôle).
-// « Aligné à gauche » : une seule barre pleine largeur.
+//   1. Novara (logo + recherche)  2. Applications  3. Système (réseau, Bluetooth, son, batterie, Quick Settings)  4. Informations (clavier, notifications, date/heure)
+// Plasma 5.27 n'a pas de panneau flottant : le thème « novara » dessine la capsule avec 8 px de marge transparente (voir docs/DESIGN.md).
 
 var old = panels();
 for (var i = 0; i < old.length; i++) { old[i].remove(); }
 
-var centered = ("@ALIGN@" == "center");
 var sw = 1366;
 try { sw = screenGeometry(0).width; } catch (e) {}
 
-function newBar(align, len) {
+var H = @HEIGHT@;               // hauteur de la capsule
+var T = H + 16;                 // épaisseur du panneau = capsule + 2 × 8 px de marge transparente
+var compact = (sw < 1100);
+var showLabel = (@SEARCH@ && !compact);
+var cell = H + 6;               // largeur d'une icône d'application
+var novW = showLabel ? 264 : 132;
+var sysW = compact ? 190 : 214;
+var infW = (@DATE@ ? 226 : 190);
+if (compact) { infW -= 20; }
+var slots = Math.max(3, Math.min(14, @SLOTS@));
+var appsW = slots * cell + 40;
+var avail = sw - novW - sysW - infW;
+if (appsW > avail - 16) { appsW = Math.max(3 * cell + 40, avail - 16); }
+
+function newBar(x, w) {
   var b = new Panel;
   b.location = "@LOCATION@";
-  b.height = @HEIGHT@;
-  b.floating = true;
+  b.height = T;
   b.hiding = "@HIDING@";
-  b.alignment = align;
-  b.lengthMode = "fill";
-  if (len > 0) { try { b.minimumLength = len; b.maximumLength = len; } catch (e) {} }
+  b.alignment = "left";
+  try { b.lengthMode = "custom"; } catch (e) {}
+  try { b.minimumLength = w; b.maximumLength = w; } catch (e) {}
+  try { b.length = w; } catch (e) {}
+  try { b.offset = Math.max(0, Math.round(x)); } catch (e) {}
   try { b.opacity = "@OPACITY@"; } catch (e) { /* propriété absente de cette version : ignoré */ }
   return b;
 }
 
-function launcher(bar, icon, command, label) {
+function launcher(bar, icon, command, label, badge) {
   var w = bar.addWidget("org.novara.launcher");
   try {
     w.currentConfigGroup = ["General"];
     w.writeConfig("icon", icon);
     w.writeConfig("command", command);
     w.writeConfig("label", label);
+    w.writeConfig("badge", badge ? "true" : "false");
   } catch (e) {}
   return w;
 }
 
-var bar = newBar(centered ? "center" : "left", centered ? Math.min(Math.round(sw * 0.42), 760) : 0);
+// positions horizontales (alignement à gauche + décalage) des quatre capsules
+var xNov, xApps, xSys, xInf;
+if ("@LAYOUT@" == "center") {
+  var total = novW + appsW + sysW + infW;
+  xNov = (sw - total) / 2; xApps = xNov + novW; xSys = xApps + appsW; xInf = xSys + sysW;
+} else {
+  xNov = 0; xInf = sw - infW; xSys = xInf - sysW;
+  xApps = Math.round((sw - appsW) / 2);
+  if (xApps < novW) { xApps = novW; }
+  if (xApps + appsW > xSys) { xApps = xSys - appsW; }
+}
 
-// --- Menu Novara, recherche, applications ---
-launcher(bar, "novara-logo", "novara-menu", "");
-launcher(bar, "edit-find", "novara-menu", "Rechercher");
-var tasks = bar.addWidget("org.kde.plasma.icontasks");
+// --- 1. Novara : logo, menu Démarrer, recherche ---
+var pNov = newBar(xNov, novW);
+launcher(pNov, "novara-logo", "novara-menu", "", false);
+launcher(pNov, "edit-find", "novara-menu", showLabel ? "Rechercher" : "", false);
+
+// --- 2. Applications : épinglées, ouvertes, indicateurs d'activité ---
+var pApps = newBar(xApps, appsW);
+var tasks = pApps.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", @LAUNCHERS@);
 tasks.writeConfig("showToolTips", "true");
 tasks.writeConfig("indicateAudioStreams", "true");
+tasks.writeConfig("groupingStrategy", "0");
 
-// --- Réseau, son, heure, Centre de contrôle ---
-var side = bar;
-if (centered) {
-  side = newBar("right", 280);
-} else {
-  bar.addWidget("org.kde.plasma.panelspacer");
-}
-side.addWidget("org.kde.plasma.systemtray");
-side.addWidget("org.kde.plasma.digitalclock");
-launcher(side, "preferences-system", "novara-quick", "");
+// --- 3. Système : réseau, Bluetooth, son, batterie, Quick Settings ---
+var pSys = newBar(xSys, sysW);
+var tray = pSys.addWidget("org.kde.plasma.systemtray");
+try {
+  var tid = tray.readConfig("SystrayContainmentId");
+  if (tid) {
+    var tc = desktopById(tid);
+    tc.currentConfigGroup = ["General"];
+    tc.writeConfig("extraItems", "org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume,org.kde.plasma.battery");
+  }
+} catch (e) { /* configuration du plateau indisponible : il garde son contenu par défaut */ }
+launcher(pSys, "preferences-system", "novara-quick", "", false);
+
+// --- 4. Informations : clavier, notifications (pastille du nombre), date et heure ---
+var pInf = newBar(xInf, infW);
+try { pInf.addWidget("org.kde.plasma.keyboardlayout"); } catch (e) {}
+launcher(pInf, "preferences-system-notifications", "novara-quick", "", true);
+var clock = pInf.addWidget("org.kde.plasma.digitalclock");
+try {
+  clock.currentConfigGroup = ["Appearance"];
+  clock.writeConfig("showDate", @DATE@ ? "true" : "false");
+  clock.writeConfig("dateFormat", "custom");
+  clock.writeConfig("customDateFormat", "dd/MM/yyyy");
+  clock.writeConfig("dateDisplayFormat", "BelowTime");
+  clock.writeConfig("boldText", "true");
+  clock.writeConfig("use24hFormat", "2");
+} catch (e) {}
