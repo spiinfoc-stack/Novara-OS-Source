@@ -84,8 +84,20 @@ for x0, x1 in runs:
         "bl_wp": is_wp(x0 + 1, bottom - 1) if bottom is not None else None,
         "br_wp": is_wp(x1 - 1, bottom - 1) if bottom is not None else None,
         "left_corner_depth": next((y - top for y in range(top, bottom) if not is_wp(x0, y)), 0) if top is not None else 0})
+# traits parasites : pixels qui s'écartent nettement de la couleur de la capsule dans la zone des coins (hors icônes), mesurés dans chaque capsule
+import statistics
+seams = 0
+for x0, x1 in runs:
+    ys = [y for y in range(band0, H) if not is_wp((x0 + x1) // 2, y)]
+    if not ys: continue
+    top, bottom = min(ys), max(ys)
+    zone = [(x, y) for x in range(x0 + 3, x0 + 22) for y in range(top + 6, bottom - 5)]
+    px = [QColor(im.pixel(x, y)).getRgb()[:3] for x, y in zone]
+    med = tuple(statistics.median(c[i] for c in px) for i in range(3))
+    seams += sum(1 for c in px if max(abs(c[i] - med[i]) for i in range(3)) > 30)
 gaps = [runs[i + 1][0] - runs[i][1] - 1 for i in range(len(runs) - 1)]
 out["gaps"] = gaps
+out["seams"] = seams
 out["left_gap"] = runs[0][0] if runs else None
 out["right_gap"] = W - 1 - runs[-1][1] if runs else None
 out["bottom_gap"] = min((H - 1 - r["bottom"] for r in out["runs"] if r["bottom"] is not None), default=None)
@@ -95,6 +107,8 @@ checks = {
   "marge-gauche>=6px": (out["left_gap"] or 0) >= 6,
   "marge-droite>=6px": (out["right_gap"] or 0) >= 6,
   "marge-bas>=6px": (out["bottom_gap"] or 0) >= 6,
+  "pas-de-traits-parasites": out["seams"] <= 3,
+  "marges-laterales-symetriques": out["left_gap"] is not None and abs(out["left_gap"] - out["right_gap"]) <= 3,
   "coins-arrondis": bool(out["runs"]) and all(r["tl_wp"] and r["tr_wp"] and r["bl_wp"] and r["br_wp"] and r["left_corner_depth"] >= 8 for r in out["runs"]),
 }
 out["checks"] = checks
@@ -123,13 +137,15 @@ capsule_diag() {
 capsule_check() {   # $1 = étiquette
   PID="$(pgrep -u "$USER_NAME" plasmashell | head -1)"; export PID
   capsule_diag "$1"
+  for _ in $(seq 1 40); do U qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break; sleep 2; done
+  sleep 6
   [ -f /tmp/solid-magenta.png ] || U env QT_QPA_PLATFORM=offscreen python3 /tmp/solid.py
   set_wall file:///tmp/solid-magenta.png
   sleep 8
   shot "capsules-fond-uni-$1" 4
   U env QT_QPA_PLATFORM=xcb NOVARA_EXPECT_RUNS="${2:-4}" python3 /usr/local/lib/novara-vmtest/measure-capsules.py > /tmp/capsules-$1.txt 2>&1
   sed 's/^/MC /' /tmp/capsules-$1.txt | cut -c1-1500
-  LIST='quatre-capsules ecarts-entre-capsules>=12px marge-gauche>=6px marge-droite>=6px marge-bas>=6px coins-arrondis'
+  LIST='quatre-capsules ecarts-entre-capsules>=12px marge-gauche>=6px marge-droite>=6px marge-bas>=6px coins-arrondis pas-de-traits-parasites marges-laterales-symetriques'
   [ "$1" = "layout-bar" ] && LIST='quatre-capsules'   # barre droite classique : pas de flottement attendu
   for c in $LIST; do
     chk "capsules-$1-$c" grep -q "CAPSULECHECK $c PASS" /tmp/capsules-$1.txt

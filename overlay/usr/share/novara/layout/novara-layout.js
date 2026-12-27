@@ -31,8 +31,9 @@ function newBar(x, w) {
   b.hiding = "@HIDING@";
   b.alignment = "left";
   try { b.lengthMode = "custom"; } catch (e) {}
-  try { b.minimumLength = w; b.maximumLength = w; } catch (e) {}
-  try { b.length = w; } catch (e) {}
+  // Plasma 5.27 : la longueur d'un panneau flottant INCLUT l'espace flottant (P de chaque côté) -> capsule = longueur - 2P
+  try { b.minimumLength = w + 2 * P; b.maximumLength = w + 2 * P; } catch (e) {}
+  try { b.length = w + 2 * P; } catch (e) {}
   try { b.offset = Math.max(0, Math.round(x)); } catch (e) {}
   try { b.opacity = "@OPACITY@"; } catch (e) { /* propriété absente de cette version : ignoré */ }
   return b;
@@ -75,8 +76,8 @@ function newOne() {
   if (classic) {
     try { b.lengthMode = "fill"; } catch (e) {}
   } else {
-    var w1 = Math.min(sw - 4 * P, 1400);
-    try { b.lengthMode = "custom"; b.minimumLength = w1; b.maximumLength = w1; b.length = w1; b.offset = Math.round((sw - (w1 + 2 * P)) / 2); } catch (e) {}
+    var w1 = Math.min(sw, 1400 + 2 * P);      // fenêtre = capsule + 2P
+    try { b.lengthMode = "custom"; b.minimumLength = w1; b.maximumLength = w1; b.length = w1; b.offset = Math.round((sw - w1) / 2); } catch (e) {}
   }
   try { b.opacity = "@OPACITY@"; } catch (e) {}
   return b;
