@@ -588,6 +588,46 @@ class Phase3Tests(unittest.TestCase):
             self.assertIn("org.kde.plasma.systemtray", o)
             self.assertIn("org.kde.plasma.icontasks", o)
 
+    def test_taskbar_styles_keep_their_own_settings(self):
+        d = settings.validate({})["taskbar"]
+        self.assertEqual((d["style"], d["layout"]), ("capsules", "spread"))           # défaut : quatre capsules
+        d["styles"]["capsules"]["height"] = 56
+        d["styles"]["bar"]["height"] = 44
+        d["style"] = "bar"
+        b = settings.validate({"taskbar": d})["taskbar"]
+        self.assertEqual((b["layout"], b["height"]), ("bar", 44))
+        b["style"] = "single"
+        s = settings.validate({"taskbar": b})["taskbar"]
+        self.assertEqual(s["layout"], "single")
+        s["style"] = "capsules"
+        c = settings.validate({"taskbar": s})["taskbar"]
+        self.assertEqual((c["layout"], c["height"]), ("spread", 56))                  # réglage des capsules conservé
+        self.assertEqual(c["pinned"], d["pinned"])                                    # épinglages conservés
+        c["styles"]["capsules"]["arrange"] = "center"
+        self.assertEqual(settings.validate({"taskbar": c})["taskbar"]["layout"], "center")
+        bad = settings.validate({"taskbar": {"style": "xx", "styles": {"bar": {"height": 9999, "slots": "a"}}}})["taskbar"]
+        self.assertEqual(bad["style"], "capsules")
+        self.assertEqual(bad["styles"]["bar"]["height"], 64)
+
+    def test_taskbar_old_flat_settings_are_migrated(self):
+        old = settings.validate({"taskbar": {"layout": "single", "height": 52, "slots": 6}})["taskbar"]
+        self.assertEqual((old["style"], old["styles"]["single"]["height"], old["styles"]["capsules"]["height"]), ("single", 52, 48))
+
+    def test_render_each_style(self):
+        tpl = open(os.path.join(REPO, "overlay/usr/share/novara/layout/novara-layout.js"), encoding="utf-8").read()
+        for style, expect in (("capsules", "spread"), ("single", "single"), ("bar", "bar")):
+            tb = settings.validate({})["taskbar"]
+            tb["style"] = style
+            out = taskbar.render(tpl, tb)
+            self.assertIn(f'"{expect}"', out)
+            self.assertNotIn("@LAYOUT@", out)
+
+    def test_pinned_from_appletsrc(self):
+        t = ("[Containments][5][Applets][7]\nplugin=org.kde.plasma.icontasks\n\n[Containments][5][Applets][7][Configuration][General]\n"
+             "launchers=applications:a.desktop,applications:b.desktop,preferred://browser\n")
+        self.assertEqual(taskbar.pinned_from_appletsrc(t), ["a.desktop", "b.desktop"])
+        self.assertIsNone(taskbar.pinned_from_appletsrc("[Containments][1]\nplugin=org.kde.panel\n"))
+
     def test_panel_ids_and_floating_commands(self):
         txt = ("[Containments][1]\nplugin=org.kde.desktopcontainment\n\n[Containments][5]\nlocation=4\nplugin=org.kde.panel\n\n"
                "[Containments][5][Applets][6]\nplugin=org.kde.plasma.icontasks\n\n[Containments][9]\nplugin=org.kde.panel\n")

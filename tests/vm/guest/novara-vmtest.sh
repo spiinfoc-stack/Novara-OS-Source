@@ -518,21 +518,111 @@ sleep 15   # relance de plasmashell par taskbar.enable_floating
 chk taskbar-floating-flag-written bash -c "test \"\$(grep -c 'floating=1' /home/$USER_NAME/.config/plasmashellrc)\" -ge 4"
 shot "taskbar" 4
 capsule_check premier-demarrage
-# --- dispositions de secours : une seule barre flottante, puis barre droite classique (non flottante : seuls les contrôles de géométrie s'appliquent)
-for alt in single:1 bar:1; do
-  IFS=: read -r lay nexp <<< "$alt"
-  U python3 -c "
-from novara import settings, taskbar
-c = settings.load(); c['taskbar']['layout'] = '$lay'; settings.save(c)
-r = taskbar.apply(c['taskbar']); print(r.ok, r.error)"
-  sleep 25
-  capsule_check "layout-$lay" "$nexp"
-done
-U python3 -c "
-from novara import settings, taskbar
-c = settings.load(); c['taskbar']['layout'] = 'spread'; settings.save(c)
-r = taskbar.apply(c['taskbar']); print(r.ok, r.error)"
+# --- les trois dispositions, choisies par le vrai code de la section « Barre des tâches » des Réglages (aperçus, sélection, application immédiate)
+cat > /usr/local/lib/novara-vmtest/switch-style.py <<'PYEOF'
+import sys
+from PyQt5.QtWidgets import QApplication
+app = QApplication([])
+from novara import settings, taskbar_panel
+conf = settings.load()
+def bg(fn, cb, *a):                       # exécuteur synchrone : le même code que dans l'application, sans fil d'exécution
+    try:
+        r = fn(*a)
+    except Exception as e:
+        r = e
+    cb(r)
+p = taskbar_panel.TaskbarPanel(conf, bg)
+style = sys.argv[1]
+if len(sys.argv) > 2:
+    p.w["capsules"]["arrange"].setCurrentIndex(["spread", "center"].index(sys.argv[2]))
+p.select(style)
+p.timer.stop()
+p.apply_now()
+v = p.value()
+print("SWITCHED style=%s layout=%s busy=%s status=%s" % (v["style"], v["layout"], p._busy, p.status.text()))
+sys.exit(0 if not p.status.text().startswith(("Error", "Erreur")) else 1)
+PYEOF
+cat > /usr/local/lib/novara-vmtest/show-panel.py <<'PYEOF'
+import sys
+from PyQt5.QtCore import QTimer
+from PyQt5.QtWidgets import QApplication
+app = QApplication([])
+from novara import settings, taskbar_panel, themes
+conf = settings.load()
+app.setStyleSheet(themes.stylesheet(conf["theme"], 100, conf["animations"]))
+p = taskbar_panel.TaskbarPanel(conf, lambda fn, cb, *a: None)
+p.schedule = lambda: None
+p.setWindowTitle("Novara - Barre des taches (test)")
+p.resize(760, 640)
+p.show()
+QTimer.singleShot(7000, lambda: p.select("single"))
+QTimer.singleShot(14000, lambda: p.select("bar"))
+QTimer.singleShot(21000, app.quit)
+app.exec_()
+PYEOF
+chmod 644 /usr/local/lib/novara-vmtest/switch-style.py /usr/local/lib/novara-vmtest/show-panel.py
+chk taskbar-panel-ui U env QT_QPA_PLATFORM=offscreen python3 -c "
+from PyQt5.QtWidgets import QApplication
+app = QApplication([])
+from novara import settings, taskbar_panel, ui
+conf = settings.load()
+p = taskbar_panel.TaskbarPanel(conf, lambda fn, cb, *a: None)
+assert list(p.cards) == ['capsules', 'single', 'bar'] and p.style == 'capsules'          # les capsules sont la disposition par défaut
+for s, c in p.cards.items():
+    im = c.preview_pixmap().toImage()
+    assert im.width() > 100 and any(im.pixelColor(x, y).alpha() > 0 for x in range(0, im.width(), 7) for y in range(0, im.height(), 7)), s
+    assert not c.toolTip() == ''
+before = p.value()['pinned']
+p.w['capsules']['height'].setValue(56)
+p.select('single'); assert p.value()['style'] == 'single' and p.value()['layout'] == 'single'
+p.select('bar'); assert p.value()['style'] == 'bar' and p.value()['layout'] == 'bar'
+p.select('capsules'); v = p.value()
+assert v['style'] == 'capsules' and v['height'] == 56 and v['pinned'] == before, v          # réglages propres à la disposition et épinglages conservés
+p.pos.setCurrentIndex(1); assert p.value()['position'] == 'top'
+s = ui.Settings(); assert hasattr(s, 'tbp') and s.collect()['taskbar']['style'] == 'capsules'
+print('panel ok')"
+switch_style() { U env QT_QPA_PLATFORM=offscreen python3 /usr/local/lib/novara-vmtest/switch-style.py "$@"; }
+# épinglage fait « par l'utilisateur » directement dans la barre (comme un clic droit > Épingler), à conserver à chaque changement de disposition
+EXTRA="$(U python3 -c "from novara import taskbar, settings; p = settings.load()['taskbar']['pinned']; print(next(a for a in taskbar.installed_apps() if a not in p))")"
+echo "NOTE application épinglée par l'utilisateur pour le test: $EXTRA"
+U qdbus org.kde.plasmashell /PlasmaShell evaluateScript "var ps = panels(); for (var i = 0; i < ps.length; i++) { var ws = ps[i].widgets(); for (var j = 0; j < ws.length; j++) { if (ws[j].type == 'org.kde.plasma.icontasks') { ws[j].currentConfigGroup = ['General']; ws[j].writeConfig('launchers', String(ws[j].readConfig('launchers')) + ',applications:$EXTRA'); ws[j].reloadConfig(); } } }" >/dev/null 2>&1
 sleep 25
+pins_have_extra() { U python3 -c "
+from novara import taskbar
+t = open('/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc').read()
+assert '$EXTRA' in (taskbar.pinned_from_appletsrc(t) or [])"; }
+export -f switch_style pins_have_extra
+chk taskbar-user-pin-visible-in-plasma pins_have_extra
+for combo in single:1:single bar:1:bar capsules:4:center-grp capsules:4:capsules-spread; do
+  IFS=: read -r st nexp tag <<< "$combo"
+  case "$tag" in center-grp) arr=center ;; capsules-spread) arr=spread ;; *) arr="" ;; esac
+  chk "switch-$tag" switch_style $st $arr
+  sleep 28
+  chk "switch-$tag-style-saved" U python3 -c "from novara import settings; assert settings.load()['taskbar']['style'] == '$st'"
+  chk "switch-$tag-pinned-kept" U python3 -c "
+from novara import settings, taskbar
+assert '$EXTRA' in settings.load()['taskbar']['pinned']
+t = open('/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc').read()
+assert '$EXTRA' in (taskbar.pinned_from_appletsrc(t) or [])"
+  lab="layout-$tag"; [ "$st" = bar ] && lab=layout-bar
+  capsule_check "$lab" "$nexp"
+  if [ "$tag" = center-grp ]; then
+    chk layout-center-grouped python3 -c "
+import json, re
+d = json.loads(re.search(r'MEASURE-CAPSULES (.*)', open('/tmp/capsules-$lab.txt').read()).group(1))
+assert d['left_gap'] >= 100 and abs(d['left_gap'] - d['right_gap']) <= 6, d"
+  fi
+  shot "layout-$tag-fond-reel" 3
+done
+# aperçu de la section Réglages > Barre des tâches (fenêtre réelle) : disposition par défaut, puis sélection de « une barre », puis « barre droite »
+U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/show-panel.py >/tmp/showpanel.log 2>&1 &
+sleep 5
+shot "reglages-barre-1-capsules" 3
+sleep 7
+shot "reglages-barre-2-une-barre" 3
+sleep 7
+shot "reglages-barre-3-barre-droite" 3
+sleep 6
 chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
 # écran de verrouillage : verrouillage réel de la session puis capture
 echo "NOTE lockrc: $(U kreadconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image) | $(ls -l /usr/share/wallpapers/Novara/contents/images/1920x1080.png 2>&1)"

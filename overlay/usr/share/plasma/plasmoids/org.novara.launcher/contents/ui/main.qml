@@ -69,8 +69,8 @@ Item {
         anchors.margins: Math.round(PlasmaCore.Units.smallSpacing)
         radius: root.lbl.length > 0 ? height / 2 : PlasmaCore.Units.smallSpacing * 2.5
         border.width: root.lbl.length > 0 ? 1 : 0
-        border.color: Qt.rgba(1, 1, 1, 0.12)
-        color: Qt.rgba(1, 1, 1, mouse.pressed ? 0.22 : (mouse.containsMouse ? 0.15 : (root.lbl.length > 0 ? 0.08 : 0.0)))
+        border.color: Qt.rgba(1, 1, 1, root.lbl.length > 0 ? 0.26 : 0.12)
+        color: Qt.rgba(1, 1, 1, mouse.pressed ? 0.22 : (mouse.containsMouse ? 0.15 : (root.lbl.length > 0 ? 0.15 : 0.0)))
         Behavior on color { ColorAnimation { duration: 110 } }
         scale: mouse.pressed ? 0.92 : (mouse.containsMouse ? 1.04 : 1.0)
         Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -110,7 +110,8 @@ Item {
             PlasmaComponents.Label {
                 visible: root.lbl.length > 0
                 text: root.lbl
-                opacity: 0.8
+                opacity: 0.95
+                font.weight: Font.Medium
             }
         }
         MouseArea {

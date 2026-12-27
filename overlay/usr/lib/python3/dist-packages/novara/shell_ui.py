@@ -67,6 +67,12 @@ class GlassPopup(QWidget):
     QSlider::groove:horizontal { height: 6px; background: rgba(255,255,255,50); border-radius: 3px; }
     QSlider::sub-page:horizontal { background: #e0245e; border-radius: 3px; }
     QSlider::handle:horizontal { width: 16px; margin: -6px 0; border-radius: 8px; background: #fff; }
+    
+    QScrollBar:vertical { width: 6px; background: transparent; margin: 2px 0; border: none; }
+    QScrollBar::handle:vertical { background: rgba(255,255,255,55); border-radius: 3px; min-height: 28px; }
+    QScrollBar::handle:vertical:hover { background: rgba(255,255,255,110); }
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; border: none; background: none; }
+    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
     """
 
     def __init__(self, size: tuple[int, int]):

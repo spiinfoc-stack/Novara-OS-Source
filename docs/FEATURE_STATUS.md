@@ -109,3 +109,13 @@ Non vérifié : le son n'est pas audible dans la VM (on vérifie fichiers, lecte
 | Notification épurée (app · heure, trait de temps restant) | Écrit | Captures |
 | Anti-spam (plus de 5 notifications/10 s par application → historique seul, un résumé ; critique jamais limité ; désactivable dans Novara Security et Notifications) | Unitaire validé ; test guest ajouté | Tests unitaires + `notif-antispam-*` |
 | Tout testé sur matériel réel | **Non** | — |
+
+## Trois dispositions de barre au choix (28/12)
+
+| Élément | État | Vérification |
+|---|---|---|
+| Quatre capsules flottantes (défaut), une barre flottante, barre droite style ChromeOS | Implémentées | Mesure automatique sur fond uni (capsules, écarts, marges, coins, traits) en CI |
+| Section « Barre des tâches » des Réglages : cartes d'aperçu, sélection, application immédiate | Implémentée | Test hors écran (`taskbar-panel-ui`) + capture de la fenêtre réelle ; changement réel via le même code (`switch-*`) |
+| Réglages propres à chaque disposition (taille, arrangement, emplacements, libellé, date) | Implémentés, conservés au changement | Tests unitaires |
+| Applications épinglées conservées (y compris épinglées par clic droit) | Implémentées | Test guest `switch-*-pinned-kept` |
+| Teste sur matériel réel / petits écrans | **Non** | — |

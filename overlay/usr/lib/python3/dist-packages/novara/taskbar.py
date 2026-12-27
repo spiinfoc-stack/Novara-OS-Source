@@ -53,6 +53,26 @@ def panel_ids(appletsrc_text: str) -> list[int]:
     return ids
 
 
+def pinned_from_appletsrc(text: str) -> list[str] | None:
+    """Applications épinglées dans le gestionnaire de tâches de Plasma (clic droit « Épingler »), dans l'ordre affiché.
+    None si aucun gestionnaire de tâches n'est trouvé (rien n'est alors modifié)."""
+    kinds: dict[str, str] = {}
+    found: list[str] | None = None
+    sec = ""
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            sec = line
+            continue
+        if line.startswith("plugin=") and re.match(r"^\[Containments\]\[\d+\]\[Applets\]\[\d+\]$", sec):
+            kinds[sec] = line[7:]
+        m = re.match(r"^(\[Containments\]\[\d+\]\[Applets\]\[\d+\])\[Configuration\]\[General\]$", sec)
+        if m and line.startswith("launchers="):
+            if kinds.get(m.group(1)) == "org.kde.plasma.icontasks" or m.group(1) not in kinds:
+                found = [x.split(":", 1)[1] for x in line[10:].split(",") if x.startswith("applications:") and x.endswith(".desktop")]
+    return found
+
+
 def floating_commands(ids: list[int]) -> list[list[str]]:
     """Commandes kwriteconfig5 activant le mode flottant natif de Plasma 5.27 (plasmashellrc, [PlasmaViews][Panel <id>] floating=1)."""
     return [["kwriteconfig5", "--file", "plasmashellrc", "--group", "PlasmaViews", "--group", f"Panel {i}", "--key", "floating", "1"] for i in ids]
@@ -84,7 +104,21 @@ def enable_floating(expected: int = 4, appletsrc: str | None = None, wait_s: flo
 def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Result:
     """Applique la disposition à plasmashell en cours d'exécution (qdbus evaluateScript)."""
     from .controls import resolve
-    tb = tb or settings.load()["taskbar"]
+    tb = dict(tb or settings.load()["taskbar"])
+    # conserve les applications épinglées/désépinglées directement dans la barre (clic droit) : elles ne sont jamais perdues au changement de disposition
+    try:
+        live = pinned_from_appletsrc(open(os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc"), encoding="utf-8").read())
+    except OSError:
+        live = None
+    if live is not None:
+        live = live + [p for p in tb.get("pinned", []) if p not in live and not desktop_exists(p)]   # garde les épinglages d'applications non installées
+        tb["pinned"] = live
+        try:
+            conf = settings.load()
+            conf["taskbar"]["pinned"] = live
+            settings.save(conf)
+        except OSError:
+            pass
     try:
         script = render(open(template_path, encoding="utf-8").read(), tb, apps_dir="/usr/share/applications")
     except OSError as exc:

@@ -1308,3 +1308,21 @@ msgstr "Une seule barre flottante"
 
 msgid "Straight bar (ChromeOS style)"
 msgstr "Barre droite (style ChromeOS)"
+
+msgid "A classic full-width bar attached to the screen edge."
+msgstr "Une barre classique pleine largeur, collée au bord de l'écran."
+
+msgid "Choose the look of the taskbar. Your choice applies immediately; your applications and settings are kept."
+msgstr "Choisissez l'apparence de la barre des tâches. Votre choix s'applique immédiatement ; vos applications et réglages sont conservés."
+
+msgid "Everything in a single rounded bar that floats above the screen edge."
+msgstr "Tout dans une seule barre arrondie qui flotte au-dessus du bord de l'écran."
+
+msgid "Four floating capsules"
+msgstr "Quatre capsules flottantes"
+
+msgid "Taskbar updated."
+msgstr "Barre des tâches mise à jour."
+
+msgid "The Novara design: Start, applications, system and information in four separate capsules."
+msgstr "Le design Novara : Démarrer, applications, système et informations dans quatre capsules séparées."

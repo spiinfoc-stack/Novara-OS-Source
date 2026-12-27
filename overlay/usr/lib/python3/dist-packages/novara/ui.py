@@ -24,6 +24,7 @@ from . import (vicons, accounts_core, ota_core, admin_core, debug_core, hwdetect
                admin_core, controls, files_core, monitor_core, notify_core, recovery_core, security_core, settings,
                store_core, sysinfo, themes, updater_core, users_core, __version__)
 from .i18n import _, set_language
+from .taskbar_panel import TaskbarPanel
 
 THEME_LABELS = {
     "burgundy": "Burgundy", "red": "Red", "orange": "Orange", "purple": "Purple", "blue": "Blue",
@@ -406,58 +407,8 @@ class Settings(Base):
         gf.addRow(_("Language of Novara applications"), self.lang)
         tabs.addTab(lang, _("Language"))
 
-        bar = QWidget()
-        bf = QFormLayout(bar)
-        tb = self.conf["taskbar"]
-        self.tb_layout = QComboBox()
-        self.tb_layout.addItem(_("Spread across the width"), "spread")
-        self.tb_layout.addItem(_("Grouped in the centre"), "center")
-        self.tb_layout.addItem(_("One floating bar"), "single")
-        self.tb_layout.addItem(_("Straight bar (ChromeOS style)"), "bar")
-        self.tb_layout.setCurrentIndex(settings.TASKBAR_LAYOUT.index(tb["layout"]))
-        self.tb_pos = QComboBox()
-        self.tb_pos.addItem(_("Bottom"), "bottom")
-        self.tb_pos.addItem(_("Top"), "top")
-        self.tb_pos.setCurrentIndex(settings.TASKBAR_POSITION.index(tb["position"]))
-        self.tb_slots = QSpinBox()
-        self.tb_slots.setRange(3, 14)
-        self.tb_slots.setValue(tb["slots"])
-        self.tb_search = QCheckBox(_("Show the Search label"))
-        self.tb_search.setChecked(tb["search_label"])
-        self.tb_date = QCheckBox(_("Show the date next to the time"))
-        self.tb_date.setChecked(tb["show_date"])
-        self.tb_hide = QCheckBox(_("Hide automatically"))
-        self.tb_hide.setChecked(tb["hiding"] == "autohide")
-        self.tb_height = QSlider(Qt.Horizontal)
-        self.tb_height.setRange(40, 64)
-        self.tb_height.setValue(tb["height"])
-        self.tb_opacity = QComboBox()
-        for key, label in (("adaptive", "Adaptive"), ("translucent", "Translucent"), ("opaque", "Opaque")):
-            self.tb_opacity.addItem(_(label), key)
-        self.tb_opacity.setCurrentIndex(settings.TASKBAR_OPACITY.index(tb["opacity"]))
-        self.tint = QCheckBox(_("Liquid Glass theme: adapt colours to the wallpaper"))
-        self.tint.setChecked(self.conf["adaptive_tint"])
-        self.pinned = QListWidget()
-        for d in tb["pinned"]:
-            self.pinned.addItem(d)
-        pin_row = QHBoxLayout()
-        pin_add, pin_del = QPushButton(_("Pin an application…")), QPushButton(_("Unpin"))
-        pin_row.addWidget(pin_add)
-        pin_row.addWidget(pin_del)
-        pin_add.clicked.connect(self.pin_app)
-        pin_del.clicked.connect(lambda: self.pinned.takeItem(self.pinned.currentRow()))
-        bf.addRow(_("Capsule layout"), self.tb_layout)
-        bf.addRow(_("Position"), self.tb_pos)
-        bf.addRow(_("Application slots"), self.tb_slots)
-        bf.addRow(self.tb_search)
-        bf.addRow(self.tb_date)
-        bf.addRow(self.tb_hide)
-        bf.addRow(_("Size"), self.tb_height)
-        bf.addRow(_("Transparency"), self.tb_opacity)
-        bf.addRow(self.tint)
-        bf.addRow(_("Pinned applications"), self.pinned)
-        bf.addRow(pin_row)
-        tabs.addTab(bar, _("Taskbar"))
+        self.tbp = TaskbarPanel(self.conf, self.background)
+        tabs.addTab(self.tbp, _("Taskbar"))
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
@@ -478,22 +429,12 @@ class Settings(Base):
         i = settings.PROFILES.index(rec["profile"])
         self.profile.setCurrentIndex(i)
 
-    def pin_app(self):
-        apps = [a for a in taskbar.installed_apps() if a not in [self.pinned.item(i).text() for i in range(self.pinned.count())]]
-        item, ok = QInputDialog.getItem(self, "Novara", _("Application to pin:"), apps, 0, False)
-        if ok and item:
-            self.pinned.addItem(item)
-
     def collect(self) -> dict:
         out = dict(self.conf)      # conserve les réglages que cette page ne modifie pas (son des notifications, anti-spam, canal de mises à jour…)
         out.update({"theme": self.theme.currentData(), "transparency": self.transp.value(), "animations": self.anim.isChecked(),
                     "blur": self.blur.isChecked(), "profile": self.profile.currentData(), "language": self.lang.currentData(),
-                    "auto_profile": self.auto_profile.isChecked(), "adaptive_tint": self.tint.isChecked(),
-                    "taskbar": {"align": self.conf["taskbar"]["align"], "hiding": "autohide" if self.tb_hide.isChecked() else "none",
-                                "height": self.tb_height.value(), "opacity": self.tb_opacity.currentData(),
-                                "layout": self.tb_layout.currentData(), "position": self.tb_pos.currentData(), "slots": self.tb_slots.value(),
-                                "search_label": self.tb_search.isChecked(), "show_date": self.tb_date.isChecked(),
-                                "pinned": [self.pinned.item(i).text() for i in range(self.pinned.count())]}})
+                    "auto_profile": self.auto_profile.isChecked(), "adaptive_tint": self.tbp.tint.isChecked(),
+                    "taskbar": self.tbp.value()})
         return out
 
     def apply(self):

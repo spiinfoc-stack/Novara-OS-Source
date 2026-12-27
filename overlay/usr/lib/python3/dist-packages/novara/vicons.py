@@ -30,7 +30,7 @@ def _paint(kind: str, p: QPainter, s: float) -> None:
         path.lineTo(16, 10.5)
         p.drawPath(path)
     elif kind == "power":
-        p.drawArc(QRectF(4.5, 5, 15, 15), 120 * 16, -300 * 16)
+        p.drawArc(QRectF(4.5, 5, 15, 15), 120 * 16, 300 * 16)       # arc ouvert vers le haut (de 120° à 60°, sens antihoraire)
         p.drawLine(QPointF(12, 3), QPointF(12, 11))
     elif kind in ("volume", "mute"):
         sp = QPainterPath()

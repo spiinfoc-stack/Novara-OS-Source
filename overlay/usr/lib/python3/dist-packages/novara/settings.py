@@ -14,6 +14,8 @@ LEVEL_ALIASES = {"important": "warning"}   # ancien nom du niveau « avertisseme
 TASKBAR_ALIGN = ("center", "left")      # ancien réglage (une seule barre) : conservé pour la compatibilité
 TASKBAR_LAYOUT = ("spread", "center", "single", "bar")   # capsules réparties sur la largeur ou groupées au centre
 TASKBAR_POSITION = ("bottom", "top")
+TASKBAR_STYLES = ("capsules", "single", "bar")     # les trois dispositions : quatre capsules (défaut), une barre flottante, barre droite
+TASKBAR_ARRANGE = ("spread", "center")             # propre aux capsules
 TASKBAR_HIDING = ("none", "autohide")
 TASKBAR_OPACITY = ("adaptive", "translucent", "opaque")
 DEFAULT_PINNED = ("novara-files.desktop", "novara-store.desktop", "novara-terminal.desktop", "novara-settings.desktop", "novara-debug.desktop")
@@ -34,7 +36,12 @@ DEFAULTS: dict[str, Any] = {
     "adaptive_tint": True,    # teinte du bureau dérivée des couleurs dominantes du fond d'écran
     "notify_levels": {lv: True for lv in LEVELS},
     "taskbar": {"align": "center", "hiding": "none", "height": 48, "opacity": "adaptive", "pinned": list(DEFAULT_PINNED),
-                "layout": "spread", "position": "bottom", "slots": 8, "search_label": True, "show_date": True},
+                "layout": "spread", "position": "bottom", "slots": 8, "search_label": True, "show_date": True,
+                "style": "capsules",
+                # réglages propres à chaque disposition : changer de disposition ne les perd jamais
+                "styles": {"capsules": {"height": 48, "slots": 8, "arrange": "spread", "search_label": True, "show_date": True},
+                           "single": {"height": 48, "slots": 8, "arrange": "spread", "search_label": True, "show_date": True},
+                           "bar": {"height": 48, "slots": 8, "arrange": "spread", "search_label": True, "show_date": True}}},
 }
 
 
@@ -83,6 +90,8 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
         pin = tb.get("pinned")
         if isinstance(pin, list):
             out["taskbar"]["pinned"] = [p for p in pin if isinstance(p, str) and p.endswith(".desktop") and "/" not in p and len(p) < 120][:30]
+    if isinstance(tb, dict):
+        _validate_styles(tb, out["taskbar"])
     nl = data.get("notify_levels")
     if isinstance(nl, dict):
         for lv in LEVELS:
@@ -91,6 +100,43 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
         if isinstance(nl.get("important"), bool):          # ancien réglage
             out["notify_levels"]["warning"] = nl["important"]
     return out
+
+
+def _style_conf(src: Any, base: dict[str, Any]) -> dict[str, Any]:
+    o = dict(base)
+    if isinstance(src, dict):
+        h = src.get("height")
+        if isinstance(h, int) and not isinstance(h, bool):
+            o["height"] = max(40, min(64, h))
+        sl = src.get("slots")
+        if isinstance(sl, int) and not isinstance(sl, bool):
+            o["slots"] = max(3, min(14, sl))
+        if src.get("arrange") in TASKBAR_ARRANGE:
+            o["arrange"] = src["arrange"]
+        for k in ("search_label", "show_date"):
+            if isinstance(src.get(k), bool):
+                o[k] = src[k]
+    return o
+
+
+def _validate_styles(tb: dict[str, Any], out: dict[str, Any]) -> None:
+    """Disposition active + réglages de chaque disposition ; les clés « à plat » (layout, height, slots…) en sont dérivées
+    (c'est ce que lit le script de disposition). Les anciens fichiers (clés à plat seules) sont migrés."""
+    flat = {"height": out["height"], "slots": out["slots"], "search_label": out["search_label"], "show_date": out["show_date"],
+            "arrange": out["layout"] if out["layout"] in TASKBAR_ARRANGE else "spread"}
+    style = tb.get("style") if tb.get("style") in TASKBAR_STYLES else (out["layout"] if out["layout"] in ("single", "bar") else "capsules")
+    styles = out["styles"]
+    given = tb.get("styles") if isinstance(tb.get("styles"), dict) else None
+    for name in TASKBAR_STYLES:
+        base = styles[name]
+        if given is not None and isinstance(given.get(name), dict):
+            styles[name] = _style_conf(given[name], base)
+        elif given is None and name == style:
+            styles[name] = _style_conf(flat, base)       # migration : l'ancien réglage à plat devient celui de la disposition active
+    out["style"] = style
+    cur = styles[style]
+    out["height"], out["slots"], out["search_label"], out["show_date"] = cur["height"], cur["slots"], cur["search_label"], cur["show_date"]
+    out["layout"] = cur["arrange"] if style == "capsules" else style
 
 
 def load(p: str | None = None) -> dict[str, Any]:
