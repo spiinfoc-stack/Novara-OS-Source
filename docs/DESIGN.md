@@ -41,5 +41,6 @@ Carte de 360 px : pastille d'application et d'urgence à gauche, application + h
 
 ## Capsules flottantes : méthode retenue (27/12)
 Plasma 5.27 gère nativement les panneaux flottants : clé `floating=1` dans `plasmashellrc`, `[PlasmaViews][Panel <id>]`, écrite par `novara.taskbar.enable_floating()` après la création des quatre panneaux. Le thème `novara` fournit les éléments `floating-*` (capsule sans marge, coins de 24 px) et `floating-hint-*-margin` (10 px : espace entre la capsule et l'écran, ajouté par Plasma). La hauteur du panneau est celle de la capsule ; Plasma ajoute l'espace flottant autour.
+Les traits de bord (arcs, filets blancs) sont supprimés du thème : ils créaient des traits parasites aux jointures dans le rendu réel de Plasma (mesure : 270 pixels anormaux contre 38).
 Limites connues de Plasma 5.27 : pas d'ombre portée pour un panneau flottant ; le panneau se « dé-flotte » quand une fenêtre est maximisée.
 Contrôle automatique : `tests/vm/guest/novara-vmtest.sh` (`capsule_check`) affiche un fond uni, mesure les quatre capsules (écarts, marges gauche/droite/bas, coins) et compare à des seuils.
