@@ -98,7 +98,32 @@ def enable_floating(expected: int = 4, appletsrc: str | None = None, wait_s: flo
         run(cmd)
     if ids:
         tint._reload_shell()
+        time.sleep(3)
+        shell_ready(wait_s=90.0)      # rend la main seulement quand le shell est revenu (ou après 90 s)
     return ids
+
+
+def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
+    """Attend que plasmashell réponde sur D-Bus ; s'il n'existe plus (arrêt, plantage), le relance une fois, détaché."""
+    import subprocess, time
+    from .controls import resolve
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return True
+    started = False
+    end = time.time() + wait_s
+    while time.time() < end:
+        if run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell"])).ok:
+            return True
+        alive = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "plasmashell"], capture_output=True).returncode == 0
+        if not alive and start_if_missing and not started:
+            started = True
+            try:
+                log = open(os.path.expanduser("~/.cache/novara-plasmashell.log"), "ab")
+                subprocess.Popen(["plasmashell"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+            except OSError:
+                pass
+        time.sleep(1)
+    return False
 
 
 def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Result:
@@ -123,6 +148,7 @@ def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Resul
         script = render(open(template_path, encoding="utf-8").read(), tb, apps_dir="/usr/share/applications")
     except OSError as exc:
         return Result(False, 1, "", str(exc))
+    shell_ready()      # le shell peut être en cours de redémarrage (changement précédent) : on attend qu'il réponde
     res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
     if res.ok and tb.get("layout") != "bar" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         enable_floating(expected=1 if tb.get("layout") == "single" else 4)
