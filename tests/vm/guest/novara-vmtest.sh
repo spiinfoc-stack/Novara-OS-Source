@@ -625,6 +625,69 @@ shot "reglages-barre-2-une-barre" 3
 sleep 7
 shot "reglages-barre-3-barre-droite" 3
 sleep 6
+# --- robustesse : changements REPÉTÉS entre les trois dispositions, échec simulé avec restauration automatique, shell tué puis relancé
+echo "=====BARRE : CHANGEMENTS RÉPÉTÉS, RESTAURATION, RÉCUPÉRATION====="
+shell_up() { pgrep -u "$USER_NAME" -x plasmashell >/dev/null; }
+count_panels() { U qdbus org.kde.plasmashell /PlasmaShell evaluateScript "panels().length" 2>/dev/null; }
+export -f shell_up count_panels
+repeat_switches() {
+  local n=0 ok=1 step st arr want got
+  for step in single: bar: capsules:center bar: single: capsules:spread bar: capsules:center single: capsules:spread; do
+    n=$((n+1)); st="${step%%:*}"; arr="${step#*:}"
+    switch_style $st $arr >/tmp/rep-$n.log 2>&1 || { echo "échec changement $n ($step): $(tail -2 /tmp/rep-$n.log | tr '\n' ' ')"; ok=0; }
+    case "$st" in capsules) want=4 ;; *) want=1 ;; esac
+    shell_up || { echo "plasmashell absent après le changement $n ($step)"; ok=0; }
+    got="$(count_panels)"; [ "$got" = "$want" ] || { echo "changement $n ($step): $got panneau(x), $want attendu(s)"; ok=0; }
+    pins_have_extra || { echo "épinglage perdu au changement $n ($step)"; ok=0; }
+  done
+  [ $ok = 1 ]
+}
+export -f repeat_switches
+chk taskbar-repeated-switches-12 repeat_switches
+sleep 5
+shot "barre-apres-changements-repetes" 3
+# échec simulé : un modèle de disposition qui supprime les panneaux sans en créer -> le shell reste vivant mais vide -> restauration
+printf 'var old = panels(); for (var i = 0; i < old.length; i++) { old[i].remove(); }\n' > /tmp/empty-layout.js
+chmod 644 /tmp/empty-layout.js
+failing_layout() {
+  U python3 -c "
+from novara import settings, taskbar
+before = settings.load()['taskbar']['style']
+tb = settings.validate({'taskbar': dict(settings.load()['taskbar'], style='single' if before != 'single' else 'bar')})['taskbar']
+r = taskbar.apply(tb, '/tmp/empty-layout.js')
+print('avant=', before, 'ok=', r.ok, 'err=', r.error)
+assert not r.ok and 'restaur' in r.error, r
+after = settings.load()['taskbar']
+assert after['style'] == before, (before, after['style'])
+"
+}
+export -f failing_layout
+chk taskbar-failed-layout-reports-error-and-restores failing_layout
+chk taskbar-restored-shell-has-panels bash -c 'shell_up && [ "$(count_panels)" = 4 ]'
+chk taskbar-restored-pins-kept pins_have_extra
+chk taskbar-shell-journal-written grep -q 'ÉCHEC' "/home/$USER_NAME/.cache/novara-shell.log"
+# plasmashell tué en plein changement (marqueur « changement en cours » laissé) : le garde de session relance le shell et restaure
+U python3 -c "from novara import taskbar; taskbar._write_state(taskbar.PENDING, {'target': 'single'})"
+pkill -9 -u "$USER_NAME" -x plasmashell; sleep 3
+chk taskbar-shell-is-dead-before-guard bash -c '! shell_up'
+chk taskbar-guard-restarts-shell U /usr/bin/novara-shell-guard
+chk taskbar-guard-shell-back bash -c 'shell_up && [ "$(count_panels)" = 4 ]'
+chk taskbar-guard-cleared-pending test ! -e "/home/$USER_NAME/.config/novara/taskbar-pending.json"
+chk taskbar-guard-pins-kept pins_have_extra
+# changement demandé alors que plasmashell n'existe plus : apply() le relance lui-même
+pkill -9 -u "$USER_NAME" -x plasmashell; sleep 2
+chk taskbar-apply-with-dead-shell switch_style single
+chk taskbar-apply-with-dead-shell-panels bash -c 'shell_up && [ "$(count_panels)" = 1 ]'
+chk taskbar-apply-with-dead-shell-pins pins_have_extra
+shot "barre-apres-shell-tue-et-relance" 3
+cp -f "/home/$USER_NAME/.cache/novara-shell.log" /tmp/novara-shell.log 2>/dev/null
+echo "=====JOURNAL DU SHELL (novara-shell.log)====="; sed 's/^/SHELLLOG /' /tmp/novara-shell.log 2>/dev/null | tail -80
+echo "=====JOURNAL plasmashell relancé====="; sed 's/^/SHELLERR /' "/home/$USER_NAME/.cache/novara-plasmashell.log" 2>/dev/null | tail -30
+# retour à la disposition par défaut pour la suite (et pour le redémarrage réel)
+switch_style capsules spread >/dev/null 2>&1
+capsule_check "final-apres-robustesse" 4
+chk shell-guard-autostart-installed test -f /etc/xdg/autostart/novara-shell-guard.desktop
+chk shell-guard-executable test -x /usr/bin/novara-shell-guard
 chk launcher-plasmoid-installed test -f /usr/share/plasma/plasmoids/org.novara.launcher/contents/ui/main.qml
 # écran de verrouillage : verrouillage réel de la session puis capture
 echo "NOTE lockrc: $(U kreadconfig5 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image) | $(ls -l /usr/share/wallpapers/Novara/contents/images/1920x1080.png 2>&1)"

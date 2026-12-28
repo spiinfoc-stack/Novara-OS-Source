@@ -1,0 +1,6 @@
+#!/usr/bin/python3
+"""Garde du bureau : à chaque session, relance plasmashell s'il a disparu et termine/annule un changement de disposition interrompu."""
+import sys
+from novara import taskbar
+print("novara-shell-guard:", taskbar.recover_if_needed())
+sys.exit(0)

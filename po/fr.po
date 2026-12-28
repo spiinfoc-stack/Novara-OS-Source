@@ -1326,3 +1326,9 @@ msgstr "Barre des tâches mise à jour."
 
 msgid "The Novara design: Start, applications, system and information in four separate capsules."
 msgstr "Le design Novara : Démarrer, applications, système et informations dans quatre capsules séparées."
+
+msgid "Straight bar"
+msgstr "Barre droite"
+
+msgid "ChromeOS style: a classic full-width bar attached to the screen edge."
+msgstr "Style ChromeOS : une barre classique pleine largeur, collée au bord de l'écran."

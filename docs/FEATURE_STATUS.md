@@ -119,3 +119,10 @@ Non vérifié : le son n'est pas audible dans la VM (on vérifie fichiers, lecte
 | Réglages propres à chaque disposition (taille, arrangement, emplacements, libellé, date) | Implémentés, conservés au changement | Tests unitaires |
 | Applications épinglées conservées (y compris épinglées par clic droit) | Implémentées | Test guest `switch-*-pinned-kept` |
 | Teste sur matériel réel / petits écrans | **Non** | — |
+
+## 28/12 — Fiabilité du changement de disposition de la barre
+- `taskbar.apply()` vérifie le résultat (shell qui répond + nombre de panneaux attendu, stable) avant de le déclarer réussi.
+- Échec : restauration automatique de la dernière disposition fonctionnelle (`taskbar-lastgood.json`), à défaut barre droite ; épinglages conservés ; la sélection des Réglages suit la disposition réellement affichée.
+- Plantage en cours de changement : marqueur `taskbar-pending.json` ; `novara-shell-guard` (démarrage de session) relance plasmashell s'il a disparu et termine la restauration.
+- Journal : `~/.cache/novara-shell.log` (changements, échecs, restaurations), `~/.cache/novara-plasmashell.log` (sortie d'un shell relancé).
+- Tests VM : 12 changements successifs, échec simulé, shell tué puis relancé (garde et apply). Non testé : matériel réel.

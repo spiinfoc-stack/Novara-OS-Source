@@ -6,7 +6,7 @@ from __future__ import annotations
 from PyQt5.QtCore import QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PyQt5.QtWidgets import (QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QListWidget, QPushButton,
-                             QSlider, QSpinBox, QStackedWidget, QVBoxLayout, QWidget)
+                             QSizePolicy, QSlider, QSpinBox, QStackedWidget, QVBoxLayout, QWidget)
 
 from . import settings, taskbar
 from .i18n import _
@@ -16,110 +16,195 @@ ACCENT = QColor("#c01445")
 
 
 def style_title(style: str) -> str:
-    return {"capsules": _("Four floating capsules"), "single": _("One floating bar"), "bar": _("Straight bar (ChromeOS style)")}[style]
+    return {"capsules": _("Four floating capsules"), "single": _("One floating bar"), "bar": _("Straight bar")}[style]
 
 
 def style_desc(style: str) -> str:
     return {"capsules": _("The Novara design: Start, applications, system and information in four separate capsules."),
             "single": _("Everything in a single rounded bar that floats above the screen edge."),
-            "bar": _("A classic full-width bar attached to the screen edge.")}[style]
+            "bar": _("ChromeOS style: a classic full-width bar attached to the screen edge.")}[style]
+
+
+# Proportions réelles de novara-layout.js (écran de référence 1366 x 768, capsule = largeur annoncée, espace flottant P = 10)
+REF_W, REF_H, REF_P = 1366.0, 768.0, 10.0
+REF_CAPS = (304.0, 8 * 54.0 + 40.0, 214.0, 226.0)       # Novara, Applications (8 emplacements), Système, Informations
 
 
 class LayoutCard(QWidget):
-    """Carte cliquable avec un aperçu dessiné de la disposition."""
+    """Carte cliquable : aperçu dessiné à l'échelle réelle de la disposition (logo, recherche, applications, plateau, horloge)."""
 
     clicked = pyqtSignal(str)
 
     def __init__(self, style: str):
         super().__init__()
-        self.style, self.selected, self.position, self.arrange = style, False, "bottom", "spread"
-        self.setFixedSize(212, 178)
+        self.style, self.selected, self.position, self.arrange, self.height_px = style, False, "bottom", "spread", 48
+        self.hover = False
+        self.setMinimumSize(210, 214)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setFixedHeight(214)
         self.setCursor(Qt.PointingHandCursor)
+        self.setMouseTracking(True)
         self.setToolTip(style_desc(style))
         self.setAccessibleName(style_title(style))
 
-    def set_state(self, selected: bool, position: str, arrange: str) -> None:
-        self.selected, self.position, self.arrange = selected, position, arrange
+    def set_state(self, selected: bool, position: str, arrange: str, height: int = 48) -> None:
+        self.selected, self.position, self.arrange, self.height_px = selected, position, arrange, height
+        self.update()
+
+    def enterEvent(self, _e):
+        self.hover = True
+        self.update()
+
+    def leaveEvent(self, _e):
+        self.hover = False
         self.update()
 
     def mouseReleaseEvent(self, e):
         if e.button() == Qt.LeftButton:
             self.clicked.emit(self.style)
 
+    def keyPressEvent(self, e):
+        if e.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space):
+            self.clicked.emit(self.style)
+
+    def _capsule(self, p: QPainter, r: QRectF, kind: str, s: float) -> None:
+        """Contenu d'une capsule à l'échelle s : logo (anneau + point), pastille de recherche, icônes d'applications, plateau, horloge."""
+        ink, accent = QColor(255, 255, 255, 215), QColor("#e0245e")
+        cy, u = r.center().y(), max(2.0, r.height() * 0.46)
+        x = r.left() + r.height() * 0.45
+        p.setBrush(Qt.NoBrush)
+        if kind == "novara":
+            p.setPen(QPen(accent, max(1.0, u * 0.17)))
+            p.drawEllipse(QRectF(x, cy - u / 2, u, u))
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#ff8a3d"))
+            p.drawEllipse(QRectF(x + u * 0.72, cy - u * 0.62, u * 0.26, u * 0.26))
+            pill = QRectF(x + u * 1.6, cy - u * 0.5, r.right() - x - u * 2.1, u)
+            if pill.width() > u * 2:
+                p.setBrush(QColor(255, 255, 255, 40))
+                p.drawRoundedRect(pill, u / 2, u / 2)
+                p.setBrush(QColor(255, 255, 255, 120))
+                p.drawRoundedRect(QRectF(pill.left() + u * 0.4, cy - u * 0.09, pill.width() * 0.45, u * 0.18), u * 0.09, u * 0.09)
+        elif kind == "apps":
+            cols = [QColor("#e0245e"), QColor("#ff8a3d"), QColor("#8e44ad"), QColor("#d9a0c0"), QColor("#c01445"), QColor("#a05fd0")]
+            n = max(1, int((r.width() - u) // (u * 1.45)))
+            p.setPen(Qt.NoPen)
+            for i in range(min(n, 8)):
+                p.setBrush(cols[i % len(cols)])
+                p.drawRoundedRect(QRectF(r.center().x() - min(n, 8) * u * 1.45 / 2 + i * u * 1.45 + u * 0.2, cy - u / 2, u, u), u * 0.28, u * 0.28)
+                if i == 0:
+                    p.setBrush(accent)
+                    p.drawRoundedRect(QRectF(r.center().x() - min(n, 8) * u * 1.45 / 2 + u * 0.2 + u * 0.3, cy + u * 0.62, u * 0.4, max(1.0, u * 0.12)), 1, 1)
+        elif kind == "system":
+            p.setPen(Qt.NoPen)
+            p.setBrush(ink)
+            for i in range(4):
+                p.drawEllipse(QRectF(x + i * u * 1.5, cy - u * 0.28, u * 0.56, u * 0.56))
+            p.setPen(QPen(ink, max(1.0, u * 0.12)))
+            p.setBrush(Qt.NoBrush)
+            p.drawRoundedRect(QRectF(r.right() - r.height() * 0.45 - u * 1.2, cy - u * 0.28, u * 1.0, u * 0.56), 1, 1)
+        else:
+            p.setPen(Qt.NoPen)
+            p.setBrush(ink)
+            p.drawRoundedRect(QRectF(r.right() - r.height() * 0.45 - u * 3.2, cy - u * 0.42, u * 2.5, max(1.2, u * 0.22)), 1, 1)
+            p.setBrush(QColor(255, 255, 255, 140))
+            p.drawRoundedRect(QRectF(r.right() - r.height() * 0.45 - u * 3.2, cy + u * 0.1, u * 2.5, max(1.2, u * 0.16)), 1, 1)
+            p.setBrush(QColor("white"))
+            p.drawEllipse(QRectF(x, cy - u * 0.12, u * 0.6, u * 0.6))
+            p.setBrush(accent)
+            p.drawEllipse(QRectF(x + u * 0.95, cy - u * 0.28, u * 0.76, u * 0.76))
+
     def draw_preview(self, p: QPainter, r: QRectF) -> None:
         clip = QPainterPath()
-        clip.addRoundedRect(r, 10, 10)
+        clip.addRoundedRect(r, 12, 12)
         p.save()
         p.setClipPath(clip)
         g = QLinearGradient(r.topLeft(), r.bottomRight())
-        g.setColorAt(0, QColor("#6a1636"))
-        g.setColorAt(1, QColor("#2a1042"))
+        g.setColorAt(0, QColor("#7a1a3e"))
+        g.setColorAt(0.55, QColor("#3b1250"))
+        g.setColorAt(1, QColor("#1c0a2e"))
         p.fillRect(r, g)
-        bar, ink, h, gap = QColor(30, 10, 28, 235), QColor(255, 255, 255, 170), 14.0, 8.0
-        y = r.bottom() - h - gap if self.position == "bottom" else r.top() + gap
+        s = r.width() / REF_W
+        h = max(7.0, self.height_px * s)                      # hauteur de capsule à l'échelle réelle
+        pad = REF_P * s
+        bar, rim = QColor(26, 8, 24, 232), QColor(255, 255, 255, 38)
+        y = r.bottom() - h - pad if self.position == "bottom" else r.top() + pad
         p.setPen(Qt.NoPen)
 
-        def shape(x, w, rounded=True):
+        def block(x, w, kind, rounded=True):
+            rect = QRectF(x, y, w, h)
             p.setBrush(bar)
-            p.drawRoundedRect(QRectF(x, y, w, h), h / 2 if rounded else 0, h / 2 if rounded else 0)
-            n = max(1, int((w - 12) // 12))
-            p.setBrush(ink)
-            for i in range(min(n, 5)):
-                p.drawEllipse(QRectF(x + 8 + i * 12, y + h / 2 - 2.5, 5, 5))
+            p.setPen(QPen(rim, 0.8))
+            p.drawRoundedRect(rect, h / 2 if rounded else 0, h / 2 if rounded else 0)
+            p.setPen(Qt.NoPen)
+            self._capsule(p, rect, kind, s)
 
-        L, R_ = r.left() + gap, r.right() - gap
         if self.style == "capsules":
-            ws = [44, 58, 30, 36]
+            ws = [w * s for w in REF_CAPS]
+            gap = 2 * pad
             if self.arrange == "center":
-                total = sum(ws) + 3 * 5
-                x = r.center().x() - total / 2
-                for w in ws:
-                    shape(x, w)
-                    x += w + 5
+                x = r.center().x() - (sum(ws) + 3 * gap) / 2
+                for w, k in zip(ws, ("novara", "apps", "system", "info")):
+                    block(x, w, k)
+                    x += w + gap
             else:
-                shape(L, ws[0])
-                shape(r.center().x() - ws[1] / 2, ws[1])
-                shape(R_ - ws[3] - ws[2] - 5, ws[2])
-                shape(R_ - ws[3], ws[3])
+                block(r.left() + pad, ws[0], "novara")
+                block(r.right() - pad - ws[3], ws[3], "info")
+                block(r.right() - pad - ws[3] - gap - ws[2], ws[2], "system")
+                block(r.center().x() - ws[1] / 2, ws[1], "apps")
         elif self.style == "single":
-            shape(L + 6, r.width() - 2 * (gap + 6))
-        else:
-            yb = r.bottom() - h - 4 if self.position == "bottom" else r.top()
+            w = min(r.width() - 2 * pad, 1400 * s)
+            rect = QRectF(r.center().x() - w / 2, y, w, h)
             p.setBrush(bar)
-            p.drawRect(QRectF(r.left(), yb, r.width(), h + 4))
-            p.setBrush(ink)
-            for i in range(6):
-                p.drawEllipse(QRectF(r.left() + 12 + i * 12, yb + (h + 4) / 2 - 2.5, 5, 5))
+            p.setPen(QPen(rim, 0.8))
+            p.drawRoundedRect(rect, h / 2, h / 2)
+            p.setPen(Qt.NoPen)
+            k = w / 4.0
+            for i, kind in enumerate(("novara", "apps", "system", "info")):
+                self._capsule(p, QRectF(rect.left() + i * k * 0.0 + {"novara": 0, "apps": w * 0.26, "system": w * 0.62, "info": w * 0.8}[kind],
+                                        y, {"novara": w * 0.24, "apps": w * 0.34, "system": w * 0.17, "info": w * 0.2}[kind], h), kind, s)
+        else:
+            yb = r.bottom() - h - 0.5 if self.position == "bottom" else r.top()
+            rect = QRectF(r.left(), yb, r.width(), h + 0.5)
+            p.setBrush(bar)
+            p.drawRect(rect)
+            p.setPen(QPen(rim, 0.8))
+            edge = rect.top() if self.position == "bottom" else rect.bottom()
+            p.drawLine(QPointF(rect.left(), edge), QPointF(rect.right(), edge))
+            p.setPen(Qt.NoPen)
+            w = rect.width()
+            for kind, a, b in (("novara", 0.0, 0.24), ("apps", 0.26, 0.6), ("system", 0.62, 0.8), ("info", 0.8, 1.0)):
+                self._capsule(p, QRectF(rect.left() + w * a, yb, w * (b - a), h), kind, s)
         p.restore()
 
     def paintEvent(self, _e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        card = QRectF(1, 1, self.width() - 2, self.height() - 2)
-        p.setBrush(QColor(255, 255, 255, 14 if not self.selected else 26))
-        p.setPen(QPen(ACCENT if self.selected else QColor(255, 255, 255, 40), 2 if self.selected else 1))
-        p.drawRoundedRect(card, 16, 16)
-        self.draw_preview(p, QRectF(10, 10, self.width() - 20, 104))
-        p.setPen(QColor("#f6e9f0"))
+        card = QRectF(1.5, 1.5, self.width() - 3, self.height() - 3)
+        p.setBrush(QColor(255, 255, 255, 30 if self.selected else (22 if self.hover else 13)))
+        p.setPen(QPen(ACCENT if self.selected else QColor(255, 255, 255, 60 if self.hover else 36), 2 if self.selected else 1))
+        p.drawRoundedRect(card, 18, 18)
+        self.draw_preview(p, QRectF(10, 10, self.width() - 20, 112))
         f = p.font()
         f.setBold(True)
         p.setFont(f)
-        p.drawText(QRectF(12, 120, self.width() - 40, 20), Qt.AlignLeft | Qt.AlignVCenter, style_title(self.style))
+        p.setPen(QColor("#f6e9f0"))
+        p.drawText(QRectF(14, 130, self.width() - 52, 22), Qt.AlignLeft | Qt.AlignVCenter, style_title(self.style))
         f.setBold(False)
         f.setPointSizeF(max(7.5, f.pointSizeF() - 1.5))
         p.setFont(f)
-        p.setPen(QColor(255, 255, 255, 150))
-        p.drawText(QRectF(12, 141, self.width() - 24, 34), Qt.AlignLeft | Qt.TextWordWrap, style_desc(self.style))
+        p.setPen(QColor(255, 255, 255, 160))
+        p.drawText(QRectF(14, 154, self.width() - 28, 54), Qt.AlignLeft | Qt.AlignTop | Qt.TextWordWrap, style_desc(self.style))
         if self.selected:                                     # pastille de sélection (dessinée, sans emoji)
-            c = QRectF(self.width() - 30, 118, 18, 18)
+            c = QRectF(self.width() - 36, 130, 22, 22)
             p.setPen(Qt.NoPen)
             p.setBrush(ACCENT)
             p.drawEllipse(c)
-            pen = QPen(QColor("white"), 2)
+            pen = QPen(QColor("white"), 2.2)
             pen.setCapStyle(Qt.RoundCap)
             pen.setJoinStyle(Qt.RoundJoin)
             p.setPen(pen)
-            p.drawPolyline(*[QPointF(c.left() + a, c.top() + b) for a, b in ((4.5, 9.5), (8, 13), (13.5, 5.5))])
+            p.drawPolyline(*[QPointF(c.left() + a, c.top() + b) for a, b in ((5.5, 11.5), (9.5, 15.5), (16.5, 6.5))])
 
     def preview_pixmap(self) -> QPixmap:
         pm = QPixmap(self.size())
@@ -158,7 +243,7 @@ class TaskbarPanel(QWidget):
             c.clicked.connect(self.select)
             self.cards[s] = c
             row.addWidget(c)
-        row.addStretch(1)
+        row.setSpacing(12)
         root.addLayout(row)
 
         # --- réglages propres à chaque disposition
@@ -247,7 +332,7 @@ class TaskbarPanel(QWidget):
         pos = self.pos.currentData()
         arr = self.w["capsules"]["arrange"].currentData()
         for s, c in self.cards.items():
-            c.set_state(s == self.style, pos, arr)
+            c.set_state(s == self.style, pos, arr, self.w[s]["height"].value())
         self.stack.setCurrentIndex(STYLES.index(self.style))
 
     def select(self, style: str) -> None:
@@ -255,6 +340,19 @@ class TaskbarPanel(QWidget):
             self.style = style
             self.refresh_cards()
             self.schedule()
+
+    def sync_from_settings(self) -> None:
+        """Après un échec suivi d'une restauration : la sélection suit la disposition réellement en place (sans relancer d'application)."""
+        try:
+            tb = settings.load()["taskbar"]
+        except OSError:
+            return
+        self._pending = False
+        self.timer.stop()
+        self.conf = settings.load()
+        if tb["style"] in STYLES:
+            self.style = tb["style"]
+            self.refresh_cards()
 
     def changed(self, *_a) -> None:
         self.refresh_cards()
@@ -316,6 +414,7 @@ class TaskbarPanel(QWidget):
         if isinstance(res, Exception) or not getattr(res, "ok", False):
             err = res if isinstance(res, Exception) else getattr(res, "error", "")
             self.status.setText(_("Error: {err}").format(err=err))
+            self.sync_from_settings()          # la disposition réellement affichée (restaurée) redevient la sélection
         else:
             self.status.setText(_("Taskbar updated."))
         self.applied.emit(res)

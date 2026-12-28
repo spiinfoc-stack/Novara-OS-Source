@@ -609,6 +609,76 @@ class Phase3Tests(unittest.TestCase):
         self.assertEqual(bad["style"], "capsules")
         self.assertEqual(bad["styles"]["bar"]["height"], 64)
 
+    def _fake_shell(self, d, fail_layouts=()):
+        """Shell simulé : evaluateScript « crée » le nombre de panneaux du layout, sauf pour les layouts qui échouent."""
+        from unittest import mock
+        st = {"panels": 4, "calls": []}
+        tpl = os.path.join(d, "layout.js")
+        open(tpl, "w").write("// @LAYOUT@ @HEIGHT@ @LOCATION@ @HIDING@ @SLOTS@ @SEARCH@ @DATE@ @OPACITY@ @LAUNCHERS@ @ALIGN@")
+
+        def fake_apply_raw(tb, template_path):
+            st["calls"].append(tb["layout"])
+            if tb["layout"] in fail_layouts:
+                st["panels"] = 0
+                return runner.Result(True, 0, "", "")
+            st["panels"] = taskbar.expected_panels(tb)
+            return runner.Result(True, 0, "", "")
+        patches = [mock.patch.object(taskbar, "STATE_DIR", d), mock.patch.object(taskbar, "LOG", os.path.join(d, "shell.log")),
+                   mock.patch.object(taskbar, "_apply_raw", fake_apply_raw),
+                   mock.patch.object(taskbar, "verified", lambda tb: st["panels"] == taskbar.expected_panels(tb)),
+                   mock.patch.object(taskbar, "shell_ready", lambda *a, **k: True),
+                   mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": d})]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        return st, tpl
+
+    def test_taskbar_apply_verifies_and_remembers_last_good(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, tpl = self._fake_shell(d)
+            tb = settings.load()["taskbar"]
+            for style in ("single", "bar", "capsules", "bar", "single", "capsules"):          # changements répétés
+                tb = settings.validate({"taskbar": dict(tb, style=style)})["taskbar"]
+                self.assertTrue(taskbar.apply(tb, tpl).ok, style)
+                self.assertEqual(taskbar._read_state(taskbar.LASTGOOD)["style"], style)
+                self.assertIsNone(taskbar._read_state(taskbar.PENDING))
+
+    def test_taskbar_failed_layout_restores_last_good_and_keeps_pins(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, tpl = self._fake_shell(d, fail_layouts=("single",))
+            tb = settings.load()["taskbar"]
+            tb["pinned"] = list(tb["pinned"]) + ["extra-test.desktop"]
+            self.assertTrue(taskbar.apply(settings.validate({"taskbar": dict(tb, style="capsules")})["taskbar"], tpl).ok)
+            res = taskbar.apply(settings.validate({"taskbar": dict(tb, style="single")})["taskbar"], tpl)
+            self.assertFalse(res.ok)
+            self.assertIn("restaurée", res.error)
+            self.assertEqual(st["panels"], 4)                                   # la disposition précédente est de retour
+            conf = settings.load()["taskbar"]
+            self.assertEqual(conf["style"], "capsules")                         # les réglages reflètent la disposition réellement affichée
+            self.assertIn("extra-test.desktop", conf["pinned"])                 # épinglages conservés
+            self.assertIsNone(taskbar._read_state(taskbar.PENDING))
+            self.assertIn("ÉCHEC", open(taskbar.LOG).read())
+
+    def test_taskbar_failure_without_history_falls_back_to_straight_bar(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, tpl = self._fake_shell(d, fail_layouts=("single", "spread", "center"))
+            tb = settings.validate({"taskbar": dict(settings.load()["taskbar"], style="single")})["taskbar"]
+            res = taskbar.apply(tb, tpl)
+            self.assertFalse(res.ok)
+            self.assertEqual(settings.load()["taskbar"]["style"], "bar")
+            self.assertEqual(st["panels"], 1)
+
+    def test_taskbar_recover_if_needed_finishes_interrupted_change(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, tpl = self._fake_shell(d)
+            good = settings.validate({"taskbar": dict(settings.load()["taskbar"], style="bar")})["taskbar"]
+            taskbar._write_state(taskbar.LASTGOOD, good)
+            taskbar._write_state(taskbar.PENDING, {"target": "single"})           # plantage au milieu d'un changement
+            st["panels"] = 0
+            self.assertEqual(taskbar.recover_if_needed(), "restaure")
+            self.assertEqual(st["panels"], 1)
+            self.assertEqual(taskbar.recover_if_needed(), "ok")
+
     def test_taskbar_old_flat_settings_are_migrated(self):
         old = settings.validate({"taskbar": {"layout": "single", "height": 52, "slots": 6}})["taskbar"]
         self.assertEqual((old["style"], old["styles"]["single"]["height"], old["styles"]["capsules"]["height"]), ("single", 52, 48))

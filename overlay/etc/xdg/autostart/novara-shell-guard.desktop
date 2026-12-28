@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Novara - Garde du bureau
+Exec=/usr/bin/novara-shell-guard
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+X-KDE-autostart-after=panel
+NoDisplay=true

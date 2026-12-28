@@ -118,7 +118,7 @@ def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
         if not alive and start_if_missing and not started:
             started = True
             try:
-                log = open(os.path.expanduser("~/.cache/novara-plasmashell.log"), "ab")
+                log = open(os.path.expanduser("~/.cache/novara-plasmashell.log"), "ab")  # stderr du shell relancé
                 subprocess.Popen(["plasmashell"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
             except OSError:
                 pass
@@ -126,9 +126,132 @@ def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
     return False
 
 
-def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Result:
-    """Applique la disposition à plasmashell en cours d'exécution (qdbus evaluateScript)."""
+STATE_DIR = os.path.expanduser("~/.config/novara")
+LASTGOOD = "taskbar-lastgood.json"      # dernière disposition dont le résultat a été VÉRIFIÉ (nombre de panneaux présents dans plasmashell)
+PENDING = "taskbar-pending.json"        # présent pendant un changement : s'il reste après un plantage, la session suivante restaure
+LOG = os.path.join(os.path.expanduser("~/.cache"), "novara-shell.log")
+
+
+def _log(msg: str) -> None:
+    """Journal du shell et des changements de disposition (fourni dans les rapports)."""
+    import time
+    try:
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}\n")
+    except OSError:
+        pass
+
+
+def _state(name: str) -> str:
+    return os.path.join(STATE_DIR, name)
+
+
+def _write_state(name: str, data: dict) -> None:
+    try:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        tmp = _state(name) + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(tmp, _state(name))
+    except OSError:
+        pass
+
+
+def _read_state(name: str) -> dict | None:
+    try:
+        with open(_state(name), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _drop_state(name: str) -> None:
+    try:
+        os.remove(_state(name))
+    except OSError:
+        pass
+
+
+def expected_panels(tb: dict) -> int:
+    return 1 if tb.get("layout") in ("single", "bar") else 4
+
+
+def panel_count() -> int | None:
+    """Nombre de panneaux réellement présents dans plasmashell (None si le shell ne répond pas)."""
     from .controls import resolve
+    r = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "panels().length"]))
+    try:
+        return int(r.stdout.strip()) if r.ok else None
+    except ValueError:
+        return None
+
+
+def verified(tb: dict) -> bool:
+    """La disposition est bien en place : le shell répond ET le bon nombre de panneaux existe (stable sur deux lectures)."""
+    import time
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return True
+    want = expected_panels(tb)
+    if not shell_ready(wait_s=90.0):
+        return False
+    stable, end = 0, time.time() + 60       # le shell annonce parfois 0 panneau pendant son démarrage : on attend la valeur attendue, stable sur deux lectures
+    while time.time() < end:
+        stable = stable + 1 if panel_count() == want else 0
+        if stable >= 2:
+            return True
+        time.sleep(2)
+    return False
+
+
+def _apply_raw(tb: dict, template_path: str) -> Result:
+    from .controls import resolve
+    try:
+        script = render(open(template_path, encoding="utf-8").read(), tb, apps_dir="/usr/share/applications")
+    except OSError as exc:
+        return Result(False, 1, "", str(exc))
+    shell_ready()      # le shell peut être en cours de redémarrage (changement précédent) : on attend qu'il réponde
+    res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
+    if res.ok and tb.get("layout") != "bar" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        enable_floating(expected=expected_panels(tb))
+    return res
+
+
+def _restore(failed: str, template_path: str = LAYOUT_TEMPLATE) -> str:
+    """Remet la dernière disposition fonctionnelle (puis, à défaut, la barre droite, la plus simple). Les épinglages actuels sont conservés."""
+    conf = settings.load()
+    pins = list(conf["taskbar"].get("pinned", []))
+    cands = []
+    good = _read_state(LASTGOOD)
+    if good:
+        cands.append(("dernière disposition fonctionnelle", good))
+    fallback = dict(conf["taskbar"])
+    fallback["style"] = "bar"
+    cands.append(("barre droite de secours", fallback))
+    for label, tb in cands:
+        tb = dict(tb)
+        tb["pinned"] = pins
+        try:
+            tb = settings.validate({"taskbar": tb})["taskbar"]
+        except Exception:        # noqa: BLE001 - un état illisible ne doit pas empêcher la restauration suivante
+            continue
+        _log(f"restauration ({label}) après l'échec de {failed} : style={tb.get('style')} layout={tb.get('layout')}")
+        _apply_raw(tb, LAYOUT_TEMPLATE)
+        if verified(tb):
+            conf = settings.load()
+            conf["taskbar"] = tb
+            try:
+                settings.save(conf)
+            except OSError:
+                pass
+            _write_state(LASTGOOD, tb)
+            return label
+    return ""
+
+
+def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Result:
+    """Applique la disposition à plasmashell, VÉRIFIE le résultat et restaure automatiquement la dernière disposition fonctionnelle en cas d'échec."""
     tb = dict(tb or settings.load()["taskbar"])
     # conserve les applications épinglées/désépinglées directement dans la barre (clic droit) : elles ne sont jamais perdues au changement de disposition
     try:
@@ -138,21 +261,40 @@ def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Resul
     if live is not None:
         live = live + [p for p in tb.get("pinned", []) if p not in live and not desktop_exists(p)]   # garde les épinglages d'applications non installées
         tb["pinned"] = live
-        try:
-            conf = settings.load()
-            conf["taskbar"]["pinned"] = live
-            settings.save(conf)
-        except OSError:
-            pass
-    try:
-        script = render(open(template_path, encoding="utf-8").read(), tb, apps_dir="/usr/share/applications")
-    except OSError as exc:
-        return Result(False, 1, "", str(exc))
-    shell_ready()      # le shell peut être en cours de redémarrage (changement précédent) : on attend qu'il réponde
-    res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
-    if res.ok and tb.get("layout") != "bar" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-        enable_floating(expected=1 if tb.get("layout") == "single" else 4)
-    return res
+    try:       # les épinglages demandés sont enregistrés AVANT tout changement : une restauration ne les perd jamais
+        conf = settings.load()
+        conf["taskbar"]["pinned"] = list(tb.get("pinned", []))
+        settings.save(conf)
+    except OSError:
+        pass
+    _write_state(PENDING, {"target": tb.get("style"), "layout": tb.get("layout")})
+    _log(f"application : style={tb.get('style')} layout={tb.get('layout')}")
+    res = _apply_raw(tb, template_path)
+    if res.ok and verified(tb):
+        _write_state(LASTGOOD, tb)
+        _drop_state(PENDING)
+        _log("application vérifiée : " + str(expected_panels(tb)) + " panneau(x)")
+        return res
+    reason = res.error or "le nombre de panneaux attendu n'est pas atteint"
+    _log(f"ÉCHEC de la disposition {tb.get('style')} : {reason}")
+    back = _restore(str(tb.get("style")))
+    _drop_state(PENDING)
+    if back:
+        return Result(False, 3, "", f"{reason} — {back} restaurée")
+    return Result(False, 4, "", f"{reason} — restauration impossible")
+
+
+def recover_if_needed() -> str:
+    """Appelé à chaque ouverture de session : relance plasmashell s'il a disparu et termine un changement interrompu par un plantage."""
+    if not shell_ready(wait_s=60.0):
+        _log("plasmashell ne répond pas après 60 s")
+        return "shell-absent"
+    if _read_state(PENDING):
+        _log("changement de disposition interrompu détecté : restauration")
+        back = _restore("changement interrompu")
+        _drop_state(PENDING)
+        return "restaure" if back else "echec"
+    return "ok"
 
 
 def installed_apps(app_dir: str = "/usr/share/applications") -> list[str]:

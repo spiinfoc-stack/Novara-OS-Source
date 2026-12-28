@@ -169,7 +169,7 @@ jobs:
       - name: Install test in QEMU (full installation, reboot, first login)
         id: install
         if: (steps.build.outcome == 'success' || steps.build.outcome == 'skipped') && !contains(github.event.head_commit.message, '[boot-only]')
-        timeout-minutes: 80
+        timeout-minutes: 110
         run: |
           sudo rm -rf work
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf imagemagick >/dev/null
@@ -179,7 +179,7 @@ jobs:
       - name: Install test in QEMU (manual partitioning) (full installation, reboot, first login)
         id: install_manual
         if: (steps.build.outcome == 'success' || steps.build.outcome == 'skipped') && !contains(github.event.head_commit.message, '[boot-only]')
-        timeout-minutes: 80
+        timeout-minutes: 110
         run: |
           sudo rm -rf work
           sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf imagemagick >/dev/null
