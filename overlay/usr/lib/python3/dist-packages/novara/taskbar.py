@@ -103,25 +103,65 @@ def enable_floating(expected: int = 4, appletsrc: str | None = None, wait_s: flo
     return ids
 
 
+MAX_STARTS = 3          # relances automatiques tolérées ...
+START_WINDOW = 600      # ... par fenêtre de 10 minutes : au-delà on n'insiste pas (pas de boucle de redémarrage)
+
+
+def start_shell_once() -> str:
+    """Lance plasmashell SEULEMENT si aucun n'existe, sous verrou (le garde, apply() et tint._reload_shell ne peuvent pas en lancer deux).
+    Retourne « started », « running », « limit » (trop de relances récentes : problème persistant) ou « error »."""
+    import fcntl, subprocess, time
+    uid = str(os.getuid())
+    try:
+        os.makedirs(STATE_DIR, exist_ok=True)
+        lock = open(os.path.join(STATE_DIR, "shell.lock"), "w")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    except OSError:
+        return "error"
+    try:
+        if subprocess.run(["pgrep", "-u", uid, "-x", "plasmashell"], capture_output=True).returncode == 0:
+            return "running"
+        now = time.time()
+        hist = (_read_state("shell-starts.json") or {}).get("t", [])
+        hist = [t for t in hist if now - t < START_WINDOW]
+        if len(hist) >= MAX_STARTS:
+            _log(f"plasmashell absent mais {len(hist)} relances en {START_WINDOW // 60} min : abandon (problème persistant)")
+            return "limit"
+        _write_state("shell-starts.json", {"t": hist + [now]})
+        try:
+            shell_log = os.path.expanduser("~/.cache/novara-plasmashell.log")
+            os.makedirs(os.path.dirname(shell_log), exist_ok=True)
+            out = open(shell_log, "ab")      # sortie du shell relancé
+            subprocess.Popen(["plasmashell"], stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
+        except OSError as exc:
+            _log(f"relance de plasmashell impossible : {exc}")
+            return "error"
+        _log("plasmashell relancé")
+        time.sleep(2)                       # laisse le processus apparaître avant de libérer le verrou
+        return "started"
+    finally:
+        lock.close()
+
+
 def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
-    """Attend que plasmashell réponde sur D-Bus ; s'il n'existe plus (arrêt, plantage), le relance une fois, détaché."""
+    """Attend que plasmashell réponde sur D-Bus. S'il n'existe plus depuis plus de 8 s (hors redémarrage en cours), tente une relance contrôlée."""
     import subprocess, time
     from .controls import resolve
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         return True
-    started = False
-    end = time.time() + wait_s
+    end, gone_since = time.time() + wait_s, None
     while time.time() < end:
         if run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell"])).ok:
             return True
         alive = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "plasmashell"], capture_output=True).returncode == 0
-        if not alive and start_if_missing and not started:
-            started = True
-            try:
-                log = open(os.path.expanduser("~/.cache/novara-plasmashell.log"), "ab")  # stderr du shell relancé
-                subprocess.Popen(["plasmashell"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
-            except OSError:
-                pass
+        if alive:
+            gone_since = None
+        else:
+            gone_since = gone_since or time.time()
+            if start_if_missing and time.time() - gone_since > 8:       # un redémarrage voulu (_reload_shell) relance lui-même dans ce délai
+                if start_shell_once() == "limit":
+                    return False
+                gone_since = None
         time.sleep(1)
     return False
 

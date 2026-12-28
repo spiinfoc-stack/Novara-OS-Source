@@ -679,6 +679,30 @@ class Phase3Tests(unittest.TestCase):
             self.assertEqual(st["panels"], 1)
             self.assertEqual(taskbar.recover_if_needed(), "ok")
 
+    def test_start_shell_once_never_loops_and_never_doubles(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(taskbar, "STATE_DIR", d), mock.patch.object(taskbar, "LOG", os.path.join(d, "l.log")), \
+                mock.patch.dict(os.environ, {"HOME": d}):
+            launched = []
+            alive = {"v": False}
+
+            def fake_run(cmd, **k):
+                return subprocess.CompletedProcess(cmd, 0 if alive["v"] else 1, b"", b"")
+
+            def fake_popen(cmd, **k):
+                launched.append(cmd)
+                alive["v"] = True
+            with mock.patch("subprocess.run", fake_run), mock.patch("subprocess.Popen", fake_popen), mock.patch("time.sleep", lambda s: None):
+                self.assertEqual(taskbar.start_shell_once(), "started")
+                self.assertEqual(taskbar.start_shell_once(), "running")          # déjà vivant : jamais de second plasmashell
+                self.assertEqual(len(launched), 1)
+                for _i in range(5):                                              # le shell meurt à chaque fois : on s'arrête à MAX_STARTS
+                    alive["v"] = False
+                    taskbar.start_shell_once()
+                self.assertEqual(len(launched), taskbar.MAX_STARTS)
+                alive["v"] = False
+                self.assertEqual(taskbar.start_shell_once(), "limit")
+
     def test_taskbar_old_flat_settings_are_migrated(self):
         old = settings.validate({"taskbar": {"layout": "single", "height": 52, "slots": 6}})["taskbar"]
         self.assertEqual((old["style"], old["styles"]["single"]["height"], old["styles"]["capsules"]["height"]), ("single", 52, 48))

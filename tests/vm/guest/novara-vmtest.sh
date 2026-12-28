@@ -680,6 +680,29 @@ chk taskbar-apply-with-dead-shell switch_style single
 chk taskbar-apply-with-dead-shell-panels bash -c 'shell_up && [ "$(count_panels)" = 1 ]'
 chk taskbar-apply-with-dead-shell-pins pins_have_extra
 shot "barre-apres-shell-tue-et-relance" 3
+# --- garde : jamais deux plasmashell, jamais de boucle de relance
+nshell() { pgrep -u "$USER_NAME" -x plasmashell | wc -l; }
+export -f nshell
+pkill -9 -u "$USER_NAME" -x plasmashell; sleep 2
+rm -f "/home/$USER_NAME/.config/novara/shell-starts.json"
+for i in 1 2 3 4; do U /usr/bin/novara-shell-guard >/tmp/guard-par-$i.log 2>&1 & done
+wait
+sleep 8
+chk taskbar-guard-concurrent-one-shell bash -c '[ "$(nshell)" = 1 ] && [ "$(count_panels)" -ge 1 ]'
+U /usr/bin/novara-shell-guard >/dev/null 2>&1; sleep 3
+chk taskbar-guard-rerun-keeps-one-shell bash -c '[ "$(nshell)" = 1 ]'
+# problème persistant : 3 relances récentes déjà faites -> le garde n'insiste pas
+pkill -9 -u "$USER_NAME" -x plasmashell; sleep 2
+U python3 -c "
+import time, json
+from novara import taskbar
+now = time.time()
+taskbar._write_state('shell-starts.json', {'t': [now - 30, now - 20, now - 10]})"
+U timeout 120 /usr/bin/novara-shell-guard >/tmp/guard-limit.log 2>&1; echo "NOTE garde en problème persistant: $(cat /tmp/guard-limit.log)"
+chk taskbar-guard-no-restart-loop bash -c '[ "$(nshell)" = 0 ] && grep -q "abandon" "/home/$USER_NAME/.cache/novara-shell.log"'
+# on débloque : la relance redevient possible
+rm -f "/home/$USER_NAME/.config/novara/shell-starts.json"
+chk taskbar-guard-recovers-after-limit-cleared bash -c 'U /usr/bin/novara-shell-guard; sleep 5; [ "$(nshell)" = 1 ]'
 cp -f "/home/$USER_NAME/.cache/novara-shell.log" /tmp/novara-shell.log 2>/dev/null
 echo "=====JOURNAL DU SHELL (novara-shell.log)====="; sed 's/^/SHELLLOG /' /tmp/novara-shell.log 2>/dev/null | tail -80
 echo "=====JOURNAL plasmashell relancé====="; sed 's/^/SHELLERR /' "/home/$USER_NAME/.cache/novara-plasmashell.log" 2>/dev/null | tail -30
