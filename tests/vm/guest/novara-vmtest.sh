@@ -133,6 +133,7 @@ capsule_diag() {
   echo "DIAG plasmashell vivant: $(pgrep -u "$USER_NAME" -x plasmashell | tr '\n' ' ') | systemd: $(U systemctl --user is-active plasma-plasmashell.service 2>&1)"
   U bash -c 'journalctl --user --no-pager -n 25 2>/dev/null | grep -i "plasma\|crash\|segv\|drkonqi\|signal" | tail -12; tail -12 ~/.cache/novara-plasmashell.log 2>/dev/null; tail -15 ~/.xsession-errors 2>/dev/null | grep -i "plasma\|crash\|signal\|qml"' 2>&1 | sed 's/^/DIAG   log: /'
   echo "DIAG plasmashellrc PlasmaViews:"; U bash -c 'grep -A3 "PlasmaViews" ~/.config/plasmashellrc | head -60' 2>&1 | sed 's/^/DIAG   /'
+  echo "DIAG comptage panneaux: dbus=$(U qdbus org.kde.plasmashell /PlasmaShell evaluateScript 'var n = panels().length; print(n); n' 2>&1 | tr '\n' ' ') api=$(U python3 -c 'from novara import taskbar; print(taskbar.panel_count())' 2>&1 | tail -1)"
   echo "DIAG panneaux (script Plasma):"; U qdbus org.kde.plasmashell /PlasmaShell evaluateScript "var p = panels(); var s = ''; for (var i = 0; i < p.length; i++) { s += 'id=' + p[i].id + ' loc=' + p[i].location + ' h=' + p[i].height + ' off=' + p[i].offset + ' len=' + p[i].length + ' min=' + p[i].minimumLength + ' max=' + p[i].maximumLength + ' align=' + p[i].alignment + ' widgets=' + p[i].widgetIds.length + '\n'; } s" 2>&1 | sed 's/^/DIAG   /'
   echo "DIAG fenêtres plasmashell (géométrie X11):"; U xwininfo -root -tree 2>/dev/null | grep '"plasmashell"' | sed 's/^/DIAG   /' | head -20
 }
@@ -628,7 +629,7 @@ sleep 6
 # --- robustesse : changements REPÉTÉS entre les trois dispositions, échec simulé avec restauration automatique, shell tué puis relancé
 echo "=====BARRE : CHANGEMENTS RÉPÉTÉS, RESTAURATION, RÉCUPÉRATION====="
 shell_up() { pgrep -u "$USER_NAME" -x plasmashell >/dev/null; }
-count_panels() { U qdbus org.kde.plasmashell /PlasmaShell evaluateScript "panels().length" 2>/dev/null; }
+count_panels() { U python3 -c "from novara import taskbar; print(taskbar.panel_count())" 2>/dev/null; }
 export -f shell_up count_panels
 repeat_switches() {
   local n=0 ok=1 step st arr want got

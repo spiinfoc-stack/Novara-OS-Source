@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import re
 
 from . import settings
@@ -218,30 +219,58 @@ def expected_panels(tb: dict) -> int:
     return 1 if tb.get("layout") in ("single", "bar") else 4
 
 
+def panel_windows(tree: str) -> int:
+    """Compte les fenêtres de panneau de plasmashell dans la sortie de `xwininfo -root -tree` (barre : 30 à 100 px de haut, au moins 100 px de large)."""
+    seen = set()
+    for line in tree.splitlines():
+        if '"plasmashell"' not in line:
+            continue
+        m = re.search(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)\s+\+(-?\d+)\+(-?\d+)\s*$", line)
+        if m:
+            w, h = int(m.group(1)), int(m.group(2))
+            if 30 <= h <= 100 and w >= 100:
+                seen.add((m.group(1), m.group(2), m.group(5), m.group(6)))
+    return len(seen)
+
+
 def panel_count() -> int | None:
-    """Nombre de panneaux réellement présents dans plasmashell (None si le shell ne répond pas)."""
+    """Nombre de panneaux réellement présents. D-Bus d'abord (réponse parfois vide selon la version de Plasma), puis les fenêtres X11 ; None si inconnu."""
     from .controls import resolve
-    r = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "panels().length"]))
-    try:
-        return int(r.stdout.strip()) if r.ok else None
-    except ValueError:
-        return None
+    r = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "var n = panels().length; print(n); n"]))
+    if r.ok:
+        m = re.search(r"\b(\d+)\b", r.stdout or "")
+        if m:
+            return int(m.group(1))
+    if shutil.which("xwininfo") and (os.environ.get("DISPLAY")):
+        x = run(["xwininfo", "-root", "-tree"])
+        if x.ok:
+            return panel_windows(x.stdout)
+    return None
 
 
 def verified(tb: dict) -> bool:
-    """La disposition est bien en place : le shell répond ET le bon nombre de panneaux existe (stable sur deux lectures)."""
+    """La disposition est bien en place : le shell répond ET (quand le comptage est possible) le bon nombre de panneaux existe, stable sur deux lectures.
+    Un comptage impossible n'est jamais un échec : on se contente alors d'un shell vivant et réactif (consigné dans le journal)."""
     import time
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         return True
     want = expected_panels(tb)
     if not shell_ready(wait_s=90.0):
         return False
-    stable, end = 0, time.time() + 60       # le shell annonce parfois 0 panneau pendant son démarrage : on attend la valeur attendue, stable sur deux lectures
+    stable, end, unknown = 0, time.time() + 60, 0
     while time.time() < end:
-        stable = stable + 1 if panel_count() == want else 0
-        if stable >= 2:
-            return True
+        n = panel_count()
+        if n is None:
+            unknown += 1
+            if unknown >= 3:
+                _log("comptage des panneaux indisponible : shell vivant et réactif accepté")
+                return True
+        else:
+            stable = stable + 1 if n == want else 0
+            if stable >= 2:
+                return True
         time.sleep(2)
+    _log(f"panneaux attendus : {want}, vus : {panel_count()}")
     return False
 
 

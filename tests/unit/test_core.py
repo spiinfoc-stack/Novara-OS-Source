@@ -703,6 +703,15 @@ class Phase3Tests(unittest.TestCase):
                 alive["v"] = False
                 self.assertEqual(taskbar.start_shell_once(), "limit")
 
+    def test_panel_windows_counts_only_bars(self):
+        tree = "\n".join([
+            '       0x60005e "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0',
+            '       0x600055 "Plasma": ("plasmashell" "plasmashell")  324x68+0+732  +0+732',
+            '       0x600056 "Plasma": ("plasmashell" "plasmashell")  480x68+340+732  +340+732',
+            '       0x600011 "Bureau — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0',
+            '       0x600099 "autre": ("konsole" "konsole")  800x60+0+0  +0+0'])
+        self.assertEqual(taskbar.panel_windows(tree), 2)
+
     def test_taskbar_old_flat_settings_are_migrated(self):
         old = settings.validate({"taskbar": {"layout": "single", "height": 52, "slots": 6}})["taskbar"]
         self.assertEqual((old["style"], old["styles"]["single"]["height"], old["styles"]["capsules"]["height"]), ("single", 52, 48))
