@@ -77,7 +77,7 @@ def _reload_shell() -> None:
     import subprocess
     if not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
         return
-    script = ("kquitapp5 plasmashell >/dev/null 2>&1; for i in $(seq 1 40); do pgrep -u \"$(id -u)\" -x plasmashell >/dev/null || break; sleep 0.5; done; "
+    script = ("[ \"$QT_QPA_PLATFORM\" = offscreen ] && unset QT_QPA_PLATFORM; kquitapp5 plasmashell >/dev/null 2>&1; for i in $(seq 1 40); do pgrep -u \"$(id -u)\" -x plasmashell >/dev/null || break; sleep 0.5; done; "
               "pkill -u \"$(id -u)\" -x plasmashell 2>/dev/null; sleep 1; "
               "mkdir -p ~/.config/novara; (flock 9; pgrep -u \"$(id -u)\" -x plasmashell >/dev/null || { plasmashell 9>&- & sleep 2; }) 9>~/.config/novara/shell.lock")
     try:

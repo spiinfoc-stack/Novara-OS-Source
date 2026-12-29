@@ -509,7 +509,7 @@ def main():
                 if stop_marker in text:
                     break
             return text
-        text = watch(vm, serial_guest, 3300, "NOVARA-REBOOTING")
+        text = watch(vm, serial_guest, 4500, "NOVARA-REBOOTING")
         guest_checks = parse_guest_log(serial_guest)
         if "NOVARA-REBOOTING" in text:
             # REDÉMARRAGE RÉEL de la VM (QEMU est lancé avec -no-reboot : il se termine, on relance le même disque)

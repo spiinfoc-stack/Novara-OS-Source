@@ -108,6 +108,14 @@ MAX_STARTS = 3          # relances automatiques tolérées ...
 START_WINDOW = 600      # ... par fenêtre de 10 minutes : au-delà on n'insiste pas (pas de boucle de redémarrage)
 
 
+def shell_env() -> dict:
+    """Environnement d'un plasmashell relancé : jamais celui d'un outil hors écran (QT_QPA_PLATFORM=offscreen donnerait un shell vivant mais invisible)."""
+    env = dict(os.environ)
+    if env.get("QT_QPA_PLATFORM", "") in ("offscreen", "minimal", "vnc"):
+        env.pop("QT_QPA_PLATFORM", None)
+    return env
+
+
 def start_shell_once() -> str:
     """Lance plasmashell SEULEMENT si aucun n'existe, sous verrou (le garde, apply() et tint._reload_shell ne peuvent pas en lancer deux).
     Retourne « started », « running », « limit » (trop de relances récentes : problème persistant) ou « error »."""
@@ -133,7 +141,7 @@ def start_shell_once() -> str:
             shell_log = os.path.expanduser("~/.cache/novara-plasmashell.log")
             os.makedirs(os.path.dirname(shell_log), exist_ok=True)
             out = open(shell_log, "ab")      # sortie du shell relancé
-            subprocess.Popen(["plasmashell"], stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
+            subprocess.Popen(["plasmashell"], stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True, env=shell_env())
         except OSError as exc:
             _log(f"relance de plasmashell impossible : {exc}")
             return "error"
@@ -234,17 +242,18 @@ def panel_windows(tree: str) -> int:
 
 
 def panel_count() -> int | None:
-    """Nombre de panneaux réellement présents. D-Bus d'abord (réponse parfois vide selon la version de Plasma), puis les fenêtres X11 ; None si inconnu."""
+    """Nombre de panneaux VISIBLES (fenêtres X11 de plasmashell) ; à défaut D-Bus ; None si inconnu.
+    Un shell vivant mais sans fenêtre de panneau (ex. lancé hors écran) compte donc 0 et déclenche la restauration."""
     from .controls import resolve
+    if shutil.which("xwininfo") and os.environ.get("DISPLAY"):
+        x = run(["xwininfo", "-root", "-tree"])
+        if x.ok:
+            return panel_windows(x.stdout)
     r = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "var n = panels().length; print(n); n"]))
     if r.ok:
         m = re.search(r"\b(\d+)\b", r.stdout or "")
         if m:
             return int(m.group(1))
-    if shutil.which("xwininfo") and (os.environ.get("DISPLAY")):
-        x = run(["xwininfo", "-root", "-tree"])
-        if x.ok:
-            return panel_windows(x.stdout)
     return None
 
 
@@ -282,6 +291,8 @@ def _apply_raw(tb: dict, template_path: str) -> Result:
         return Result(False, 1, "", str(exc))
     shell_ready()      # le shell peut être en cours de redémarrage (changement précédent) : on attend qu'il réponde
     res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
+    if not res.ok:
+        _log(f"evaluateScript : code {res.returncode} stderr={res.stderr.strip()[:300]!r} stdout={res.stdout.strip()[:300]!r}")
     if res.ok and tb.get("layout") != "bar" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         enable_floating(expected=expected_panels(tb))
     return res

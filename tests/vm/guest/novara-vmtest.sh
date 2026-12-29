@@ -600,7 +600,7 @@ for combo in single:1:single bar:1:bar capsules:4:center-grp capsules:4:capsules
   IFS=: read -r st nexp tag <<< "$combo"
   case "$tag" in center-grp) arr=center ;; capsules-spread) arr=spread ;; *) arr="" ;; esac
   chk "switch-$tag" switch_style $st $arr
-  sleep 28
+  sleep 3
   chk "switch-$tag-style-saved" U python3 -c "from novara import settings; assert settings.load()['taskbar']['style'] == '$st'"
   chk "switch-$tag-pinned-kept" U python3 -c "
 from novara import settings, taskbar
@@ -633,7 +633,7 @@ count_panels() { U python3 -c "from novara import taskbar; print(taskbar.panel_c
 export -f shell_up count_panels
 repeat_switches() {
   local n=0 ok=1 step st arr want got
-  for step in single: bar: capsules:center bar: single: capsules:spread bar: capsules:center single: capsules:spread; do
+  for step in single: bar: capsules:center bar: single: capsules:spread bar: capsules:center single: capsules:spread; do   # 10 changements
     n=$((n+1)); st="${step%%:*}"; arr="${step#*:}"
     switch_style $st $arr >/tmp/rep-$n.log 2>&1 || { echo "échec changement $n ($step): $(tail -2 /tmp/rep-$n.log | tr '\n' ' ')"; ok=0; }
     case "$st" in capsules) want=4 ;; *) want=1 ;; esac
@@ -644,7 +644,7 @@ repeat_switches() {
   [ $ok = 1 ]
 }
 export -f repeat_switches
-chk taskbar-repeated-switches-12 repeat_switches
+chk taskbar-repeated-switches-10 repeat_switches
 sleep 5
 shot "barre-apres-changements-repetes" 3
 # échec simulé : un modèle de disposition qui supprime les panneaux sans en créer -> le shell reste vivant mais vide -> restauration
