@@ -160,7 +160,8 @@ def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
         return True
     end, gone_since = time.time() + wait_s, None
     while time.time() < end:
-        if run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell"])).ok:
+        # prêt = la méthode de script répond réellement (le nom D-Bus apparaît avant que evaluateScript soit disponible)
+        if run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "var novaraPing = 1;"])).ok:
             return True
         alive = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "plasmashell"], capture_output=True).returncode == 0
         if alive:
@@ -291,6 +292,12 @@ def _apply_raw(tb: dict, template_path: str) -> Result:
         return Result(False, 1, "", str(exc))
     shell_ready()      # le shell peut être en cours de redémarrage (changement précédent) : on attend qu'il réponde
     res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
+    for _retry in range(3):          # shell encore en initialisation : méthode pas encore exportée
+        if res.ok or "Cannot find" not in res.stderr:
+            break
+        import time
+        time.sleep(4)
+        res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
     if not res.ok:
         _log(f"evaluateScript : code {res.returncode} stderr={res.stderr.strip()[:300]!r} stdout={res.stdout.strip()[:300]!r}")
     if res.ok and tb.get("layout") != "bar" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):

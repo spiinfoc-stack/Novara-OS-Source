@@ -24,7 +24,13 @@ if [ -z "$PID" ]; then echo "CHECK session-plasma FAIL :: plasmashell absent"; e
 echo "CHECK session-plasma PASS"
 sleep 45   # laisser le bureau se stabiliser (autostarts, démon de notifications)
 
-penv() { [ -d "/proc/$PID" ] || PID="$(pgrep -u "$USER_NAME" -x plasmashell | head -1)"; tr '\0' '\n' < "/proc/$PID/environ" | grep "^$1=" | head -1 | cut -d= -f2-; }
+# variables de session mémorisées : elles restent disponibles quand plasmashell est volontairement tué par un test
+for _v in DISPLAY XAUTHORITY LANG; do export "PENV_$_v=$(tr '\0' '\n' < "/proc/$PID/environ" | grep "^$_v=" | head -1 | cut -d= -f2-)"; done
+penv() {
+  [ -d "/proc/$PID" ] || PID="$(pgrep -u "$USER_NAME" -x plasmashell | head -1)"
+  if [ -n "$PID" ] && [ -r "/proc/$PID/environ" ]; then v="$(tr '\0' '\n' < "/proc/$PID/environ" | grep "^$1=" | head -1 | cut -d= -f2-)"; [ -n "$v" ] && { echo "$v"; return; }; fi
+  eval "echo \"\$PENV_$1\""
+}
 U() { runuser -u "$USER_NAME" -- env DISPLAY="$(penv DISPLAY)" XAUTHORITY="$(penv XAUTHORITY)" XDG_RUNTIME_DIR="/run/user/$UIDN" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UIDN/bus" HOME="/home/$USER_NAME" LANG="$(penv LANG)" "$@"; }
 keep_screen_on() { U xset s off -dpms s noblank 2>/dev/null; U xset dpms force on 2>/dev/null; }
@@ -613,7 +619,7 @@ assert '$EXTRA' in (taskbar.pinned_from_appletsrc(t) or [])"
     chk layout-center-grouped python3 -c "
 import json, re
 d = json.loads(re.search(r'MEASURE-CAPSULES (.*)', open('/tmp/capsules-$lab.txt').read()).group(1))
-assert d['left_gap'] >= 100 and abs(d['left_gap'] - d['right_gap']) <= 6, d"
+assert abs(d['left_gap'] - d['right_gap']) <= 6 and len(d['gaps']) == 3 and max(d['gaps']) - min(d['gaps']) <= 2, d   # regroupées au centre : espaces égaux, marges symétriques"
   fi
   shot "layout-$tag-fond-reel" 3
 done
