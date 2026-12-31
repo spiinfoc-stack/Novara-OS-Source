@@ -573,8 +573,12 @@ def poll():
         app.quit()
     elif os.path.exists("/tmp/panel-select"):
         style = open("/tmp/panel-select").read().strip()
-        os.remove("/tmp/panel-select")
-        p.select(style)
+        try:
+            os.remove("/tmp/panel-select")
+        except OSError:
+            open("/tmp/panel-select", "w").close()      # /tmp est « sticky » : à défaut de pouvoir supprimer, on vide le fichier
+        if style:
+            p.select(style)
 timer = QTimer(); timer.timeout.connect(poll); timer.start(300)
 QTimer.singleShot(150000, app.quit)
 app.exec_()
@@ -638,9 +642,9 @@ rm -f /tmp/panel-select /tmp/panel-quit
 U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/show-panel.py >/tmp/showpanel.log 2>&1 &
 sleep 6
 shot "reglages-barre-1-capsules" 3
-echo single > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 3
+echo single > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 4
 shot "reglages-barre-2-une-barre" 3
-echo bar > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 3
+echo bar > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 4
 shot "reglages-barre-3-barre-droite" 3
 touch /tmp/panel-quit; sleep 3; rm -f /tmp/panel-quit
 # --- robustesse : changements REPÉTÉS entre les trois dispositions, échec simulé avec restauration automatique, shell tué puis relancé
