@@ -104,7 +104,7 @@ def enable_floating(expected: int = 4, appletsrc: str | None = None, wait_s: flo
     return ids
 
 
-MAX_STARTS = 3          # relances automatiques tolérées ...
+MAX_STARTS = 5          # relances automatiques tolérées ...
 START_WINDOW = 600      # ... par fenêtre de 10 minutes : au-delà on n'insiste pas (pas de boucle de redémarrage)
 
 
@@ -288,6 +288,49 @@ def verified(tb: dict) -> bool:
     return False
 
 
+CONF_FILES = ("plasma-org.kde.plasma.desktop-appletsrc", "plasmashellrc")
+
+
+def backup_config() -> None:
+    """Copie la configuration du bureau d'une disposition VÉRIFIÉE : base de la récupération complète si le shell ne repart plus."""
+    import shutil as sh
+    try:
+        dst = os.path.join(STATE_DIR, "lastgood")
+        os.makedirs(dst, exist_ok=True)
+        for name in CONF_FILES:
+            src = os.path.expanduser("~/.config/" + name)
+            if os.path.exists(src):
+                sh.copy2(src, os.path.join(dst, name))
+    except OSError as exc:
+        _log(f"sauvegarde de la configuration impossible : {exc}")
+
+
+def hard_recover() -> bool:
+    """Le shell ne repart pas (configuration corrompue par un arrêt brutal ?) : arrêt complet, retour à la dernière configuration vérifiée
+    (à défaut, la configuration des panneaux est écartée pour que Plasma reconstruise une disposition par défaut), puis relance contrôlée."""
+    import shutil as sh
+    import subprocess
+    import time
+    _log("récupération complète : arrêt du shell et retour à la dernière configuration vérifiée")
+    subprocess.run(["pkill", "-9", "-u", str(os.getuid()), "-x", "plasmashell"], capture_output=True)
+    time.sleep(2)
+    for name in CONF_FILES:
+        dst = os.path.expanduser("~/.config/" + name)
+        bak = os.path.join(STATE_DIR, "lastgood", name)
+        try:
+            if os.path.exists(bak):
+                sh.copy2(bak, dst)
+                _log(f"configuration restaurée : {name}")
+            elif name.endswith("appletsrc") and os.path.exists(dst):
+                os.replace(dst, dst + ".broken")
+                _log(f"configuration écartée : {name} (sauvegardée en .broken)")
+        except OSError as exc:
+            _log(f"récupération : {name} : {exc}")
+    _drop_state("shell-starts.json")
+    start_shell_once()
+    return shell_ready(wait_s=90.0, start_if_missing=False)
+
+
 def _apply_raw(tb: dict, template_path: str) -> Result:
     from .controls import resolve
     try:
@@ -363,12 +406,15 @@ def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Resul
     res = _apply_raw(tb, template_path)
     if res.ok and verified(tb):
         _write_state(LASTGOOD, tb)
+        backup_config()
         _drop_state(PENDING)
         _log("application vérifiée : " + str(expected_panels(tb)) + " panneau(x)")
         return res
     reason = res.error or "le nombre de panneaux attendu n'est pas atteint"
     _log(f"ÉCHEC de la disposition {tb.get('style')} : {reason}")
     back = _restore(str(tb.get("style")))
+    if not back and hard_recover():
+        back = _restore(str(tb.get("style")))
     _drop_state(PENDING)
     if back:
         return Result(False, 3, "", f"{reason} — {back} restaurée")
@@ -379,7 +425,11 @@ def recover_if_needed() -> str:
     """Appelé à chaque ouverture de session : relance plasmashell s'il a disparu et termine un changement interrompu par un plantage."""
     if not shell_ready(wait_s=60.0):
         _log("plasmashell ne répond pas après 60 s")
-        return "shell-absent"
+        if not hard_recover():
+            _log("récupération complète sans effet")
+            return "shell-absent"
+        _restore("shell absent")
+        return "restaure"
     if _read_state(PENDING):
         _log("changement de disposition interrompu détecté : restauration")
         back = _restore("changement interrompu")

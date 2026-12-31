@@ -682,6 +682,16 @@ export -f wait_shell
 U python3 -c "from novara import taskbar; taskbar._write_state(taskbar.PENDING, {'target': 'single'})"
 pkill -9 -u "$USER_NAME" -x plasmashell
 chk taskbar-guard-after-kill-restores-layout bash -c 'sleep 4; U timeout 200 /usr/bin/novara-shell-guard; wait_shell 4 120'
+killdiag() {   # preuves sur l'état du shell après l'arrêt brutal (processus, noms D-Bus, plantages noyau/session, sortie du shell relancé)
+  echo "=====DIAG-KILL $1====="
+  ps -u "$USER_NAME" -o pid,ppid,etimes,stat,cmd | grep -i "plasmashell\|ksmserver\|kscreenlocker\|guard" | grep -v grep | sed 's/^/DIAGKILL ps: /'
+  U qdbus 2>&1 | grep -i "plasma\|ksmserver\|screensaver" | head -8 | sed 's/^/DIAGKILL dbus: /'
+  dmesg 2>/dev/null | grep -i "plasmashell\|segfault" | tail -5 | sed 's/^/DIAGKILL dmesg: /'
+  journalctl -b --no-pager 2>/dev/null | grep -i "plasmashell\|drkonqi\|kcrash\|ksmserver" | tail -12 | cut -c1-220 | sed 's/^/DIAGKILL journal: /'
+  tail -15 "/home/$USER_NAME/.cache/novara-plasmashell.log" 2>/dev/null | cut -c1-220 | sed 's/^/DIAGKILL shellerr: /'
+  tail -6 "/home/$USER_NAME/.cache/novara-shell.log" 2>/dev/null | cut -c1-220 | sed 's/^/DIAGKILL shelllog: /'
+}
+killdiag "après le garde"
 chk taskbar-guard-one-shell-only bash -c '[ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]'
 chk taskbar-guard-cleared-pending test ! -e "/home/$USER_NAME/.config/novara/taskbar-pending.json"
 chk taskbar-guard-pins-kept pins_have_extra
@@ -695,6 +705,7 @@ chk taskbar-apply-with-killed-shell switch_style single
 chk taskbar-apply-with-killed-shell-panels bash -c 'wait_shell 1 120 && [ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]'
 chk taskbar-apply-with-killed-shell-pins pins_have_extra
 shot "barre-apres-shell-tue-et-relance" 3
+killdiag "fin des tests de récupération"
 cp -f "/home/$USER_NAME/.cache/novara-shell.log" /tmp/novara-shell.log 2>/dev/null
 echo "=====JOURNAL DU SHELL (novara-shell.log)====="; sed 's/^/SHELLLOG /' /tmp/novara-shell.log 2>/dev/null | tail -80
 echo "=====JOURNAL plasmashell relancé====="; sed 's/^/SHELLERR /' "/home/$USER_NAME/.cache/novara-plasmashell.log" 2>/dev/null | tail -30
