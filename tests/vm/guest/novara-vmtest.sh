@@ -565,7 +565,8 @@ app.setStyleSheet(themes.stylesheet(conf["theme"], 100, conf["animations"]))
 p = taskbar_panel.TaskbarPanel(conf, lambda fn, cb, *a: None)
 p.schedule = lambda: None
 p.setWindowTitle("Novara - Barre des taches (test)")
-p.resize(760, 640)
+p.resize(700, 640)
+p.move(8, 8)
 p.show()
 import os
 def poll():

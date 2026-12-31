@@ -127,7 +127,7 @@ class LayoutCard(QWidget):
         g.setColorAt(1, QColor("#1c0a2e"))
         p.fillRect(r, g)
         s = r.width() / REF_W
-        h = max(7.0, self.height_px * s)                      # hauteur de capsule à l'échelle réelle
+        h = max(11.0, self.height_px * s * 1.25)                      # hauteur de capsule à l'échelle réelle
         pad = REF_P * s
         bar, rim = QColor(26, 8, 24, 232), QColor(255, 255, 255, 38)
         y = r.bottom() - h - pad if self.position == "bottom" else r.top() + pad
@@ -334,6 +334,10 @@ class TaskbarPanel(QWidget):
         for s, c in self.cards.items():
             c.set_state(s == self.style, pos, arr, self.w[s]["height"].value())
         self.stack.setCurrentIndex(STYLES.index(self.style))
+        for i in range(self.stack.count()):          # la pile prend la hauteur de la page affichée (plus de grand vide sous les pages courtes)
+            pg = self.stack.widget(i)
+            pg.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred if i == self.stack.currentIndex() else QSizePolicy.Ignored)
+        self.stack.adjustSize()
 
     def select(self, style: str) -> None:
         if style in STYLES and style != self.style:
