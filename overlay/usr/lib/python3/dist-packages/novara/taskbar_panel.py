@@ -67,7 +67,7 @@ class LayoutCard(QWidget):
         if e.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space):
             self.clicked.emit(self.style)
 
-    def _capsule(self, p: QPainter, r: QRectF, kind: str, s: float) -> None:
+    def _capsule(self, p: QPainter, r: QRectF, kind: str, s: float, left: bool = False) -> None:
         """Contenu d'une capsule à l'échelle s : logo (anneau + point), pastille de recherche, icônes d'applications, plateau, horloge."""
         ink, accent = QColor(255, 255, 255, 215), QColor("#e0245e")
         cy, u = r.center().y(), max(2.0, r.height() * 0.46)
@@ -88,13 +88,15 @@ class LayoutCard(QWidget):
         elif kind == "apps":
             cols = [QColor("#e0245e"), QColor("#ff8a3d"), QColor("#8e44ad"), QColor("#d9a0c0"), QColor("#c01445"), QColor("#a05fd0")]
             n = max(1, int((r.width() - u) // (u * 1.45)))
+            shown = min(n, 6 if left else 8)               # barre unique / droite : les applications se suivent depuis la gauche, comme dans la vraie barre
+            x0 = r.left() + u * 0.2 if left else r.center().x() - shown * u * 1.45 / 2 + u * 0.2
             p.setPen(Qt.NoPen)
-            for i in range(min(n, 8)):
+            for i in range(shown):
                 p.setBrush(cols[i % len(cols)])
-                p.drawRoundedRect(QRectF(r.center().x() - min(n, 8) * u * 1.45 / 2 + i * u * 1.45 + u * 0.2, cy - u / 2, u, u), u * 0.28, u * 0.28)
+                p.drawRoundedRect(QRectF(x0 + i * u * 1.45, cy - u / 2, u, u), u * 0.28, u * 0.28)
                 if i == 0:
                     p.setBrush(accent)
-                    p.drawRoundedRect(QRectF(r.center().x() - min(n, 8) * u * 1.45 / 2 + u * 0.2 + u * 0.3, cy + u * 0.62, u * 0.4, max(1.0, u * 0.12)), 1, 1)
+                    p.drawRoundedRect(QRectF(x0 + u * 0.3, cy + u * 0.62, u * 0.4, max(1.0, u * 0.12)), 1, 1)
         elif kind == "system":
             p.setPen(Qt.NoPen)
             p.setBrush(ink)
@@ -159,10 +161,8 @@ class LayoutCard(QWidget):
             p.setPen(QPen(rim, 0.8))
             p.drawRoundedRect(rect, h / 2, h / 2)
             p.setPen(Qt.NoPen)
-            k = w / 4.0
-            for i, kind in enumerate(("novara", "apps", "system", "info")):
-                self._capsule(p, QRectF(rect.left() + i * k * 0.0 + {"novara": 0, "apps": w * 0.26, "system": w * 0.62, "info": w * 0.8}[kind],
-                                        y, {"novara": w * 0.24, "apps": w * 0.34, "system": w * 0.17, "info": w * 0.2}[kind], h), kind, s)
+            for kind, x0, x1 in (("novara", 0.0, 0.2), ("apps", 0.21, 0.6), ("system", 0.76, 0.9), ("info", 0.9, 1.0)):
+                self._capsule(p, QRectF(rect.left() + w * x0, y, w * (x1 - x0), h), kind, s, left=True)
         else:
             yb = r.bottom() - h - 0.5 if self.position == "bottom" else r.top()
             rect = QRectF(r.left(), yb, r.width(), h + 0.5)
@@ -173,8 +173,8 @@ class LayoutCard(QWidget):
             p.drawLine(QPointF(rect.left(), edge), QPointF(rect.right(), edge))
             p.setPen(Qt.NoPen)
             w = rect.width()
-            for kind, a, b in (("novara", 0.0, 0.24), ("apps", 0.26, 0.6), ("system", 0.62, 0.8), ("info", 0.8, 1.0)):
-                self._capsule(p, QRectF(rect.left() + w * a, yb, w * (b - a), h), kind, s)
+            for kind, a, b in (("novara", 0.0, 0.2), ("apps", 0.21, 0.6), ("system", 0.76, 0.9), ("info", 0.9, 1.0)):
+                self._capsule(p, QRectF(rect.left() + w * a, yb, w * (b - a), h), kind, s, left=True)
         p.restore()
 
     def paintEvent(self, _e):
