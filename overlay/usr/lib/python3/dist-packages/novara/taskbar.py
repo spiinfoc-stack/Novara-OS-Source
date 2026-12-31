@@ -453,12 +453,15 @@ def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Resul
 
 
 def _layout_matches_last_good() -> bool:
-    """La disposition affichée correspond-elle à la dernière disposition vérifiée ? (comptage inconnu ou aucun historique = oui, on ne touche à rien)"""
+    """La disposition affichée correspond-elle à la dernière disposition vérifiée ? On attend que les panneaux aient fini de se construire
+    (jusqu'à 60 s) avant de conclure à une différence : un comptage pris trop tôt ne doit jamais déclencher une restauration inutile.
+    Aucun historique, ou comptage impossible = on ne touche à rien."""
     good = _read_state(LASTGOOD)
     if not good:
         return True
-    n = panel_count()
-    return n is None or n == expected_panels(good)
+    if panel_count() is None:
+        return True
+    return verified(good)
 
 
 def heal(reason: str = "arrêt du shell") -> str:
@@ -476,8 +479,6 @@ def heal(reason: str = "arrêt du shell") -> str:
         back = _restore("changement interrompu")
         _drop_state(PENDING)
         return "restaure" if back else "echec"
-    import time
-    time.sleep(8)       # laisse les panneaux se construire avant de comparer
     if not _layout_matches_last_good():
         _log("la disposition affichée ne correspond pas à la dernière disposition vérifiée : restauration")
         back = _restore("disposition différente après " + reason)
