@@ -336,6 +336,47 @@ def backup_config() -> None:
         _log(f"sauvegarde de la configuration impossible : {exc}")
 
 
+def config_sane(path: str | None = None) -> bool:
+    """Le fichier de configuration des panneaux est-il lisible ? (octets nuls, lignes qui ne sont ni section, ni clé=valeur, ni commentaire : refusé)
+    Plasma regénère alors une configuration PAR DÉFAUT (fond d'écran compris) : on restaure la sauvegarde AVANT de lancer le shell."""
+    path = path or os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc")
+    try:
+        raw = open(path, "rb").read()
+    except OSError:
+        return False
+    if b"\0" in raw or not raw.strip():
+        return False
+    text = raw.decode("utf-8", "replace")
+    if "[Containments]" not in text:
+        return False
+    for line in text.splitlines():
+        line = line.strip()
+        if line and not line.startswith(("#", ";")) and not (line.startswith("[") and line.endswith("]")) and "=" not in line:
+            return False
+    return True
+
+
+def restore_config_if_broken() -> bool:
+    """Avant tout lancement du shell : configuration illisible -> retour à la dernière configuration vérifiée (jamais de suppression des préférences)."""
+    import shutil as sh
+    if config_sane():
+        return False
+    bak = os.path.join(STATE_DIR, "lastgood", "plasma-org.kde.plasma.desktop-appletsrc")
+    dst = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc")
+    if not os.path.exists(bak):
+        _log("configuration des panneaux illisible et aucune sauvegarde : Plasma reconstruira une configuration par défaut")
+        return False
+    try:
+        if os.path.exists(dst):
+            sh.copy2(dst, dst + ".broken")
+        sh.copy2(bak, dst)
+        _log("configuration des panneaux illisible : dernière configuration vérifiée restaurée avant le lancement du shell")
+        return True
+    except OSError as exc:
+        _log(f"restauration de la configuration impossible : {exc}")
+        return False
+
+
 def hard_recover() -> bool:
     """Le shell ne repart pas (configuration corrompue par un arrêt brutal ?) : arrêt complet, retour à la dernière configuration vérifiée
     (à défaut, la configuration des panneaux est écartée pour que Plasma reconstruise une disposition par défaut), puis relance contrôlée."""
@@ -468,6 +509,7 @@ def heal(reason: str = "arrêt du shell") -> str:
     """Remet un bureau fonctionnel : relance contrôlée, récupération complète si le shell ne repart pas, puis retour à la dernière disposition vérifiée
     si le shell est revenu avec une autre disposition (configuration abîmée par l'arrêt brutal) ou si un changement avait été interrompu."""
     _log(f"remise en état ({reason})")
+    restore_config_if_broken()
     start_shell_once()
     if not shell_ready(wait_s=90.0):
         _log("le shell ne répond pas après la relance : récupération complète")
@@ -506,10 +548,14 @@ def watch(poll: float = 3.0, missing_polls: int = 2, stop=None, sleep=None) -> N
     Un seul lanceur existe (verrou + limite de relances) : plusieurs gardes ne peuvent pas créer de doublon."""
     import time
     sleep = sleep or time.sleep
-    missing = 0
+    missing, since_backup = 0, 0.0
     while not (stop and stop()):
         if shell_process():
             missing = 0
+            since_backup += poll
+            if since_backup >= 300 and config_sane() and not _read_state(PENDING):      # sauvegarde régulière d'une configuration saine (fond d'écran, épinglages…)
+                since_backup = 0.0
+                backup_config()
         else:
             missing += 1
             if missing >= missing_polls:

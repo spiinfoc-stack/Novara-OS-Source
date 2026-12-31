@@ -740,6 +740,24 @@ class Phase3Tests(unittest.TestCase):
                 self.assertEqual(taskbar.heal("test"), "restaure")
             self.assertEqual(st["panels"], 4)
 
+    def test_config_sane_and_restore_before_start(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            conf = os.path.join(d, ".config")
+            os.makedirs(os.path.join(conf, "novara", "lastgood"))
+            good = "[Containments][1]\nplugin=org.kde.panel\n\n[Containments][2]\nwallpaperplugin=org.kde.image\n"
+            name = "plasma-org.kde.plasma.desktop-appletsrc"
+            open(os.path.join(conf, name), "w").write(good)
+            self.assertTrue(taskbar.config_sane(os.path.join(conf, name)))
+            open(os.path.join(conf, "novara", "lastgood", name), "w").write(good)
+            open(os.path.join(conf, name), "wb").write(b"garbage\0\0[[[ pas une config\n")
+            self.assertFalse(taskbar.config_sane(os.path.join(conf, name)))
+            with mock.patch.object(taskbar, "STATE_DIR", os.path.join(conf, "novara")), mock.patch.object(taskbar, "LOG", os.path.join(d, "l.log")), \
+                    mock.patch.dict(os.environ, {"HOME": d}):
+                self.assertTrue(taskbar.restore_config_if_broken())
+                self.assertEqual(open(os.path.join(conf, name)).read(), good)
+                self.assertTrue(os.path.exists(os.path.join(conf, name + ".broken")))        # la copie abîmée est gardée, jamais supprimée
+
     def test_taskbar_old_flat_settings_are_migrated(self):
         old = settings.validate({"taskbar": {"layout": "single", "height": 52, "slots": 6}})["taskbar"]
         self.assertEqual((old["style"], old["styles"]["single"]["height"], old["styles"]["capsules"]["height"]), ("single", 52, 48))

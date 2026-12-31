@@ -567,9 +567,16 @@ p.schedule = lambda: None
 p.setWindowTitle("Novara - Barre des taches (test)")
 p.resize(760, 640)
 p.show()
-QTimer.singleShot(7000, lambda: p.select("single"))
-QTimer.singleShot(14000, lambda: p.select("bar"))
-QTimer.singleShot(21000, app.quit)
+import os
+def poll():
+    if os.path.exists("/tmp/panel-quit"):
+        app.quit()
+    elif os.path.exists("/tmp/panel-select"):
+        style = open("/tmp/panel-select").read().strip()
+        os.remove("/tmp/panel-select")
+        p.select(style)
+timer = QTimer(); timer.timeout.connect(poll); timer.start(300)
+QTimer.singleShot(150000, app.quit)
 app.exec_()
 PYEOF
 chmod 644 /usr/local/lib/novara-vmtest/switch-style.py /usr/local/lib/novara-vmtest/show-panel.py
@@ -627,14 +634,15 @@ assert abs(d['left_gap'] - d['right_gap']) <= 6 and len(d['gaps']) == 3 and max(
   shot "layout-$tag-fond-reel" 3
 done
 # aperçu de la section Réglages > Barre des tâches (fenêtre réelle) : disposition par défaut, puis sélection de « une barre », puis « barre droite »
+rm -f /tmp/panel-select /tmp/panel-quit
 U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/show-panel.py >/tmp/showpanel.log 2>&1 &
-sleep 5
-shot "reglages-barre-1-capsules" 3
-sleep 7
-shot "reglages-barre-2-une-barre" 3
-sleep 7
-shot "reglages-barre-3-barre-droite" 3
 sleep 6
+shot "reglages-barre-1-capsules" 3
+echo single > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 3
+shot "reglages-barre-2-une-barre" 3
+echo bar > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 3
+shot "reglages-barre-3-barre-droite" 3
+touch /tmp/panel-quit; sleep 3; rm -f /tmp/panel-quit
 # --- robustesse : changements REPÉTÉS entre les trois dispositions, échec simulé avec restauration automatique, shell tué puis relancé
 echo "=====BARRE : CHANGEMENTS RÉPÉTÉS, RESTAURATION, RÉCUPÉRATION====="
 shell_up() { pgrep -u "$USER_NAME" -x plasmashell >/dev/null; }
@@ -730,6 +738,8 @@ printf 'garbage\0\0[[[ not a config\n' > "/home/$USER_NAME/.config/plasma-org.kd
 chown "$USER_NAME": "/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 chk taskbar-corrupted-config-recovered wait_shell 4 200
 chk taskbar-corrupted-config-pins-kept pins_have_extra
+chk taskbar-corrupted-config-wallpaper-kept grep -q "wallpapers/Novara" "/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+chk taskbar-corrupted-config-copy-kept test -f "/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc.broken"
 shot "barre-apres-configuration-abimee" 3
 killdiag "fin des tests de récupération"
 cp -f "/home/$USER_NAME/.cache/novara-shell.log" /tmp/novara-shell.log 2>/dev/null
