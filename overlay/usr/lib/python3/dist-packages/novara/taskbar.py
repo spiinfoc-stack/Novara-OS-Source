@@ -158,12 +158,15 @@ def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
     from .controls import resolve
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         return True
-    end, gone_since = time.time() + wait_s, None
+    end, gone_since, logged = time.time() + wait_s, None, False
     while time.time() < end:
         # prêt = la méthode de script répond réellement (le nom D-Bus apparaît avant que evaluateScript soit disponible)
         if run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "var novaraPing = 1;"])).ok:
             return True
         alive = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "plasmashell"], capture_output=True).returncode == 0
+        if not logged:
+            logged = True
+            _log(f"shell_ready : le shell ne répond pas encore (processus présent : {alive})")
         if alive:
             gone_since = None
         else:
@@ -173,6 +176,7 @@ def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
                     return False
                 gone_since = None
         time.sleep(1)
+    _log(f"shell_ready : abandon après {wait_s:.0f} s")
     return False
 
 

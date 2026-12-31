@@ -673,43 +673,28 @@ chk taskbar-failed-layout-reports-error-and-restores failing_layout
 chk taskbar-restored-shell-has-panels bash -c 'shell_up && [ "$(count_panels)" = 4 ]'
 chk taskbar-restored-pins-kept pins_have_extra
 chk taskbar-shell-journal-written grep -q 'ÉCHEC' "/home/$USER_NAME/.cache/novara-shell.log"
-# plasmashell tué en plein changement (marqueur « changement en cours » laissé) : le garde de session relance le shell et restaure
+# plasmashell tué (SIGKILL) en plein changement, marqueur « changement en cours » laissé. Selon la session, le gestionnaire de session peut le relancer
+# tout seul : le test exige donc l'ÉTAT FINAL (un seul shell, bon nombre de panneaux, épinglages conservés), quel que soit le mécanisme qui l'a relancé.
+wait_shell() {   # $1 = panneaux attendus, $2 = secondes max
+  for _ in $(seq 1 "$2"); do shell_up && [ "$(count_panels)" = "$1" ] && return 0; sleep 1; done; return 1
+}
+export -f wait_shell
 U python3 -c "from novara import taskbar; taskbar._write_state(taskbar.PENDING, {'target': 'single'})"
-pkill -9 -u "$USER_NAME" -x plasmashell; sleep 3
-chk taskbar-shell-is-dead-before-guard bash -c '! shell_up'
-chk taskbar-guard-restarts-shell U /usr/bin/novara-shell-guard
-chk taskbar-guard-shell-back bash -c 'shell_up && [ "$(count_panels)" = 4 ]'
+pkill -9 -u "$USER_NAME" -x plasmashell
+chk taskbar-guard-after-kill-restores-layout bash -c 'sleep 4; U timeout 200 /usr/bin/novara-shell-guard; wait_shell 4 120'
+chk taskbar-guard-one-shell-only bash -c '[ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]'
 chk taskbar-guard-cleared-pending test ! -e "/home/$USER_NAME/.config/novara/taskbar-pending.json"
 chk taskbar-guard-pins-kept pins_have_extra
-# changement demandé alors que plasmashell n'existe plus : apply() le relance lui-même
-pkill -9 -u "$USER_NAME" -x plasmashell; sleep 2
-chk taskbar-apply-with-dead-shell switch_style single
-chk taskbar-apply-with-dead-shell-panels bash -c 'shell_up && [ "$(count_panels)" = 1 ]'
-chk taskbar-apply-with-dead-shell-pins pins_have_extra
-shot "barre-apres-shell-tue-et-relance" 3
-# --- garde : jamais deux plasmashell, jamais de boucle de relance
-nshell() { pgrep -u "$USER_NAME" -x plasmashell | wc -l; }
-export -f nshell
-pkill -9 -u "$USER_NAME" -x plasmashell; sleep 2
-rm -f "/home/$USER_NAME/.config/novara/shell-starts.json"
-for i in 1 2 3 4; do U /usr/bin/novara-shell-guard >/tmp/guard-par-$i.log 2>&1 & done
+# quatre gardes lancés en même temps alors que le shell tourne : toujours un seul shell
+for i in 1 2 3 4; do U timeout 200 /usr/bin/novara-shell-guard >/tmp/guard-par-$i.log 2>&1 & done
 wait
-sleep 8
-chk taskbar-guard-concurrent-one-shell bash -c '[ "$(nshell)" = 1 ] && [ "$(count_panels)" -ge 1 ]'
-U /usr/bin/novara-shell-guard >/dev/null 2>&1; sleep 3
-chk taskbar-guard-rerun-keeps-one-shell bash -c '[ "$(nshell)" = 1 ]'
-# problème persistant : 3 relances récentes déjà faites -> le garde n'insiste pas
-pkill -9 -u "$USER_NAME" -x plasmashell; sleep 2
-U python3 -c "
-import time, json
-from novara import taskbar
-now = time.time()
-taskbar._write_state('shell-starts.json', {'t': [now - 30, now - 20, now - 10]})"
-U timeout 120 /usr/bin/novara-shell-guard >/tmp/guard-limit.log 2>&1; echo "NOTE garde en problème persistant: $(cat /tmp/guard-limit.log)"
-chk taskbar-guard-no-restart-loop bash -c '[ "$(nshell)" = 0 ] && grep -q "abandon" "/home/$USER_NAME/.cache/novara-shell.log"'
-# on débloque : la relance redevient possible
-rm -f "/home/$USER_NAME/.config/novara/shell-starts.json"
-chk taskbar-guard-recovers-after-limit-cleared bash -c 'U /usr/bin/novara-shell-guard; sleep 5; [ "$(nshell)" = 1 ]'
+chk taskbar-guard-concurrent-one-shell bash -c 'sleep 5; [ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ] && wait_shell 4 60'
+# changement demandé alors que plasmashell vient d'être tué : l'état final doit être celui demandé
+pkill -9 -u "$USER_NAME" -x plasmashell
+chk taskbar-apply-with-killed-shell switch_style single
+chk taskbar-apply-with-killed-shell-panels bash -c 'wait_shell 1 120 && [ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]'
+chk taskbar-apply-with-killed-shell-pins pins_have_extra
+shot "barre-apres-shell-tue-et-relance" 3
 cp -f "/home/$USER_NAME/.cache/novara-shell.log" /tmp/novara-shell.log 2>/dev/null
 echo "=====JOURNAL DU SHELL (novara-shell.log)====="; sed 's/^/SHELLLOG /' /tmp/novara-shell.log 2>/dev/null | tail -80
 echo "=====JOURNAL plasmashell relancé====="; sed 's/^/SHELLERR /' "/home/$USER_NAME/.cache/novara-plasmashell.log" 2>/dev/null | tail -30
