@@ -712,6 +712,34 @@ class Phase3Tests(unittest.TestCase):
             '       0x600099 "autre": ("konsole" "konsole")  800x60+0+0  +0+0'])
         self.assertEqual(taskbar.panel_windows(tree), 2)
 
+    def test_watch_heals_only_after_a_real_absence(self):
+        from unittest import mock
+        seq = iter([True, False, True, False, False, False, True])       # une absence brève (redémarrage voulu) ne déclenche rien
+        healed = []
+        ticks = {"n": 0}
+
+        def sp():
+            return next(seq)
+
+        def stop():
+            ticks["n"] += 1
+            return ticks["n"] > 7
+        with mock.patch.object(taskbar, "shell_process", sp), mock.patch.object(taskbar, "heal", lambda r="": healed.append(r) or "ok"):
+            taskbar.watch(poll=0, missing_polls=2, stop=stop, sleep=lambda s: None)
+        self.assertEqual(len(healed), 1)
+
+    def test_heal_restores_last_good_when_layout_differs(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            st, tpl = self._fake_shell(d)
+            good = settings.validate({"taskbar": dict(settings.load()["taskbar"], style="capsules")})["taskbar"]
+            taskbar._write_state(taskbar.LASTGOOD, good)
+            st["panels"] = 1                                                   # le shell revient avec une autre disposition
+            with mock.patch.object(taskbar, "start_shell_once", lambda: "started"), mock.patch.object(taskbar, "panel_count", lambda: st["panels"]), \
+                    mock.patch("time.sleep", lambda s: None):
+                self.assertEqual(taskbar.heal("test"), "restaure")
+            self.assertEqual(st["panels"], 4)
+
     def test_taskbar_old_flat_settings_are_migrated(self):
         old = settings.validate({"taskbar": {"layout": "single", "height": 52, "slots": 6}})["taskbar"]
         self.assertEqual((old["style"], old["styles"]["single"]["height"], old["styles"]["capsules"]["height"]), ("single", 52, 48))

@@ -23,6 +23,9 @@ PID="$(pgrep -u "$USER_NAME" plasmashell | head -1)"
 if [ -z "$PID" ]; then echo "CHECK session-plasma FAIL :: plasmashell absent"; echo "=====NOVARA-VMTEST-END====="; exit 0; fi
 echo "CHECK session-plasma PASS"
 sleep 45   # laisser le bureau se stabiliser (autostarts, démon de notifications)
+# hygiène du banc de test (jamais du produit) : l'écran de verrouillage automatique masquait le bureau sur les captures
+U kwriteconfig5 --file kscreenlockerrc --group Daemon --key Autolock false 2>/dev/null; U kwriteconfig5 --file kscreenlockerrc --group Daemon --key LockOnResume false 2>/dev/null
+loginctl unlock-sessions 2>/dev/null
 
 # variables de session mémorisées : elles restent disponibles quand plasmashell est volontairement tué par un test
 for _v in DISPLAY XAUTHORITY LANG; do export "PENV_$_v=$(tr '\0' '\n' < "/proc/$PID/environ" | grep "^$_v=" | head -1 | cut -d= -f2-)"; done
@@ -33,7 +36,7 @@ penv() {
 }
 U() { runuser -u "$USER_NAME" -- env DISPLAY="$(penv DISPLAY)" XAUTHORITY="$(penv XAUTHORITY)" XDG_RUNTIME_DIR="/run/user/$UIDN" \
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$UIDN/bus" HOME="/home/$USER_NAME" LANG="$(penv LANG)" "$@"; }
-keep_screen_on() { U xset s off -dpms s noblank 2>/dev/null; U xset dpms force on 2>/dev/null; }
+keep_screen_on() { U xset s off -dpms s noblank 2>/dev/null; U xset dpms force on 2>/dev/null; loginctl unlock-sessions 2>/dev/null; }
 
 close_all_gui() { pkill -u "$USER_NAME" -f '/usr/bin/novara-(settings|menu|quick|control-center|security|monitor|files|notifications|devtools|debug|users|recovery|updater|store|sysinfo|welcome)' 2>/dev/null; rm -f /run/user/$UIDN/novara-menu.pid /run/user/$UIDN/novara-quick.pid; sleep 2; }
 win_titles() { U xwininfo -root -tree 2>/dev/null | grep -E '^ +0x[0-9a-f]+ "' | sed -E 's/^ +0x[0-9a-f]+ "([^"]*)".*/\1/'; }
@@ -673,38 +676,61 @@ chk taskbar-failed-layout-reports-error-and-restores failing_layout
 chk taskbar-restored-shell-has-panels bash -c 'shell_up && [ "$(count_panels)" = 4 ]'
 chk taskbar-restored-pins-kept pins_have_extra
 chk taskbar-shell-journal-written grep -q 'ÉCHEC' "/home/$USER_NAME/.cache/novara-shell.log"
-# plasmashell tué (SIGKILL) en plein changement, marqueur « changement en cours » laissé. Selon la session, le gestionnaire de session peut le relancer
-# tout seul : le test exige donc l'ÉTAT FINAL (un seul shell, bon nombre de panneaux, épinglages conservés), quel que soit le mécanisme qui l'a relancé.
+# --- ARRÊT BRUTAL (SIGKILL) de plasmashell : le bureau doit revenir TOUT SEUL (surveillance de session), avec la bonne disposition, les épinglages et les réglages.
 wait_shell() {   # $1 = panneaux attendus, $2 = secondes max
   for _ in $(seq 1 "$2"); do shell_up && [ "$(count_panels)" = "$1" ] && return 0; sleep 1; done; return 1
 }
 export -f wait_shell
-U python3 -c "from novara import taskbar; taskbar._write_state(taskbar.PENDING, {'target': 'single'})"
-pkill -9 -u "$USER_NAME" -x plasmashell
-chk taskbar-guard-after-kill-restores-layout bash -c 'sleep 4; U timeout 200 /usr/bin/novara-shell-guard; wait_shell 4 120'
-killdiag() {   # preuves sur l'état du shell après l'arrêt brutal (processus, noms D-Bus, plantages noyau/session, sortie du shell relancé)
+one_shell() { [ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]; }
+export -f one_shell
+settings_style() { U python3 -c "from novara import settings; print(settings.load()['taskbar']['style'])" 2>/dev/null; }
+export -f settings_style
+killdiag() {   # preuves sur l'état du shell (processus, noms D-Bus, plantages noyau/session, sortie du shell relancé, journal des changements)
   echo "=====DIAG-KILL $1====="
-  ps -u "$USER_NAME" -o pid,ppid,etimes,stat,cmd | grep -i "plasmashell\|ksmserver\|kscreenlocker\|guard" | grep -v grep | sed 's/^/DIAGKILL ps: /'
-  U qdbus 2>&1 | grep -i "plasma\|ksmserver\|screensaver" | head -8 | sed 's/^/DIAGKILL dbus: /'
+  ps -u "$USER_NAME" -o pid,ppid,etimes,stat,cmd | grep -i "plasmashell\|ksmserver\|kscreenlocker\|novara-shell-guard" | grep -v grep | sed 's/^/DIAGKILL ps: /'
+  U qdbus 2>&1 | grep -i "plasmashell\|ksmserver" | head -6 | sed 's/^/DIAGKILL dbus: /'
   dmesg 2>/dev/null | grep -i "plasmashell\|segfault" | tail -5 | sed 's/^/DIAGKILL dmesg: /'
-  journalctl -b --no-pager 2>/dev/null | grep -i "plasmashell\|drkonqi\|kcrash\|ksmserver" | tail -12 | cut -c1-220 | sed 's/^/DIAGKILL journal: /'
-  tail -15 "/home/$USER_NAME/.cache/novara-plasmashell.log" 2>/dev/null | cut -c1-220 | sed 's/^/DIAGKILL shellerr: /'
-  tail -6 "/home/$USER_NAME/.cache/novara-shell.log" 2>/dev/null | cut -c1-220 | sed 's/^/DIAGKILL shelllog: /'
+  journalctl -b --no-pager 2>/dev/null | grep -i "plasmashell\|drkonqi\|kcrash" | tail -8 | cut -c1-200 | sed 's/^/DIAGKILL journal: /'
+  tail -12 "/home/$USER_NAME/.cache/novara-plasmashell.log" 2>/dev/null | cut -c1-200 | sed 's/^/DIAGKILL shellerr: /'
+  tail -14 "/home/$USER_NAME/.cache/novara-shell.log" 2>/dev/null | cut -c1-200 | sed 's/^/DIAGKILL shelllog: /'
 }
-killdiag "après le garde"
-chk taskbar-guard-one-shell-only bash -c '[ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]'
-chk taskbar-guard-cleared-pending test ! -e "/home/$USER_NAME/.config/novara/taskbar-pending.json"
-chk taskbar-guard-pins-kept pins_have_extra
-# quatre gardes lancés en même temps alors que le shell tourne : toujours un seul shell
-for i in 1 2 3 4; do U timeout 200 /usr/bin/novara-shell-guard >/tmp/guard-par-$i.log 2>&1 & done
-wait
-chk taskbar-guard-concurrent-one-shell bash -c 'sleep 5; [ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ] && wait_shell 4 60'
-# changement demandé alors que plasmashell vient d'être tué : l'état final doit être celui demandé
+chk taskbar-watch-running pgrep -u "$USER_NAME" -f /usr/bin/novara-shell-guard
+killdiag "avant la première panne"
+for n in 1 2 3; do
+  t0=$(date +%s); pkill -9 -u "$USER_NAME" -x plasmashell
+  chk "taskbar-kill9-$n-shell-returns-by-itself" wait_shell 4 150
+  echo "NOTE panne $n : bureau revenu en $(( $(date +%s) - t0 )) s"
+  chk "taskbar-kill9-$n-single-shell" bash -c 'sleep 6; one_shell'
+  chk "taskbar-kill9-$n-pins-kept" pins_have_extra
+  chk "taskbar-kill9-$n-settings-kept" bash -c '[ "$(settings_style)" = capsules ]'
+  killdiag "après la panne $n"
+done
+shot "barre-apres-kill9-capsules" 3
+# quatre gardes simultanés + la surveillance, shell mort : un seul shell
 pkill -9 -u "$USER_NAME" -x plasmashell
-chk taskbar-apply-with-killed-shell switch_style single
-chk taskbar-apply-with-killed-shell-panels bash -c 'wait_shell 1 120 && [ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]'
-chk taskbar-apply-with-killed-shell-pins pins_have_extra
-shot "barre-apres-shell-tue-et-relance" 3
+for i in 1 2 3 4; do U timeout 250 /usr/bin/novara-shell-guard --once >/tmp/guard-par-$i.log 2>&1 & done
+wait
+chk taskbar-guard-concurrent-one-shell bash -c 'wait_shell 4 150 && sleep 6 && one_shell'
+killdiag "après quatre gardes simultanés"
+# la panne frappe les deux autres dispositions : retour de la BONNE disposition
+for st in single bar; do
+  chk "taskbar-prepare-$st" switch_style $st
+  chk "taskbar-$st-before-kill-ok" bash -c "wait_shell 1 60"
+  pkill -9 -u "$USER_NAME" -x plasmashell
+  chk "taskbar-kill9-$st-restores-$st" wait_shell 1 150
+  chk "taskbar-kill9-$st-single-shell" bash -c 'sleep 6; one_shell'
+  chk "taskbar-kill9-$st-pins-kept" pins_have_extra
+  chk "taskbar-kill9-$st-settings-kept" bash -c "[ \"\$(settings_style)\" = $st ]"
+  shot "barre-apres-kill9-$st" 3
+done
+# configuration abîmée par une panne : la surveillance doit revenir à la dernière configuration vérifiée
+chk taskbar-prepare-capsules-for-corruption switch_style capsules spread
+pkill -9 -u "$USER_NAME" -x plasmashell; sleep 1
+printf 'garbage\0\0[[[ not a config\n' > "/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+chown "$USER_NAME": "/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+chk taskbar-corrupted-config-recovered wait_shell 4 200
+chk taskbar-corrupted-config-pins-kept pins_have_extra
+shot "barre-apres-configuration-abimee" 3
 killdiag "fin des tests de récupération"
 cp -f "/home/$USER_NAME/.cache/novara-shell.log" /tmp/novara-shell.log 2>/dev/null
 echo "=====JOURNAL DU SHELL (novara-shell.log)====="; sed 's/^/SHELLLOG /' /tmp/novara-shell.log 2>/dev/null | tail -80

@@ -110,6 +110,7 @@ START_WINDOW = 600      # ... par fenêtre de 10 minutes : au-delà on n'insiste
 
 def shell_env() -> dict:
     """Environnement d'un plasmashell relancé : jamais celui d'un outil hors écran (QT_QPA_PLATFORM=offscreen donnerait un shell vivant mais invisible)."""
+    ensure_session_env()
     env = dict(os.environ)
     if env.get("QT_QPA_PLATFORM", "") in ("offscreen", "minimal", "vnc"):
         env.pop("QT_QPA_PLATFORM", None)
@@ -152,26 +153,54 @@ def start_shell_once() -> str:
         lock.close()
 
 
-def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
-    """Attend que plasmashell réponde sur D-Bus. S'il n'existe plus depuis plus de 8 s (hors redémarrage en cours), tente une relance contrôlée."""
-    import subprocess, time
-    from .controls import resolve
+def ensure_session_env() -> None:
+    """Complète l'environnement graphique manquant (appelé depuis un outil lancé hors de la session : garde, test, terminal distant)."""
+    import glob
+    uid = os.getuid()
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        socks = sorted(glob.glob("/tmp/.X11-unix/X*"))
+        if socks:
+            os.environ["DISPLAY"] = ":" + socks[0].rsplit("X", 1)[1]
+    os.environ.setdefault("XDG_RUNTIME_DIR", f"/run/user/{uid}")
+    os.environ.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path=/run/user/{uid}/bus")
+
+
+def shell_process() -> bool:
+    import subprocess
+    return subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "plasmashell"], capture_output=True).returncode == 0
+
+
+def shell_name_owned() -> bool:
+    """Le nom D-Bus du shell est-il détenu ? Lecture de la liste des noms : contrairement à un appel de méthode, elle ne PROVOQUE JAMAIS
+    l'activation automatique de plasmashell par le bus (lancé alors avec un environnement incomplet, hors de notre contrôle)."""
+    from .controls import resolve
+    r = run(resolve(["qdbus"]))
+    return r.ok and any(line.strip() == "org.kde.plasmashell" for line in r.stdout.splitlines())
+
+
+def shell_ready(wait_s: float = 60.0, start_if_missing: bool = True) -> bool:
+    """Prêt = un processus plasmashell existe ET son nom D-Bus est détenu ET la méthode de script répond.
+    Sans processus depuis plus de 5 s (hors redémarrage voulu, qui relance lui-même plus vite), une relance contrôlée est faite."""
+    import time
+    from .controls import resolve
+    ensure_session_env()
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        _log("shell_ready : aucun affichage graphique, vérification ignorée")
         return True
-    end, gone_since, logged = time.time() + wait_s, None, False
+    end, gone_since, last = time.time() + wait_s, None, None
     while time.time() < end:
-        # prêt = la méthode de script répond réellement (le nom D-Bus apparaît avant que evaluateScript soit disponible)
-        if run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "var novaraPing = 1;"])).ok:
+        alive, owned = shell_process(), shell_name_owned()
+        state = (alive, owned)
+        if state != last:
+            last = state
+            _log(f"shell_ready : processus={alive} nom-dbus={owned} DISPLAY={os.environ.get('DISPLAY')}")
+        if alive and owned and run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "var novaraPing = 1;"])).ok:
             return True
-        alive = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "plasmashell"], capture_output=True).returncode == 0
-        if not logged:
-            logged = True
-            _log(f"shell_ready : le shell ne répond pas encore (processus présent : {alive})")
         if alive:
             gone_since = None
         else:
             gone_since = gone_since or time.time()
-            if start_if_missing and time.time() - gone_since > 8:       # un redémarrage voulu (_reload_shell) relance lui-même dans ce délai
+            if start_if_missing and time.time() - gone_since > 5:
                 if start_shell_once() == "limit":
                     return False
                 gone_since = None
@@ -254,6 +283,8 @@ def panel_count() -> int | None:
         x = run(["xwininfo", "-root", "-tree"])
         if x.ok:
             return panel_windows(x.stdout)
+    if not shell_name_owned():
+        return None
     r = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", "var n = panels().length; print(n); n"]))
     if r.ok:
         m = re.search(r"\b(\d+)\b", r.stdout or "")
@@ -421,21 +452,72 @@ def apply(tb: dict | None = None, template_path: str = LAYOUT_TEMPLATE) -> Resul
     return Result(False, 4, "", f"{reason} — restauration impossible")
 
 
-def recover_if_needed() -> str:
-    """Appelé à chaque ouverture de session : relance plasmashell s'il a disparu et termine un changement interrompu par un plantage."""
-    if not shell_ready(wait_s=60.0):
-        _log("plasmashell ne répond pas après 60 s")
+def _layout_matches_last_good() -> bool:
+    """La disposition affichée correspond-elle à la dernière disposition vérifiée ? (comptage inconnu ou aucun historique = oui, on ne touche à rien)"""
+    good = _read_state(LASTGOOD)
+    if not good:
+        return True
+    n = panel_count()
+    return n is None or n == expected_panels(good)
+
+
+def heal(reason: str = "arrêt du shell") -> str:
+    """Remet un bureau fonctionnel : relance contrôlée, récupération complète si le shell ne repart pas, puis retour à la dernière disposition vérifiée
+    si le shell est revenu avec une autre disposition (configuration abîmée par l'arrêt brutal) ou si un changement avait été interrompu."""
+    _log(f"remise en état ({reason})")
+    start_shell_once()
+    if not shell_ready(wait_s=90.0):
+        _log("le shell ne répond pas après la relance : récupération complète")
         if not hard_recover():
             _log("récupération complète sans effet")
             return "shell-absent"
-        _restore("shell absent")
-        return "restaure"
+    if _read_state(PENDING):
+        _log("changement de disposition interrompu détecté : restauration")
+        back = _restore("changement interrompu")
+        _drop_state(PENDING)
+        return "restaure" if back else "echec"
+    import time
+    time.sleep(8)       # laisse les panneaux se construire avant de comparer
+    if not _layout_matches_last_good():
+        _log("la disposition affichée ne correspond pas à la dernière disposition vérifiée : restauration")
+        back = _restore("disposition différente après " + reason)
+        return "restaure" if back else "echec"
+    return "ok"
+
+
+def recover_if_needed() -> str:
+    """Appelé à chaque ouverture de session : relance plasmashell s'il a disparu et termine un changement interrompu par un plantage."""
+    ensure_session_env()
+    if not shell_process():
+        return heal("shell absent à l'ouverture de session")
+    if not shell_ready(wait_s=60.0):
+        return heal("shell présent mais sans réponse")
     if _read_state(PENDING):
         _log("changement de disposition interrompu détecté : restauration")
         back = _restore("changement interrompu")
         _drop_state(PENDING)
         return "restaure" if back else "echec"
     return "ok"
+
+
+def watch(poll: float = 3.0, missing_polls: int = 2, stop=None, sleep=None) -> None:
+    """Surveillance de session : si plasmashell reste absent plus de poll x missing_polls secondes (un redémarrage voulu est plus court), remise en état.
+    Un seul lanceur existe (verrou + limite de relances) : plusieurs gardes ne peuvent pas créer de doublon."""
+    import time
+    sleep = sleep or time.sleep
+    missing = 0
+    while not (stop and stop()):
+        if shell_process():
+            missing = 0
+        else:
+            missing += 1
+            if missing >= missing_polls:
+                missing = 0
+                try:
+                    heal("plasmashell absent")
+                except Exception as exc:        # noqa: BLE001 - la surveillance ne doit jamais s'arrêter
+                    _log(f"surveillance : {exc}")
+        sleep(poll)
 
 
 def installed_apps(app_dir: str = "/usr/share/applications") -> list[str]:

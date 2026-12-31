@@ -1,6 +1,9 @@
 #!/usr/bin/python3
-"""Garde du bureau : à chaque session, relance plasmashell s'il a disparu et termine/annule un changement de disposition interrompu."""
+"""Garde du bureau. Sans option : remet le bureau en état à l'ouverture de session, puis le surveille pendant toute la session
+(plasmashell tué ou planté : relance contrôlée, retour à la dernière configuration vérifiée). `--once` : une seule vérification."""
 import sys
 from novara import taskbar
-print("novara-shell-guard:", taskbar.recover_if_needed())
+print("novara-shell-guard:", taskbar.recover_if_needed(), flush=True)
+if "--once" not in sys.argv[1:]:
+    taskbar.watch()
 sys.exit(0)

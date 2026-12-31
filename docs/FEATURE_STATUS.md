@@ -126,3 +126,9 @@ Non vérifié : le son n'est pas audible dans la VM (on vérifie fichiers, lecte
 - Plantage en cours de changement : marqueur `taskbar-pending.json` ; `novara-shell-guard` (démarrage de session) relance plasmashell s'il a disparu et termine la restauration.
 - Journal : `~/.cache/novara-shell.log` (changements, échecs, restaurations), `~/.cache/novara-plasmashell.log` (sortie d'un shell relancé).
 - Tests VM : 12 changements successifs, échec simulé, shell tué puis relancé (garde et apply). Non testé : matériel réel.
+
+### Récupération de plasmashell (29–31/12)
+- Constat VM : après `kill -9`, ni le gestionnaire de session ni systemd ne relancent plasmashell dans cette installation.
+- `novara-shell-guard` (autostart) reste actif toute la session : plasmashell absent plus de 6 s → relance contrôlée (verrou unique, 5 relances max / 10 min) → si le shell ne répond pas, récupération complète (dernière configuration vérifiée `~/.config/novara/lastgood/`, à défaut configuration des panneaux écartée en `.broken`) → retour à la dernière disposition vérifiée si la disposition affichée diffère. Épinglages et réglages jamais supprimés.
+- L'état du shell se lit sans appel de méthode D-Bus (un appel peut provoquer l'activation automatique de plasmashell par le bus).
+- Preuves attendues : tests VM `taskbar-kill9-*`, `taskbar-guard-concurrent-one-shell`, `taskbar-corrupted-config-recovered` (non réalisés tant que le run n'est pas vert).
