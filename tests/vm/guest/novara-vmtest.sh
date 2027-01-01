@@ -228,7 +228,22 @@ assert len(e) == 1 and e[0][\"count\"] == 2, e"'
   sleep 7
   shot notif-reboot-historique-quick 8
   close_all_gui
-  capsule_check apres-redemarrage
+  shell_up() { pgrep -u "$USER_NAME" -x plasmashell >/dev/null; }
+  count_panels() { U python3 -c "from novara import taskbar; print(taskbar.panel_count())" 2>/dev/null; }
+  one_shell() { [ "$(pgrep -u "$USER_NAME" -x plasmashell | wc -l)" = 1 ]; }
+  export -f shell_up count_panels one_shell
+  RSX="$(cat /var/lib/novara-vmtest/reboot-style-expected)"
+  for _ in $(seq 1 60); do shell_up && break; sleep 2; done
+  chk reboot-layout-style-kept bash -c "[ \"\$(U python3 -c \"from novara import settings; print(settings.load()['taskbar']['style'])\")\" = $RSX ]"
+  chk reboot-layout-settings-kept bash -c "[ \"\$(U python3 -c \"from novara import settings; t = settings.load()['taskbar']; print(t['style'], t['height'], t.get('position'))\")\" = \"\$(cat /var/lib/novara-vmtest/reboot-settings-expected)\" ]"
+  chk reboot-layout-one-panel bash -c 'for _ in $(seq 1 40); do [ "$(count_panels)" = 1 ] && exit 0; sleep 2; done; exit 1'
+  chk reboot-layout-pin-kept bash -c "U python3 -c \"
+from novara import taskbar
+t = open('/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc').read()
+assert '\$(cat /var/lib/novara-vmtest/reboot-pin-expected)' in (taskbar.pinned_from_appletsrc(t) or [])\""
+  chk reboot-layout-single-shell bash -c 'one_shell'
+  shot "layout-apres-redemarrage-$RSX" 6
+  capsule_check apres-redemarrage 1
   echo "=====BILAN====="
   echo "MEASURE checks_pass_stage2 $PF"
   echo "MEASURE checks_fail_stage2 $FF"
@@ -1057,6 +1072,15 @@ echo "NOTE historique attendu après redémarrage : $(cat /var/lib/novara-vmtest
 shot notif-avant-redemarrage 8
 close_all_gui
 
+# disposition choisie AVANT le redémarrage réel (une barre flottante ou barre droite selon l'installation) : doit être conservée
+RS="$(cat /usr/local/lib/novara-vmtest/reboot-style 2>/dev/null || echo single)"
+chk reboot-style-apply switch_style "$RS"
+sleep 20
+chk reboot-style-panels bash -c '[ "$(count_panels)" = 1 ]'
+shot "layout-avant-redemarrage-$RS" 4
+echo "$RS" > /var/lib/novara-vmtest/reboot-style-expected
+echo "$EXTRA" > /var/lib/novara-vmtest/reboot-pin-expected
+U python3 -c "from novara import settings; t = settings.load()['taskbar']; print(t['style'], t['height'], t.get('position'))" > /var/lib/novara-vmtest/reboot-settings-expected
 echo "=====BILAN====="
 echo "MEASURE checks_pass $PF"
 echo "MEASURE checks_fail $FF"

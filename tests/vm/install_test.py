@@ -163,7 +163,7 @@ def fullscreen_install_page(pix, w, h):
     return None
 
 
-def inject_guest_tests(raw, user):
+def inject_guest_tests(raw, user, reboot_style="single"):
     """Monte le disque de test en écriture et y dépose le test fonctionnel + son unité systemd (disque jetable)."""
     loop = sh(["sudo", "losetup", "-Pf", "--show", raw]).stdout.strip()
     mnt = os.path.join(os.path.dirname(raw), "mnt-inject")
@@ -180,6 +180,7 @@ def inject_guest_tests(raw, user):
         sh(["sudo", "mount", root, mnt])
         sh(["sudo", "install", "-d", f"{mnt}/usr/local/lib/novara-vmtest", f"{mnt}/etc/systemd/system/graphical.target.wants"])
         sh(["sudo", "install", "-m", "0755", f"{here}/guest/novara-vmtest.sh", f"{mnt}/usr/local/lib/novara-vmtest/novara-vmtest.sh"])
+        sh(["sudo", "bash", "-c", f"printf '%s\\n' {reboot_style} > {mnt}/usr/local/lib/novara-vmtest/reboot-style"])   # disposition choisie avant le VRAI redémarrage
         sh(["sudo", "install", "-m", "0644", f"{here}/guest/novara-vmtest.service", f"{mnt}/etc/systemd/system/novara-vmtest.service"])
         fx = os.path.join(here, "ota-fixture")
         if os.path.isdir(fx):          # lots de test Novara Update (clés jetables), voir make_ota_fixture.sh
@@ -463,7 +464,7 @@ def main():
         return 1
 
     # ---------- Injection des tests fonctionnels dans le disque de TEST (jamais dans le produit) ----------
-    inject_guest_tests(disk, a.user)
+    inject_guest_tests(disk, a.user, "bar" if a.manual else "single")   # installation auto : « une barre » ; manuelle : « barre droite »
 
     # ---------- Phase B : premier démarrage du disque installé + tests fonctionnels dans la VM ----------
     t1 = time.time()
