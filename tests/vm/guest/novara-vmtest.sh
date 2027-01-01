@@ -562,8 +562,13 @@ app = QApplication([])
 from novara import settings, taskbar_panel, themes
 conf = settings.load()
 app.setStyleSheet(themes.stylesheet(conf["theme"], 100, conf["animations"]))
-p = taskbar_panel.TaskbarPanel(conf, lambda fn, cb, *a: None)
-p.schedule = lambda: None
+def bg(fn, cb, *a):                       # exécuteur synchrone : le vrai code applique réellement la disposition choisie
+    try:
+        r = fn(*a)
+    except Exception as e:
+        r = e
+    cb(r)
+p = taskbar_panel.TaskbarPanel(conf, bg)
 p.setWindowTitle("Novara - Barre des taches (test)")
 p.resize(700, 640)
 p.move(8, 8)
@@ -580,6 +585,8 @@ def poll():
             open("/tmp/panel-select", "w").close()      # /tmp est « sticky » : à défaut de pouvoir supprimer, on vide le fichier
         if style:
             p.select(style)
+            p.timer.stop()
+            p.apply_now()                 # la barre réelle en bas d'écran doit correspondre à la carte sélectionnée
 timer = QTimer(); timer.timeout.connect(poll); timer.start(300)
 QTimer.singleShot(150000, app.quit)
 app.exec_()
@@ -643,9 +650,15 @@ rm -f /tmp/panel-select /tmp/panel-quit
 U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/show-panel.py >/tmp/showpanel.log 2>&1 &
 sleep 6
 shot "reglages-barre-1-capsules" 3
-echo single > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 4
+echo single > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 30
+chk settings-card2-real-bar-single U python3 -c "
+from novara import taskbar, settings
+assert settings.load()['taskbar']['style'] == 'single' and taskbar.panel_count() == 1, (settings.load()['taskbar']['style'], taskbar.panel_count())"
 shot "reglages-barre-2-une-barre" 3
-echo bar > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 4
+echo bar > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 30
+chk settings-card3-real-bar-straight U python3 -c "
+from novara import taskbar, settings
+assert settings.load()['taskbar']['style'] == 'bar' and taskbar.panel_count() == 1, (settings.load()['taskbar']['style'], taskbar.panel_count())"
 shot "reglages-barre-3-barre-droite" 3
 touch /tmp/panel-quit; sleep 3; rm -f /tmp/panel-quit
 # --- robustesse : changements REPÉTÉS entre les trois dispositions, échec simulé avec restauration automatique, shell tué puis relancé
