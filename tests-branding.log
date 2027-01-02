@@ -1,0 +1,81 @@
+[16:53:05] Logo et icônes
+[16:53:06] Fonds d'écran par thème (9 thèmes, générés depuis la palette)
+9 fonds générés
+[16:53:07] Fonds d'écran
+[16:53:09] Images de l'installateur (logo, icône, accueil, diaporama)
+[16:53:09] Indicateur de chargement : arc qui tourne (style Windows 11), plus de petits points
+[16:53:09] Branding généré dans /home/runner/work/Novara-OS-Source/Novara-OS-Source/work/branding-out
+work/branding-out/icons/:
+total 116
+drwxr-xr-x 2 runner runner  4096 Jan  2 16:53 .
+drwxr-xr-x 9 runner runner  4096 Jan  2 16:53 ..
+-rw-r--r-- 1 runner runner  8845 Jan  2 16:53 novara-128.png
+-rw-r--r-- 1 runner runner   645 Jan  2 16:53 novara-16.png
+-rw-r--r-- 1 runner runner   962 Jan  2 16:53 novara-22.png
+-rw-r--r-- 1 runner runner 20790 Jan  2 16:53 novara-256.png
+-rw-r--r-- 1 runner runner  1511 Jan  2 16:53 novara-32.png
+-rw-r--r-- 1 runner runner  2588 Jan  2 16:53 novara-48.png
+-rw-r--r-- 1 runner runner 49657 Jan  2 16:53 novara-512.png
+-rw-r--r-- 1 runner runner  3713 Jan  2 16:53 novara-64.png
+
+work/branding-out/installer/:
+total 612
+drwxr-xr-x 2 runner runner   4096 Jan  2 16:53 .
+drwxr-xr-x 9 runner runner   4096 Jan  2 16:53 ..
+-rw-r--r-- 1 runner runner   3713 Jan  2 16:53 icon.png
+-rw-r--r-- 1 runner runner  20790 Jan  2 16:53 logo.png
+-rw-r--r-- 1 runner runner 142181 Jan  2 16:53 slide1.png
+-rw-r--r-- 1 runner runner 139303 Jan  2 16:53 slide2.png
+-rw-r--r-- 1 runner runner 144147 Jan  2 16:53 slide3.png
+-rw-r--r-- 1 runner runner 134415 Jan  2 16:53 slide4.png
+-rw-r--r-- 1 runner runner  19237 Jan  2 16:53 welcome.png
+
+work/branding-out/plymouth/:
+total 28
+drwxr-xr-x 2 runner runner 4096 Jan  2 16:53 .
+drwxr-xr-x 9 runner runner 4096 Jan  2 16:53 ..
+-rw-r--r-- 1 runner runner 1321 Jan  2 16:53 arc.png
+-rw-r--r-- 1 runner runner  538 Jan  2 16:53 arc.svg
+-rw-r--r-- 1 runner runner 7006 Jan  2 16:53 logo.png
+-rw-r--r-- 1 runner runner 2140 Jan  2 16:53 watermark.png
+
+work/branding-out/sddm/:
+total 648
+drwxr-xr-x 2 runner runner   4096 Jan  2 16:53 .
+drwxr-xr-x 9 runner runner   4096 Jan  2 16:53 ..
+-rw-r--r-- 1 runner runner 651648 Jan  2 16:53 background.png
+
+work/branding-out/themes-svg/:
+total 44
+drwxr-xr-x 2 runner runner 4096 Jan  2 16:53 .
+drwxr-xr-x 9 runner runner 4096 Jan  2 16:53 ..
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 blue.svg
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 burgundy.svg
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 dark.svg
+-rw-r--r-- 1 runner runner 1793 Jan  2 16:53 glass.svg
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 green.svg
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 light.svg
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 orange.svg
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 purple.svg
+-rw-r--r-- 1 runner runner 1643 Jan  2 16:53 red.svg
+
+work/branding-out/themes/:
+total 2360
+drwxr-xr-x 2 runner runner   4096 Jan  2 16:53 .
+drwxr-xr-x 9 runner runner   4096 Jan  2 16:53 ..
+-rw-r--r-- 1 runner runner 281612 Jan  2 16:53 blue.png
+-rw-r--r-- 1 runner runner 247760 Jan  2 16:53 burgundy.png
+-rw-r--r-- 1 runner runner 246449 Jan  2 16:53 dark.png
+-rw-r--r-- 1 runner runner 343236 Jan  2 16:53 glass.png
+-rw-r--r-- 1 runner runner 237799 Jan  2 16:53 green.png
+-rw-r--r-- 1 runner runner 265522 Jan  2 16:53 light.png
+-rw-r--r-- 1 runner runner 247255 Jan  2 16:53 orange.png
+-rw-r--r-- 1 runner runner 280616 Jan  2 16:53 purple.png
+-rw-r--r-- 1 runner runner 240590 Jan  2 16:53 red.png
+
+work/branding-out/wallpapers/:
+total 2264
+drwxr-xr-x 2 runner runner    4096 Jan  2 16:53 .
+drwxr-xr-x 9 runner runner    4096 Jan  2 16:53 ..
+-rw-r--r-- 1 runner runner  651648 Jan  2 16:53 novara-1920x1080.png
+-rw-r--r-- 1 runner runner 1653612 Jan  2 16:53 novara-3840x2160.png
