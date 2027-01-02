@@ -1,0 +1,7 @@
+[15:44:07] Extraction du contenu de l'ISO
+xorriso : UPDATE :     859 files restored (4988.8m) in 10 seconds , 314.4xD
+xorriso : UPDATE :     908 files restored (5197.3m) in 11 seconds = 372.4xD
+Extracted from ISO image: file '/'='/home/runner/work/Novara-OS-Source/Novara-OS-Source/work/iso'
+[15:44:17] Mémorisation des paramètres de démarrage (El Torito, MBR, GPT)
+[15:44:18] Système unique : filesystem.squashfs
+[15:44:40] rootfs prêt : 7.8G

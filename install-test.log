@@ -1,0 +1,451 @@
+[install] capture install-01-01-demarrage-installateur.png page=Bienvenue
+[install] capture install-02-page-emplacement.png page=Emplacement
+[install] capture install-03-page-clavier.png page=Clavier
+[install] capture install-04-page-partitions.png page=Partitions
+[install] capture install-05-partitions-effacer-le-disque.png page=Partitions
+[install] capture install-06-page-utilisateurs-vide.png page=Utilisateurs
+[install] capture install-07-utilisateurs-nom-saisi.png page=Utilisateurs
+[install] capture install-08-utilisateurs-rempli.png page=Utilisateurs
+[install] capture install-09-page-resume.png page=Résumé
+[install] capture install-10-confirmation-installation.png page=Résumé
+[install] capture install-11-installation-demarree.png page=Installer
+[install] capture install-12-progression-01.png page=Installer
+[install] capture install-13-progression-02.png page=Installer
+[install] capture install-14-progression-03.png page=Installer
+[install] capture install-15-progression-04.png page=Terminer
+[install] capture install-16-apres-termine.png page=?
+[firstboot] capture firstboot-01-01-ecran-de-connexion.png page=?
+[firstboot] capture firstboot-02-01b-connexion-apres-clic.png page=?
+[firstboot] capture firstboot-03-01c-champ-mot-de-passe-saisie.png page=?
+[firstboot] capture firstboot-04-02-bureau-apres-connexion.png page=?
+[firstboot] capture firstboot-05-03-bureau-stabilise.png page=?
+[firstboot] capture firstboot-06-guest-notifications-toasts.png page=?
+[firstboot] capture firstboot-07-guest-toasts-4-niveaux.png page=?
+[firstboot] capture firstboot-08-guest-theme-glass-bureau.png page=?
+[firstboot] capture firstboot-09-guest-tint-barre-red.png page=?
+[firstboot] capture firstboot-10-guest-tint-barre-blue.png page=?
+[firstboot] capture firstboot-11-guest-tint-barre-green.png page=?
+[firstboot] capture firstboot-12-guest-app-settings.png page=?
+[firstboot] capture firstboot-13-guest-app-about.png page=?
+[firstboot] capture firstboot-14-guest-app-menu.png page=?
+[firstboot] capture firstboot-15-guest-app-quick.png page=?
+[firstboot] capture firstboot-16-guest-app-control-center.png page=?
+[firstboot] capture firstboot-17-guest-app-security.png page=?
+[firstboot] capture firstboot-18-guest-app-monitor.png page=?
+[firstboot] capture firstboot-19-guest-app-files.png page=?
+[firstboot] capture firstboot-20-guest-app-notifications.png page=?
+[firstboot] capture firstboot-21-guest-app-devtools.png page=?
+[firstboot] capture firstboot-22-guest-app-debug.png page=?
+[firstboot] capture firstboot-23-guest-app-users.png page=?
+[firstboot] capture firstboot-24-guest-app-recovery.png page=?
+[firstboot] capture firstboot-25-guest-app-updater.png page=?
+[firstboot] capture firstboot-26-guest-app-store.png page=?
+[firstboot] capture firstboot-27-guest-app-sysinfo.png page=?
+[firstboot] capture firstboot-28-guest-app-welcome.png page=?
+[firstboot] capture firstboot-29-guest-taskbar.png page=?
+[firstboot] capture firstboot-30-guest-capsules-fond-uni-premier-demarrage.png page=?
+[firstboot] capture firstboot-31-guest-capsules-fond-uni-layout-single.png page=?
+[firstboot] capture firstboot-32-guest-layout-single-fond-reel.png page=?
+[firstboot] capture firstboot-33-guest-capsules-fond-uni-layout-bar.png page=?
+[firstboot] capture firstboot-34-guest-layout-bar-fond-reel.png page=?
+[firstboot] capture firstboot-35-guest-capsules-fond-uni-layout-center-grp.png page=?
+[firstboot] capture firstboot-36-guest-layout-center-grp-fond-reel.png page=?
+[firstboot] capture firstboot-37-guest-capsules-fond-uni-layout-capsules-spread.png page=?
+[firstboot] capture firstboot-38-guest-layout-capsules-spread-fond-reel.png page=?
+[firstboot] capture firstboot-39-guest-capsules-flottantes-sous-fenetre.png page=?
+[firstboot] capture firstboot-40-guest-reglages-barre-1-capsules.png page=?
+[firstboot] capture firstboot-41-guest-reglages-barre-2-une-barre.png page=?
+[firstboot] capture firstboot-42-guest-reglages-barre-3-barre-droite.png page=?
+[firstboot] capture firstboot-43-guest-barre-apres-changements-repetes.png page=?
+[firstboot] capture firstboot-44-guest-barre-apres-kill9-capsules.png page=?
+[firstboot] capture firstboot-45-guest-barre-apres-kill9-single.png page=?
+[firstboot] capture firstboot-46-guest-barre-apres-kill9-bar.png page=?
+[firstboot] capture firstboot-47-guest-barre-apres-configuration-abimee.png page=?
+[firstboot] capture firstboot-48-guest-capsules-fond-uni-final-apres-robustesse.png page=?
+[firstboot] capture firstboot-49-guest-lockscreen.png page=?
+[firstboot] capture firstboot-50-guest-lockscreen-interaction.png page=?
+[firstboot] capture firstboot-51-guest-guest-publisher.png page=?
+[firstboot] capture firstboot-52-guest-notif-menu-ouvert-sans-toast.png page=?
+[firstboot] capture firstboot-53-guest-notif-quick-ouvert-sans-toast.png page=?
+[firstboot] capture firstboot-54-guest-notif-liberees-apres-menus.png page=?
+[firstboot] capture firstboot-55-guest-notif-antispam-actif.png page=?
+[firstboot] capture firstboot-56-guest-notif-6-niveaux-et-pastille.png page=?
+[firstboot] capture firstboot-57-guest-notif-avant-clic-trait.png page=?
+[firstboot] capture firstboot-58-guest-notif-clic-trait.png page=?
+[firstboot] capture firstboot-59-guest-notif-avant-redemarrage.png page=?
+[firstboot] capture firstboot-60-guest-layout-avant-redemarrage-single.png page=?
+[rebooted] capture rebooted-01-01-ecran-de-connexion-apres-redemarrage.png page=?
+[rebooted] capture rebooted-02-guest-notif-reboot-pastille.png page=?
+[rebooted] capture rebooted-03-guest-notif-reboot-historique-quick.png page=?
+[rebooted] capture rebooted-04-guest-layout-apres-redemarrage-single.png page=?
+[rebooted] capture rebooted-05-guest-capsules-fond-uni-layout-single-apres-redemarrage.png page=?
+# Rapport du test d'installation
+
+- OK    page « Bienvenue » atteinte (démarrage direct sur l'installateur Novara) page détectée : Bienvenue
+- OK    page « Emplacement » atteinte (navigation) page détectée : Emplacement
+- OK    page « Clavier » atteinte (navigation) page détectée : Clavier
+- OK    page « Partitions » atteinte (navigation) page détectée : Partitions
+- OK    page « Utilisateurs » atteinte (partitionnement accepté) page détectée : Utilisateurs
+- OK    page « Résumé » atteinte (compte utilisateur accepté) page détectée : Résumé
+- OK    page « Installer » atteinte (installation lancée) page détectée : Installer
+- OK    installation terminée et redémarrage demandé (QEMU quitte) 576 s
+- OK    disque installé démarre sans l'ISO (captures prises) 272 s
+- OK    tests fonctionnels dans la VM terminés (339 contrôles) 
+- OK    partition EFI (vfat) créée (/dev/loop0p1)
+- OK    partition racine Linux créée (/dev/loop0p2)
+- OK    os-release = Novara OS Belgrade (PRETTY_NAME="Novara OS Belgrade 1.0")
+- OK    utilisateur « testnovara » créé 
+- OK    mot de passe haché (jamais en clair) (hash $y$/$6$ attendu)
+- OK    pas de compte root avec mot de passe 
+- OK    « testnovara » dans le groupe sudo 
+- OK    fstab présent 
+- OK    UFW activé 
+- OK    thème SDDM Novara configuré 
+- OK    paquet Python novara installé 
+- OK    installateur retiré du système installé 
+- OK    GRUB_DISTRIBUTOR Novara (GRUB_DISTRIBUTOR='Novara OS')
+- OK    grub.cfg contient l'entrée Novara OS (menuentry 'Novara OS GNU/Linux' --class novara --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple-4e18ea33-e9df-4635-bd2a-708a1d0de7c7' { | menuentry "Memory test (memtest8)
+- OK    noyau installé dans /boot 
+- OK    nom de machine défini (test-standardpc)
+- OK    dossier personnel créé 
+- OK    première session Plasma exécutée (config Novara du premier login) (créé par novara-first-login)
+- OK    chargeur EFI installé (grubx64/shimx64) 
+- OK    session-plasma 
+- OK    os-release 
+- OK    credits-novara 
+- OK    no-kubuntu-in-visible-menus 
+- OK    os-release-not-kubuntu 
+- OK    brand-grub-menu 
+- OK    brand-etc-issue 
+- OK    brand-etc-issue-novara 
+- OK    brand-plymouth-theme-novara 
+- OK    brand-start-menu-clean 
+- OK    brand-legal-notice-present 
+- OK    systemd-no-failed-units 
+- OK    ufw-active 
+- OK    apparmor-enabled 
+- OK    polkit-policy-installed 
+- OK    polkit-action-known 
+- OK    helper-installed 
+- OK    helper-refuse-user-sans-pkexec 
+- OK    helper-rejette-arguments 
+- OK    helper-ufw-status-root 
+- OK    unattended-upgrades-enabled 
+- OK    sysctl-novara 
+- OK    apport-whoopsie-off 
+- OK    zram-or-swap 
+- OK    locale-fr-en 
+- OK    nm-running 
+- OK    network-ip 
+- OK    dns-resolves 
+- OK    http-ubuntu-archive 
+- OK    sysinfo-nmcli 
+- OK    audio-device 
+- OK    pipewire-running 
+- OK    wireplumber-status 
+- OK    volume-control 
+- OK    volume-readback 
+- OK    mute-toggle 
+- OK    apt-update 
+- OK    updater-core 
+- OK    apt-sources-ubuntu 
+- OK    unattended-dry-run 
+- OK    notificationd-running 
+- OK    dbus-service-introspect 
+- OK    notify-info 
+- OK    notify-normal 
+- OK    notify-success 
+- OK    notify-warning 
+- OK    notify-urgent 
+- OK    notify-critical 
+- OK    history-has-4 
+- OK    dnd-masks-normal 
+- OK    theme-burgundy 
+- OK    theme-burgundy-appliqué 
+- OK    theme-red 
+- OK    theme-red-appliqué 
+- OK    theme-orange 
+- OK    theme-orange-appliqué 
+- OK    theme-purple 
+- OK    theme-purple-appliqué 
+- OK    theme-blue 
+- OK    theme-blue-appliqué 
+- OK    theme-green 
+- OK    theme-green-appliqué 
+- OK    theme-light 
+- OK    theme-light-appliqué 
+- OK    theme-dark 
+- OK    theme-dark-appliqué 
+- OK    theme-glass 
+- OK    theme-glass-appliqué 
+- OK    wallpaper-files 
+- OK    tint-apply-red 
+- OK    tint-red-dominant 
+- OK    tint-panel-theme-red 
+- OK    tint-apply-blue 
+- OK    tint-blue-dominant 
+- OK    tint-panel-theme-blue 
+- OK    tint-apply-green 
+- OK    tint-green-dominant 
+- OK    tint-panel-theme-green 
+- OK    tint-schemes-differ 
+- OK    panel-svg-follows-scheme 
+- OK    i18n-fr 
+- OK    app-settings 
+- OK    app-about 
+- OK    app-menu 
+- OK    window-mapped-menu 
+- OK    app-quick 
+- OK    window-mapped-quick 
+- OK    app-control-center 
+- OK    app-security 
+- OK    app-monitor 
+- OK    app-files 
+- OK    app-notifications 
+- OK    app-devtools 
+- OK    app-debug 
+- OK    app-users 
+- OK    app-recovery 
+- OK    app-updater 
+- OK    app-store 
+- OK    app-sysinfo 
+- OK    app-welcome 
+- OK    security-collect 
+- OK    recovery-backup 
+- OK    files-list-home 
+- OK    users-parse 
+- OK    devtools-journal 
+- OK    services-list 
+- OK    profile-performance-config 
+- OK    laf-novara-installed 
+- OK    laf-no-kde-credit 
+- OK    laf-selected 
+- OK    discover-hidden 
+- OK    sddm-real-users-only 
+- OK    sddm-theme-files 
+- OK    photo-set 
+- OK    photo-files 
+- OK    photo-refuses-non-png 
+- OK    photo-refuses-system-user 
+- OK    display-name-set 
+- OK    display-name-refuses-colon 
+- OK    photo-remove 
+- OK    debug-no-default-pin 
+- OK    debug-verify-unset 
+- OK    debug-pin-set 
+- OK    debug-verify-ok 
+- OK    debug-verify-wrong 
+- OK    debug-pin-refuses-short 
+- OK    notify-timed 
+- OK    profile-performance 
+- OK    profile-economy 
+- OK    profile-balanced 
+- OK    hwdetect-run 
+- OK    taskbar-apply 
+- OK    taskbar-four-capsules 
+- OK    taskbar-has-tasks-tray-clock 
+- OK    taskbar-launchers-four-or-more 
+- OK    taskbar-has-launcher 
+- OK    taskbar-floating-flag-written 
+- OK    capsules-premier-demarrage-quatre-capsules 
+- OK    capsules-premier-demarrage-ecarts-entre-capsules>=12px 
+- OK    capsules-premier-demarrage-marge-gauche>=6px 
+- OK    capsules-premier-demarrage-marge-droite>=6px 
+- OK    capsules-premier-demarrage-marge-bas>=6px 
+- OK    capsules-premier-demarrage-coins-arrondis 
+- OK    capsules-premier-demarrage-pas-de-traits-parasites 
+- OK    capsules-premier-demarrage-marges-laterales-symetriques 
+- OK    taskbar-panel-ui 
+- OK    taskbar-user-pin-visible-in-plasma 
+- OK    switch-single 
+- OK    switch-single-style-saved 
+- OK    switch-single-pinned-kept 
+- OK    capsules-layout-single-quatre-capsules 
+- OK    capsules-layout-single-ecarts-entre-capsules>=12px 
+- OK    capsules-layout-single-marge-gauche>=6px 
+- OK    capsules-layout-single-marge-droite>=6px 
+- OK    capsules-layout-single-marge-bas>=6px 
+- OK    capsules-layout-single-coins-arrondis 
+- OK    capsules-layout-single-pas-de-traits-parasites 
+- OK    capsules-layout-single-marges-laterales-symetriques 
+- OK    switch-bar 
+- OK    switch-bar-style-saved 
+- OK    switch-bar-pinned-kept 
+- OK    capsules-layout-bar-quatre-capsules 
+- OK    capsules-layout-bar-marge-droite>=6px 
+- OK    capsules-layout-bar-marge-bas>=6px 
+- OK    capsules-layout-bar-coins-arrondis 
+- OK    capsules-layout-bar-pas-de-traits-parasites 
+- OK    layout-bar-right-aligned-compact 
+- OK    switch-center-grp 
+- OK    switch-center-grp-style-saved 
+- OK    switch-center-grp-pinned-kept 
+- OK    capsules-layout-center-grp-quatre-capsules 
+- OK    capsules-layout-center-grp-ecarts-entre-capsules>=12px 
+- OK    capsules-layout-center-grp-marge-gauche>=6px 
+- OK    capsules-layout-center-grp-marge-droite>=6px 
+- OK    capsules-layout-center-grp-marge-bas>=6px 
+- OK    capsules-layout-center-grp-coins-arrondis 
+- OK    capsules-layout-center-grp-pas-de-traits-parasites 
+- OK    capsules-layout-center-grp-marges-laterales-symetriques 
+- OK    layout-center-grouped 
+- OK    switch-capsules-spread 
+- OK    switch-capsules-spread-style-saved 
+- OK    switch-capsules-spread-pinned-kept 
+- OK    capsules-layout-capsules-spread-quatre-capsules 
+- OK    capsules-layout-capsules-spread-ecarts-entre-capsules>=12px 
+- OK    capsules-layout-capsules-spread-marge-gauche>=6px 
+- OK    capsules-layout-capsules-spread-marge-droite>=6px 
+- OK    capsules-layout-capsules-spread-marge-bas>=6px 
+- OK    capsules-layout-capsules-spread-coins-arrondis 
+- OK    capsules-layout-capsules-spread-pas-de-traits-parasites 
+- OK    capsules-layout-capsules-spread-marges-laterales-symetriques 
+- ECHEC capsules-float-under-window (PROBE x=100 bord-bas=(251, 0, 251) capsule=(78, 45, 70) PROBE x=250 bord-bas=(251, 0, 251) capsule=(78, 45, 70) PROBE x=440 bord-bas=(251, 0, 251) capsule=(198, 204, 207))
+- OK    settings-card2-real-bar-single 
+- OK    settings-card3-real-bar-right-aligned 
+- OK    taskbar-repeated-switches-10 
+- OK    taskbar-failed-layout-reports-error-and-restores 
+- OK    taskbar-restored-shell-has-panels 
+- OK    taskbar-restored-pins-kept 
+- OK    taskbar-shell-journal-written 
+- OK    taskbar-watch-running 
+- OK    taskbar-kill9-1-shell-returns-by-itself 
+- OK    taskbar-kill9-1-single-shell 
+- OK    taskbar-kill9-1-pins-kept 
+- OK    taskbar-kill9-1-settings-kept 
+- OK    taskbar-kill9-2-shell-returns-by-itself 
+- OK    taskbar-kill9-2-single-shell 
+- OK    taskbar-kill9-2-pins-kept 
+- OK    taskbar-kill9-2-settings-kept 
+- OK    taskbar-kill9-3-shell-returns-by-itself 
+- OK    taskbar-kill9-3-single-shell 
+- OK    taskbar-kill9-3-pins-kept 
+- OK    taskbar-kill9-3-settings-kept 
+- OK    taskbar-guard-concurrent-one-shell 
+- OK    taskbar-prepare-single 
+- OK    taskbar-single-before-kill-ok 
+- OK    taskbar-kill9-single-restores-single 
+- OK    taskbar-kill9-single-single-shell 
+- OK    taskbar-kill9-single-pins-kept 
+- OK    taskbar-kill9-single-settings-kept 
+- OK    taskbar-prepare-bar 
+- OK    taskbar-bar-before-kill-ok 
+- OK    taskbar-kill9-bar-restores-bar 
+- OK    taskbar-kill9-bar-single-shell 
+- OK    taskbar-kill9-bar-pins-kept 
+- OK    taskbar-kill9-bar-settings-kept 
+- OK    taskbar-prepare-capsules-for-corruption 
+- OK    taskbar-corrupted-config-recovered 
+- OK    taskbar-corrupted-config-pins-kept 
+- OK    taskbar-corrupted-config-wallpaper-kept 
+- OK    taskbar-corrupted-config-copy-kept 
+- OK    capsules-final-apres-robustesse-quatre-capsules 
+- OK    capsules-final-apres-robustesse-ecarts-entre-capsules>=12px 
+- OK    capsules-final-apres-robustesse-marge-gauche>=6px 
+- OK    capsules-final-apres-robustesse-marge-droite>=6px 
+- OK    capsules-final-apres-robustesse-marge-bas>=6px 
+- OK    capsules-final-apres-robustesse-coins-arrondis 
+- OK    capsules-final-apres-robustesse-pas-de-traits-parasites 
+- OK    capsules-final-apres-robustesse-marges-laterales-symetriques 
+- OK    shell-guard-autostart-installed 
+- OK    shell-guard-executable 
+- OK    launcher-plasmoid-installed 
+- OK    lock-greeter-running 
+- OK    anim-effects-enabled 
+- OK    sound-player-present 
+- OK    ota-build-info 
+- OK    ota-pubkey-shipped 
+- OK    ota-refuses-garbage 
+- OK    ota-refuses-unsigned 
+- OK    ota-check-api-or-network-unavailable 
+- OK    ota-cryptography-available 
+- OK    ota-e2e-product-key-refuses 
+- OK    ota-e2e-tampered-refused 
+- OK    ota-e2e-apply 
+- OK    ota-e2e-build-updated 
+- OK    ota-e2e-marker-present 
+- OK    ota-e2e-apps-still-import 
+- OK    ota-e2e-user-data-kept 
+- OK    ota-e2e-rollback 
+- OK    ota-e2e-rollback-build-restored 
+- OK    ota-e2e-rollback-marker-removed 
+- OK    ota-e2e-user-data-kept-after-rollback 
+- OK    ota-e2e-product-key-restored 
+- OK    secrets-no-signing-private-key 
+- OK    secrets-enc-key-root-only 
+- OK    secrets-no-debug-pin-in-system 
+- OK    server-desktop-has-no-publisher 
+- OK    server-cli-refused-on-desktop 
+- OK    server-install 
+- OK    server-edition-file 
+- OK    server-keydir-private 
+- OK    server-keygen 
+- OK    server-key-encrypted 
+- OK    server-key-mode-600 
+- OK    server-key-not-the-product-key 
+- OK    server-publish-wrong-passphrase 
+- OK    server-publish-dry-run 
+- OK    server-publish 
+- OK    server-publish-assets 
+- OK    server-history-recorded 
+- OK    server-publish-downgrade-refused 
+- OK    server-client-verifies-publication 
+- OK    server-gui-window-running 
+- OK    server-cleanup-back-to-desktop 
+- OK    installer-no-kde-ubuntu-in-slides 
+- OK    notif-daemon-restarted 
+- OK    notif-count-zero-state 
+- OK    notif-dbus-count 
+- OK    notif-held-while-menu-open 
+- OK    notif-released-after-menu 
+- OK    notif-held-while-quick-open 
+- OK    notif-released-after-quick 
+- OK    notif-count-after-popups 
+- OK    notif-auto-dismissed-after-20s 
+- OK    notif-kept-in-history-after-20s 
+- OK    notif-antispam-history-keeps-all 
+- OK    notif-antispam-limits-toasts 
+- OK    notif-antispam-off-shows-all 
+- OK    notif-antispam-cleanup-count 
+- OK    notif-send-info 
+- OK    notif-send-normal 
+- OK    notif-send-success 
+- OK    notif-send-warning 
+- OK    notif-send-urgent 
+- OK    notif-send-critical 
+- OK    notif-count-8 
+- OK    notif-no-duplicate-count 
+- OK    notif-duplicate-counter-x2 
+- OK    notif-toast-windows-visible 
+- OK    notif-persist-across-daemon-restart 
+- OK    notif-single-toast-before-click 
+- OK    notif-bar-click-closes-toast 
+- OK    notif-bar-click-keeps-history 
+- OK    notif-timed-appears 
+- OK    notif-timed-disappears 
+- OK    notif-timed-kept-in-history 
+- OK    notif-sound-files-and-player 
+- OK    notif-sound-off-setting 
+- OK    notif-ui-behaviour 
+- OK    notif-count-zero-after-clear 
+- OK    reboot-style-apply 
+- OK    reboot-style-panels 
+- OK    session-plasma 
+- OK    notificationd-running-after-reboot 
+- OK    notif-persist-count 
+- OK    notif-persist-titles 
+- OK    notif-persist-dedup-kept 
+- OK    notif-state-regenerated-after-reboot 
+- OK    reboot-layout-style-kept 
+- OK    reboot-layout-settings-kept 
+- OK    reboot-layout-one-panel 
+- OK    reboot-layout-pin-kept 
+- OK    reboot-layout-single-shell 
+- OK    capsules-layout-single-apres-redemarrage-quatre-capsules 
+- OK    capsules-layout-single-apres-redemarrage-ecarts-entre-capsules>=12px 
+- OK    capsules-layout-single-apres-redemarrage-marge-gauche>=6px 
+- OK    capsules-layout-single-apres-redemarrage-marge-droite>=6px 
+- OK    capsules-layout-single-apres-redemarrage-marge-bas>=6px 
+- OK    capsules-layout-single-apres-redemarrage-coins-arrondis 
+- OK    capsules-layout-single-apres-redemarrage-pas-de-traits-parasites 
+- OK    capsules-layout-single-apres-redemarrage-marges-laterales-symetriques 

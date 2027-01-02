@@ -1,0 +1,147 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0008 "Novara OS" from HD(1,GPT,D721C886-FF07-4E15-BF79-7655EF4456A9,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+BdsDxe: starting Boot0008 "Novara OS" from HD(1,GPT,D721C886-FF07-4E15-BF79-7655EF4456A9,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+=====NOVARA-VMTEST-BEGIN=====
+NOVARA-STAGE2-START
+sam. 02 janv. 2027 16:43:49 UTC
+CHECK session-plasma PASS
+=====ÉTAPE 2 : après redémarrage=====
+CHECK notificationd-running-after-reboot PASS
+CHECK notif-persist-count PASS
+CHECK notif-persist-titles PASS
+CHECK notif-persist-dedup-kept PASS
+CHECK notif-state-regenerated-after-reboot PASS
+NOVARA-SHOT notif-reboot-pastille
+NOVARA-SHOT notif-reboot-historique-quick
+CHECK reboot-layout-style-kept PASS
+CHECK reboot-layout-settings-kept PASS
+CHECK reboot-layout-one-panel PASS
+CHECK reboot-layout-pin-kept PASS
+CHECK reboot-layout-single-shell PASS
+NOVARA-SHOT layout-apres-redemarrage-single
+=====DIAGNOSTIC BARRE (layout-single-apres-redemarrage)=====
+DIAG plasmarc Theme: novara
+DIAG themes utilisateur: novara-tint-a novara-tint-b 
+DIAG svg système: floating-center=1 floating-hint-top-margin=1
+DIAG svg novara-tint-a: floating-center=1
+DIAG svg novara-tint-b: floating-center=1
+DIAG plasmashell vivant: 1611  | systemd: active
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1611]: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1611]: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1611]: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1611]: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1611]: QFont::setPointSizeF: Point size <= 0 (0.000000), must be greater than 0
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1611]: file:///usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/main.qml:95: TypeError: Cannot read property 'airplaneModeAvailable' of null
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1611]: file:///usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/CompactRepresentation.qml:61:17: Unable to assign [undefined] to int
+DIAG   log: janv. 02 17:45:35 test-standardpc plasmashell[1941]: QObject::connect: No such slot DesktopProtocol::_k_slotRedirection(KIO::Job *, QUrl)
+DIAG   log: janv. 02 17:45:39 test-standardpc plasmashell[1611]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAG   log: janv. 02 17:45:39 test-standardpc plasmashell[1611]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAG   log: janv. 02 17:45:39 test-standardpc plasmashell[1611]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAG   log: janv. 02 17:45:40 test-standardpc plasmashell[1611]: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:17: TypeError: Cannot read property 'formFactor' of null
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:100: TypeError: Cannot read property 'editMode' of null
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:45: TypeError: Cannot read property 'editMode' of null
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:34: TypeError: Cannot read property 'editMode' of null
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: org.kde.plasma.pulseaudio: No object for name "alsa_output.pci-0000_00_04.0.analog-stereo"
+DIAG   log: org.kde.plasma.pulseaudio: No object for name "alsa_output.pci-0000_00_04.0.analog-stereo"
+DIAG   log: org.kde.plasma.pulseaudio: No object for name "alsa_input.pci-0000_00_04.0.analog-stereo"
+DIAG   log: dbus-update-activation-environment: setting XDG_DATA_DIRS=/usr/share/plasma:/home/testnovara/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DIAG plasmashellrc PlasmaViews:
+DIAG   [PlasmaViews][Panel 101]
+DIAG   alignment=2
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 101][Defaults]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 101][Horizontal1280]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   
+DIAG   [PlasmaViews][Panel 125]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 125][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 125][Horizontal1280]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 128]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 128][Defaults]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 128][Horizontal1280]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 130]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 130][Defaults]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 130][Horizontal1280]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 145]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 145][Defaults]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1026
+DIAG   --
+DIAG   grep: erreur en écriture: Relais brisé (pipe)
+DIAG comptage panneaux: dbus=1  api=1
+DIAG panneaux (script Plasma):
+DIAG   
+DIAG fenêtres plasmashell (géométrie X11):
+DIAG        0xa00031 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0xa0002f "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0xa00027 "Plasma": ("plasmashell" "plasmashell")  404x458+0+0  +0+0
+DIAG        0xa00018 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG              0xa00023 "Plasma": ("plasmashell" "plasmashell")  1280x58+0+0  +0+742
+DIAG              0xa00015 "Bureau @ QRect(0,0 1280x800)  — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0
+NOVARA-SHOT capsules-fond-uni-layout-single-apres-redemarrage
+MC MEASURE-CAPSULES {"screen": [1280, 800], "wallpaper_rgb": [255, 0, 255], "runs": [{"x0": 11, "x1": 1268, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}], "gaps": [], "seams": 6, "left_gap": 11, "right_gap": 11, "bottom_gap": 10, "checks": {"quatre-capsules": true, "ecarts-entre-capsules>=12px": true, "marge-gauche>=6px": true, "marge-droite>=6px": true, "marge-bas>=6px": true, "pas-de-traits-parasites": true, "marges-laterales-symetriques": true, "coins-arrondis": true}}
+MC CAPSULECHECK quatre-capsules PASS
+MC CAPSULECHECK ecarts-entre-capsules>=12px PASS
+MC CAPSULECHECK marge-gauche>=6px PASS
+MC CAPSULECHECK marge-droite>=6px PASS
+MC CAPSULECHECK marge-bas>=6px PASS
+MC CAPSULECHECK pas-de-traits-parasites PASS
+MC CAPSULECHECK marges-laterales-symetriques PASS
+MC CAPSULECHECK coins-arrondis PASS
+KNOWN-DEFECT layout-single-apres-redemarrage traits-parasites: 1 (0 = défaut présent, "seams": 6)
+CHECK capsules-layout-single-apres-redemarrage-quatre-capsules PASS
+CHECK capsules-layout-single-apres-redemarrage-ecarts-entre-capsules>=12px PASS
+CHECK capsules-layout-single-apres-redemarrage-marge-gauche>=6px PASS
+CHECK capsules-layout-single-apres-redemarrage-marge-droite>=6px PASS
+CHECK capsules-layout-single-apres-redemarrage-marge-bas>=6px PASS
+CHECK capsules-layout-single-apres-redemarrage-coins-arrondis PASS
+CHECK capsules-layout-single-apres-redemarrage-pas-de-traits-parasites PASS
+CHECK capsules-layout-single-apres-redemarrage-marges-laterales-symetriques PASS
+=====BILAN=====
+MEASURE checks_pass_stage2 18
+MEASURE checks_fail_stage2 0
+=====NOVARA-VMTEST-END=====

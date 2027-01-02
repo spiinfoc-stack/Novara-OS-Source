@@ -1,0 +1,26 @@
+[15:45:26] Manifest et taille
+[15:45:26] Initrd : ajout du thème Plymouth Novara (archive cpio concaténée)
+[15:45:27] initrd : 87M d'origine + 44K Novara
+[15:45:27] Compression du système (zstd) : plusieurs minutes
+	syslog (102)
+	mail (8)
+[15:48:15] Marque Novara dans les menus de démarrage
+[15:48:15] Menu GRUB Novara
+[15:48:15] Somme md5 du contenu
+[15:48:23] Reconstruction de l'ISO (réutilise les paramètres de démarrage de l'ISO d'origine)
+xorriso : UPDATE :     907 files added in 1 seconds
+xorriso : UPDATE :     907 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 32768 bytes from file '--interval:local_fs:0s-15s:zero_mbrpt,zero_gpt:/home/runner/work/Novara-OS-Source/Novara-OS-Source/work/download/kubuntu-24.04.5-desktop-amd64.iso'
+xorriso : UPDATE :  3.45% done
+xorriso : UPDATE :  50.41% done
+xorriso : UPDATE :  60.26% done, estimate finish Sat Jan 02 15:48:28 2027
+xorriso : UPDATE :  68.57% done, estimate finish Sat Jan 02 15:48:29 2027
+xorriso : UPDATE :  76.75% done, estimate finish Sat Jan 02 15:48:30 2027
+xorriso : UPDATE :  84.84% done
+xorriso : UPDATE :  92.72% done
+xorriso : UPDATE :  99.90% done
+ISO image produced: 2581546 sectors
+Written to medium : 2581546 sectors at LBA 0
+Writing to 'stdio:/home/runner/work/Novara-OS-Source/Novara-OS-Source/dist/Novara-OS-Belgrade-amd64.iso' completed successfully.
+
+[15:48:32] ISO créée : /home/runner/work/Novara-OS-Source/Novara-OS-Source/dist/Novara-OS-Belgrade-amd64.iso (5.0G)

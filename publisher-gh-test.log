@@ -1,0 +1,27 @@
+This plugin does not support propagateSizeHints()
+OK    fenêtre ouverte, bouton clé actif
+OK    clic « Créer la clé » : clé chiffrée créée
+OK    message de confirmation affiché
+OK    canal security : le choix de gravité s'active
+OK    canal beta : gravité désactivée
+OK    essai à blanc terminé
+OK    essai à blanc : message de réussite
+OK    essai à blanc : rien dans l'historique
+OK    annulation : terminée
+OK    annulation : échec journalisé à l'étape 10
+OK    annulation : rien publié
+OK    publication terminée
+OK    publication : message avec l'adresse
+OK    publication : 13 étapes réussies
+OK    publication : historique à jour
+OK    onglet historique : 2 lignes (échec + réussite)
+OK    GitHub : 3 fichiers présents
+OK    GitHub : pré-version publiée (pas un brouillon)
+OK    GitHub : notes de version contiennent les nouveautés
+OK    GitHub : signature relue valide avec la clé publique du Server
+OK    GitHub : manifeste = version et canal saisis
+OK    GitHub : publication de test supprimée
+OK    clic « Sauvegarder la clé » : copie chiffrée écrite
+OK    restauration depuis la sauvegarde
+OK    la clé restaurée signe comme l'originale
+0 échec(s)

@@ -1,0 +1,1456 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0008 "Novara OS" from HD(1,GPT,D721C886-FF07-4E15-BF79-7655EF4456A9,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+BdsDxe: starting Boot0008 "Novara OS" from HD(1,GPT,D721C886-FF07-4E15-BF79-7655EF4456A9,0x1000,0x96000)/\EFI\ubuntu\shimx64.efi
+=====NOVARA-VMTEST-BEGIN=====
+sam. 02 janv. 2027 16:15:28 UTC
+CHECK session-plasma PASS
+/usr/local/lib/novara-vmtest/novara-vmtest.sh: ligne 31: /proc/1932/environ: Aucun fichier ou dossier de ce nom
+/usr/local/lib/novara-vmtest/novara-vmtest.sh: ligne 31: /proc/1932/environ: Aucun fichier ou dossier de ce nom
+/usr/local/lib/novara-vmtest/novara-vmtest.sh: ligne 31: /proc/1932/environ: Aucun fichier ou dossier de ce nom
+=====MESURES : démarrage =====
+Bootup is not yet finished (org.freedesktop.systemd1.Manager.FinishTimestampMonotonic=0).
+Please try again later.
+Hint: Use 'systemctl list-jobs' to see active jobs
+MEASURE boot_to_login_screen_s 11,6
+9.890s snapd.seeded.service
+2.721s apparmor.service
+2.399s snapd.apparmor.service
+1.101s NetworkManager.service
+ 864ms systemd-udev-settle.service
+ 845ms ssl-cert.service
+ 797ms snapd.service
+ 606ms dev-loop8.device
+ 487ms dev-vda2.device
+ 479ms accounts-daemon.service
+ 459ms udisks2.service
+ 409ms ufw.service
+=====MESURES : mémoire au repos (bureau ouvert)=====
+               total       utilisé      libre     partagé tamp/cache   disponible
+Mem:            5914        1203        3764          33        1214        4711
+Échange:        3469           0        3469
+MEASURE mem_used_mb_balanced 1203
+MEASURE mem_available_mb_balanced 4711
+MEASURE processes 189
+  RSS COMMAND
+358460 plasmashell
+212824 kwin_x11
+164628 novara-welcome
+153756 kded5
+147372 novara-notifica
+133104 kdeconnectd
+121660 polkit-kde-auth
+121292 Xorg
+120336 kaccess
+ 1  0      0 3854544  55360 1189144    0    0     0     0  112   69  0  0 100  0  0  0
+ 0  0      0 3854452  55360 1189168    0    0     0   388  275  145  0  1 99  0  0  0
+MEASURE cpu_idle_pct_balanced 100
+MEASURE rootfs_used 8,5G / 23G
+=====SYSTÈME=====
+CHECK os-release PASS
+CHECK credits-novara PASS
+Entrées de menu visibles mentionnant Kubuntu : aucune
+CHECK no-kubuntu-in-visible-menus PASS
+CHECK os-release-not-kubuntu PASS
+CHECK brand-grub-menu PASS
+CHECK brand-etc-issue PASS
+CHECK brand-etc-issue-novara PASS
+CHECK brand-plymouth-theme-novara PASS
+CHECK brand-start-menu-clean PASS
+CHECK brand-legal-notice-present PASS
+INFO traces Kubuntu restantes (métadonnées, hors menus) : /etc/init.d/sddm /etc/X11/Xsession.d/70xdg-kubuntu-dir /etc/sddm.conf.d/zz-novara.conf /etc/sddm.conf.d/default.conf /etc/apparmor.d/abstractions/ubuntu-browsers.d/ubuntu-integration /etc/apparmor.d/abstractions/kde /etc/kde4rc /etc/grub.d/10_linux /etc/grub.d/10_linux_zfs /etc/grub.d/05_debian_theme /etc/dbus-1/system.d/org.kubuntu.qaptworker3.conf /etc/apt/sources.list.d/ubuntu.sources /etc/xdg/kickoffrc /etc/xdg/kcm-about-distrorc /etc/xdg/plasma-workspace/env/env.sh 
+systemd state: starting
+CHECK systemd-no-failed-units PASS
+failed units: 
+CHECK ufw-active PASS
+CHECK apparmor-enabled PASS
+CHECK polkit-policy-installed PASS
+CHECK polkit-action-known PASS
+CHECK helper-installed PASS
+CHECK helper-refuse-user-sans-pkexec PASS
+CHECK helper-rejette-arguments PASS
+CHECK helper-ufw-status-root PASS
+CHECK unattended-upgrades-enabled PASS
+CHECK sysctl-novara PASS
+CHECK apport-whoopsie-off PASS
+CHECK zram-or-swap PASS
+CHECK locale-fr-en PASS
+=====RÉSEAU=====
+CHECK nm-running PASS
+[32mconnected[0m:[32mfull[0m:missing:[32menabled[0m:missing:[32menabled[0m
+[32menp0s1[0m:[32methernet[0m:[32mconnected[0m:[32mConnexion filaire 1[0m
+[32;2mlo[0m:[32;2mloopback[0m:[32;2mconnected (externally)[0m:[32;2mlo[0m
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s1           UP             10.0.2.15/24 fec0::660f:f4c4:123f:21b5/64 fec0::720f:ec6f:508a:149a/64 fe80::f6ad:4f66:7d4a:12cc/64 
+CHECK network-ip PASS
+CHECK dns-resolves PASS
+CHECK http-ubuntu-archive PASS
+CHECK sysinfo-nmcli PASS
+=====SON=====
+by-path
+controlC0
+hwC0D0
+pcmC0D0c
+pcmC0D0p
+CHECK audio-device PASS
+CHECK pipewire-running PASS
+CHECK wireplumber-status PASS
+CHECK volume-control PASS
+CHECK volume-readback PASS
+CHECK mute-toggle PASS
+=====MISES À JOUR=====
+CHECK apt-update PASS
+mises à jour disponibles : 0
+dont sécurité : 275
+CHECK updater-core PASS
+CHECK apt-sources-ubuntu PASS
+CHECK unattended-dry-run PASS
+=====NOTIFICATIONS=====
+CHECK notificationd-running PASS
+CHECK dbus-service-introspect PASS
+CHECK notify-info PASS
+CHECK notify-normal PASS
+CHECK notify-success PASS
+CHECK notify-warning PASS
+CHECK notify-urgent PASS
+CHECK notify-critical PASS
+CHECK history-has-4 PASS
+CHECK dnd-masks-normal PASS
+NOVARA-SHOT notifications-toasts
+NOVARA-SHOT toasts-4-niveaux
+=====THÈMES=====
+CHECK theme-burgundy PASS
+CHECK theme-burgundy-appliqué PASS
+CHECK theme-red PASS
+CHECK theme-red-appliqué PASS
+CHECK theme-orange PASS
+CHECK theme-orange-appliqué PASS
+CHECK theme-purple PASS
+CHECK theme-purple-appliqué PASS
+CHECK theme-blue PASS
+CHECK theme-blue-appliqué PASS
+CHECK theme-green PASS
+CHECK theme-green-appliqué PASS
+CHECK theme-light PASS
+CHECK theme-light-appliqué PASS
+CHECK theme-dark PASS
+CHECK theme-dark-appliqué PASS
+CHECK theme-glass PASS
+CHECK theme-glass-appliqué PASS
+CHECK wallpaper-files PASS
+NOVARA-SHOT theme-glass-bureau
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/session.environ'
+NOTE plasmashell session restaurée : PID 2509
+=====TEINTE ADAPTATIVE DE LA BARRE (vrai fond d'écran, vraie barre)=====
+CHECK tint-apply-red PASS
+NOTE tint-red Colors:Window BackgroundNormal=26,10,13
+CHECK tint-red-dominant PASS
+NOTE tint-red thème de barre=novara-tint-a fond-svg=fill="#000"
+CHECK tint-panel-theme-red PASS
+NOVARA-SHOT tint-barre-red
+CHECK tint-apply-blue PASS
+NOTE tint-blue Colors:Window BackgroundNormal=10,14,26
+CHECK tint-blue-dominant PASS
+NOTE tint-blue thème de barre=novara-tint-b fond-svg=fill="#000"
+CHECK tint-panel-theme-blue PASS
+NOVARA-SHOT tint-barre-blue
+CHECK tint-apply-green PASS
+NOTE tint-green Colors:Window BackgroundNormal=10,26,16
+CHECK tint-green-dominant PASS
+NOTE tint-green thème de barre=novara-tint-a fond-svg=fill="#000"
+CHECK tint-panel-theme-green PASS
+NOVARA-SHOT tint-barre-green
+CHECK tint-schemes-differ PASS
+CHECK panel-svg-follows-scheme PASS
+=====LANGUE=====
+CHECK i18n-fr PASS
+=====APPLICATIONS (ouverture réelle dans la session)=====
+NOTE fenêtres avant la boucle : Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Bureau @ QRect(0,0 1280x800)  — Plasma|
+CHECK app-settings PASS
+NOTE fenêtres visibles pendant settings : novara-settings|Qt Selection Owner for novara-settings|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-settings
+CHECK app-about PASS
+NOTE fenêtres visibles pendant about : novara-settings|Qt Selection Owner for novara-settings|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-about
+CHECK app-menu PASS
+CHECK window-mapped-menu PASS
+NOTE fenêtres visibles pendant menu : Menu Démarrer Novara|novara-menu|Qt Selection Owner for novara-menu|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-menu
+CHECK app-quick PASS
+CHECK window-mapped-quick PASS
+NOTE fenêtres visibles pendant quick : Réglages rapides Novara|novara-quick|Qt Selection Owner for novara-quick|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-quick
+CHECK app-control-center PASS
+NOTE fenêtres visibles pendant control-center : novara-control-center|Qt Selection Owner for novara-control-center|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Centre de contrôle Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-control-center
+CHECK app-security PASS
+NOTE fenêtres visibles pendant security : novara-security|Qt Selection Owner for novara-security|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Sécurité Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-security
+CHECK app-monitor PASS
+NOTE fenêtres visibles pendant monitor : novara-monitor|Qt Selection Owner for novara-monitor|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Moniteur système|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-monitor
+CHECK app-files PASS
+NOTE fenêtres visibles pendant files : novara-files|Qt Selection Owner for novara-files|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Gestionnaire de fichiers Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-files
+CHECK app-notifications PASS
+NOTE fenêtres visibles pendant notifications : novara-notifications|Qt Selection Owner for novara-notifications|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Notifications|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-notifications
+CHECK app-devtools PASS
+NOTE fenêtres visibles pendant devtools : novara-devtools|Qt Selection Owner for novara-devtools|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Outils développeur et administrateur|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-devtools
+CHECK app-debug PASS
+NOTE fenêtres visibles pendant debug : novara-debug|Qt Selection Owner for novara-debug|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Novara Debug|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-debug
+CHECK app-users PASS
+NOTE fenêtres visibles pendant users : novara-users|Qt Selection Owner for novara-users|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Gestionnaire d'utilisateurs|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-users
+CHECK app-recovery PASS
+NOTE fenêtres visibles pendant recovery : novara-recovery|Qt Selection Owner for novara-recovery|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Récupération Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-recovery
+CHECK app-updater PASS
+NOTE fenêtres visibles pendant updater : novara-updater|Qt Selection Owner for novara-updater|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Mises à jour|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-updater
+CHECK app-store PASS
+NOTE fenêtres visibles pendant store : novara-store|Qt Selection Owner for novara-store|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Logithèque Novara|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-store
+CHECK app-sysinfo PASS
+NOTE fenêtres visibles pendant sysinfo : novara-sysinfo|Qt Selection Owner for novara-sysinfo|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Informations système|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-sysinfo
+CHECK app-welcome PASS
+NOTE fenêtres visibles pendant welcome : novara-welcome|Qt Selection Owner for novara-welcome|Plasma|Plasma|Plasma|Plasma|Plasma|Plasma|Qt Selection Owner for plasmashell|Notification Novara|Notification Novara|novara-notificationd|Qt Selection Owner for kdeconnectd|xsettingsd|Qt Selection Owner for novara-notificationd|Qt Selection Owner for kaccess|Qt Selection Owner for kscreen_backend_launcher|Fcitx5 Input Window|Agent PolicyKit1 de KDE|Agent PolicyKit1 de KDE|Qt Selection Owner for org_kde_powerdevil|Qt Selection Owner for polkit-kde-authentication-agent-1|Qt Selection Owner for gmenudbusmenuproxy|Qt Selection Owner for xembedsniproxy|Qt Selection Owner for kactivitymanagerd|Qt Selection Owner for kglobalaccel5|Qt Selection Owner for kwin_x11|Qt Selection Owner for ksmserver|Qt Selection Owner for kded5|Qt Selection Owner for kwalletd5|Qt Selection Owner for xdg-desktop-portal-kde|xdg-desktop-portal-gtk|KWin|Plasma|Plasma|Plasma|Plasma|Bienvenue dans Novara OS|Bureau @ QRect(0,0 1280x800)  — Plasma|
+NOVARA-SHOT app-welcome
+=====SÉCURITÉ / RÉCUPÉRATION / FICHIERS=====
+CHECK security-collect PASS
+CHECK recovery-backup PASS
+CHECK files-list-home PASS
+CHECK users-parse PASS
+CHECK devtools-journal PASS
+CHECK services-list PASS
+=====MESURES : profil Performances=====
+MEASURE mem_used_mb_balanced_after_apps 1250
+profil performances : ['Failed to communicate with power-profiles-daemon: g-dbus-error-quark: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Not Authorized: org.freedesktop.UPower.PowerProfiles.switch-profile (9)']
+CHECK profile-performance-config PASS
+MEASURE mem_used_mb_performance 1245
+MEASURE mem_available_mb_performance 4669
+=====PHASE 3 : identité, comptes, barre des tâches, profils, Debug=====
+CHECK laf-novara-installed PASS
+CHECK laf-no-kde-credit PASS
+CHECK laf-selected PASS
+CHECK discover-hidden PASS
+CHECK sddm-real-users-only PASS
+CHECK sddm-theme-files PASS
+CHECK photo-set PASS
+CHECK photo-files PASS
+CHECK photo-refuses-non-png PASS
+CHECK photo-refuses-system-user PASS
+CHECK display-name-set PASS
+CHECK display-name-refuses-colon PASS
+CHECK photo-remove PASS
+CHECK debug-no-default-pin PASS
+CHECK debug-verify-unset PASS
+CHECK debug-pin-set PASS
+CHECK debug-verify-ok PASS
+CHECK debug-verify-wrong PASS
+CHECK debug-pin-refuses-short PASS
+CHECK notify-timed PASS
+CHECK profile-performance PASS
+CHECK profile-economy PASS
+CHECK profile-balanced PASS
+CHECK hwdetect-run PASS
+CHECK taskbar-apply PASS
+CHECK taskbar-four-capsules PASS
+CHECK taskbar-has-tasks-tray-clock PASS
+CHECK taskbar-launchers-four-or-more PASS
+CHECK taskbar-has-launcher PASS
+CHECK taskbar-floating-flag-written PASS
+NOVARA-SHOT taskbar
+=====DIAGNOSTIC BARRE (premier-demarrage)=====
+DIAG plasmarc Theme: novara
+DIAG themes utilisateur: novara-tint-a novara-tint-b 
+DIAG svg système: floating-center=1 floating-hint-top-margin=1
+DIAG svg novara-tint-a: floating-center=1
+DIAG svg novara-tint-b: floating-center=1
+DIAG plasmashell vivant: 8684  | systemd: inactive
+DIAG   log: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: dbus-update-activation-environment: setting XDG_DATA_DIRS=/usr/share/plasma:/home/testnovara/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DIAG plasmashellrc PlasmaViews:
+DIAG   [PlasmaViews][Panel 2][Defaults]
+DIAG   thickness=44
+DIAG   
+DIAG   [PlasmaViews][Panel 25]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 25][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 25][Horizontal1280]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   
+DIAG   [PlasmaViews][Panel 28]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 28][Defaults]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=340
+DIAG   --
+DIAG   [PlasmaViews][Panel 28][Horizontal1280]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=340
+DIAG   --
+DIAG   [PlasmaViews][Panel 30]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 30][Defaults]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=800
+DIAG   --
+DIAG   [PlasmaViews][Panel 30][Horizontal1280]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=800
+DIAG   --
+DIAG   [PlasmaViews][Panel 45]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 45][Defaults]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1034
+DIAG   --
+DIAG   [PlasmaViews][Panel 45][Horizontal1280]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1034
+DIAG   --
+DIAG   [PlasmaViews][Panel 51]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 51][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG comptage panneaux: dbus=4  api=4
+DIAG panneaux (script Plasma):
+DIAG   
+DIAG fenêtres plasmashell (géométrie X11):
+DIAG        0x600033 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600031 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600029 "Plasma": ("plasmashell" "plasmashell")  404x458+0+0  +0+0
+DIAG        0x600023 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600014 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG              0x600027 "Plasma": ("plasmashell" "plasmashell")  246x58+0+0  +1034+742
+DIAG              0x600025 "Plasma": ("plasmashell" "plasmashell")  234x58+0+0  +800+742
+DIAG              0x600021 "Plasma": ("plasmashell" "plasmashell")  460x58+0+0  +340+742
+DIAG              0x60001f "Plasma": ("plasmashell" "plasmashell")  324x58+0+0  +0+742
+DIAG              0x600011 "Bureau @ QRect(0,0 1280x800)  — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0
+NOVARA-SHOT capsules-fond-uni-premier-demarrage
+MC MEASURE-CAPSULES {"screen": [1280, 800], "wallpaper_rgb": [255, 0, 255], "runs": [{"x0": 11, "x1": 312, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 351, "x1": 788, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 811, "x1": 1022, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 1045, "x1": 1268, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}], "gaps": [38, 22, 22], "seams": 38, "left_gap": 11, "right_gap": 11, "bottom_gap": 10, "checks": {"quatre-capsules": true, "ecarts-entre-capsules>=12px": true, "marge-gauche>=6px": true, "marge-droite>=6px": true, "marge-bas>=6px": true, "pas-de-traits-parasites": true, "marges-laterales-symetriques": true, "coins-arrondis": true}}
+MC CAPSULECHECK quatre-capsules PASS
+MC CAPSULECHECK ecarts-entre-capsules>=12px PASS
+MC CAPSULECHECK marge-gauche>=6px PASS
+MC CAPSULECHECK marge-droite>=6px PASS
+MC CAPSULECHECK marge-bas>=6px PASS
+MC CAPSULECHECK pas-de-traits-parasites PASS
+MC CAPSULECHECK marges-laterales-symetriques PASS
+MC CAPSULECHECK coins-arrondis PASS
+KNOWN-DEFECT premier-demarrage traits-parasites: 1 (0 = défaut présent, "seams": 38)
+CHECK capsules-premier-demarrage-quatre-capsules PASS
+CHECK capsules-premier-demarrage-ecarts-entre-capsules>=12px PASS
+CHECK capsules-premier-demarrage-marge-gauche>=6px PASS
+CHECK capsules-premier-demarrage-marge-droite>=6px PASS
+CHECK capsules-premier-demarrage-marge-bas>=6px PASS
+CHECK capsules-premier-demarrage-coins-arrondis PASS
+CHECK capsules-premier-demarrage-pas-de-traits-parasites PASS
+CHECK capsules-premier-demarrage-marges-laterales-symetriques PASS
+CHECK taskbar-panel-ui PASS
+NOTE application épinglée par l'utilisateur pour le test: apport-kde.desktop
+CHECK taskbar-user-pin-visible-in-plasma PASS
+CHECK switch-single PASS
+CHECK switch-single-style-saved PASS
+CHECK switch-single-pinned-kept PASS
+=====DIAGNOSTIC BARRE (layout-single)=====
+DIAG plasmarc Theme: novara
+DIAG themes utilisateur: novara-tint-a novara-tint-b 
+DIAG svg système: floating-center=1 floating-hint-top-margin=1
+DIAG svg novara-tint-a: floating-center=1
+DIAG svg novara-tint-b: floating-center=1
+DIAG plasmashell vivant: 9471  | systemd: inactive
+DIAG   log: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: dbus-update-activation-environment: setting XDG_DATA_DIRS=/usr/share/plasma:/home/testnovara/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DIAG plasmashellrc PlasmaViews:
+DIAG   [PlasmaViews][Panel 2][Defaults]
+DIAG   thickness=44
+DIAG   
+DIAG   [PlasmaViews][Panel 25]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 25][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 25][Horizontal1280]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   
+DIAG   [PlasmaViews][Panel 28]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 28][Defaults]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=340
+DIAG   --
+DIAG   [PlasmaViews][Panel 28][Horizontal1280]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=340
+DIAG   --
+DIAG   [PlasmaViews][Panel 30]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 30][Defaults]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=800
+DIAG   --
+DIAG   [PlasmaViews][Panel 30][Horizontal1280]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=800
+DIAG   --
+DIAG   [PlasmaViews][Panel 45]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 45][Defaults]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1034
+DIAG   --
+DIAG   [PlasmaViews][Panel 45][Horizontal1280]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1034
+DIAG   --
+DIAG   [PlasmaViews][Panel 51]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 51][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG comptage panneaux: dbus=1  api=1
+DIAG panneaux (script Plasma):
+DIAG   
+DIAG fenêtres plasmashell (géométrie X11):
+DIAG        0x60002d "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x60002b "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600023 "Plasma": ("plasmashell" "plasmashell")  404x458+0+0  +0+0
+DIAG        0x600021 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600014 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG              0x60001f "Plasma": ("plasmashell" "plasmashell")  1280x58+0+0  +0+742
+DIAG              0x600011 "Bureau @ QRect(0,0 1280x800)  — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0
+NOVARA-SHOT capsules-fond-uni-layout-single
+MC MEASURE-CAPSULES {"screen": [1280, 800], "wallpaper_rgb": [255, 0, 255], "runs": [{"x0": 11, "x1": 1268, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}], "gaps": [], "seams": 6, "left_gap": 11, "right_gap": 11, "bottom_gap": 10, "checks": {"quatre-capsules": true, "ecarts-entre-capsules>=12px": true, "marge-gauche>=6px": true, "marge-droite>=6px": true, "marge-bas>=6px": true, "pas-de-traits-parasites": true, "marges-laterales-symetriques": true, "coins-arrondis": true}}
+MC CAPSULECHECK quatre-capsules PASS
+MC CAPSULECHECK ecarts-entre-capsules>=12px PASS
+MC CAPSULECHECK marge-gauche>=6px PASS
+MC CAPSULECHECK marge-droite>=6px PASS
+MC CAPSULECHECK marge-bas>=6px PASS
+MC CAPSULECHECK pas-de-traits-parasites PASS
+MC CAPSULECHECK marges-laterales-symetriques PASS
+MC CAPSULECHECK coins-arrondis PASS
+KNOWN-DEFECT layout-single traits-parasites: 1 (0 = défaut présent, "seams": 6)
+CHECK capsules-layout-single-quatre-capsules PASS
+CHECK capsules-layout-single-ecarts-entre-capsules>=12px PASS
+CHECK capsules-layout-single-marge-gauche>=6px PASS
+CHECK capsules-layout-single-marge-droite>=6px PASS
+CHECK capsules-layout-single-marge-bas>=6px PASS
+CHECK capsules-layout-single-coins-arrondis PASS
+CHECK capsules-layout-single-pas-de-traits-parasites PASS
+CHECK capsules-layout-single-marges-laterales-symetriques PASS
+NOVARA-SHOT layout-single-fond-reel
+CHECK switch-bar PASS
+CHECK switch-bar-style-saved PASS
+CHECK switch-bar-pinned-kept PASS
+=====DIAGNOSTIC BARRE (layout-bar)=====
+DIAG plasmarc Theme: novara
+DIAG themes utilisateur: novara-tint-a novara-tint-b 
+DIAG svg système: floating-center=1 floating-hint-top-margin=1
+DIAG svg novara-tint-a: floating-center=1
+DIAG svg novara-tint-b: floating-center=1
+DIAG plasmashell vivant: 10089  | systemd: inactive
+DIAG   log: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: dbus-update-activation-environment: setting XDG_DATA_DIRS=/usr/share/plasma:/home/testnovara/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DIAG plasmashellrc PlasmaViews:
+DIAG   [PlasmaViews][Panel 101]
+DIAG   alignment=2
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 101][Defaults]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 101][Horizontal1280]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   
+DIAG   [PlasmaViews][Panel 2][Defaults]
+DIAG   thickness=44
+DIAG   
+DIAG   [PlasmaViews][Panel 25]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 25][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 25][Horizontal1280]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   
+DIAG   [PlasmaViews][Panel 28]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 28][Defaults]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=340
+DIAG   --
+DIAG   [PlasmaViews][Panel 28][Horizontal1280]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=340
+DIAG   --
+DIAG   [PlasmaViews][Panel 30]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 30][Defaults]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=800
+DIAG   --
+DIAG   [PlasmaViews][Panel 30][Horizontal1280]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=800
+DIAG   --
+DIAG   [PlasmaViews][Panel 45]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 45][Defaults]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG comptage panneaux: dbus=1  api=1
+DIAG panneaux (script Plasma):
+DIAG   
+DIAG fenêtres plasmashell (géométrie X11):
+DIAG        0x60002d "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x60002b "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600023 "Plasma": ("plasmashell" "plasmashell")  404x458+0+0  +0+0
+DIAG        0x600021 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600014 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG              0x60001f "Plasma": ("plasmashell" "plasmashell")  854x58+0+0  +426+742
+DIAG              0x600011 "Bureau @ QRect(0,0 1280x800)  — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0
+NOVARA-SHOT capsules-fond-uni-layout-bar
+MC MEASURE-CAPSULES {"screen": [1280, 800], "wallpaper_rgb": [255, 0, 255], "runs": [{"x0": 437, "x1": 1268, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}], "gaps": [], "seams": 6, "left_gap": 437, "right_gap": 11, "bottom_gap": 10, "checks": {"quatre-capsules": true, "ecarts-entre-capsules>=12px": true, "marge-gauche>=6px": true, "marge-droite>=6px": true, "marge-bas>=6px": true, "pas-de-traits-parasites": true, "marges-laterales-symetriques": false, "coins-arrondis": true}}
+MC CAPSULECHECK quatre-capsules PASS
+MC CAPSULECHECK ecarts-entre-capsules>=12px PASS
+MC CAPSULECHECK marge-gauche>=6px PASS
+MC CAPSULECHECK marge-droite>=6px PASS
+MC CAPSULECHECK marge-bas>=6px PASS
+MC CAPSULECHECK pas-de-traits-parasites PASS
+MC CAPSULECHECK marges-laterales-symetriques FAIL
+MC CAPSULECHECK coins-arrondis PASS
+KNOWN-DEFECT layout-bar traits-parasites: 1 (0 = défaut présent, "seams": 6)
+CHECK capsules-layout-bar-quatre-capsules PASS
+CHECK capsules-layout-bar-marge-droite>=6px PASS
+CHECK capsules-layout-bar-marge-bas>=6px PASS
+CHECK capsules-layout-bar-coins-arrondis PASS
+CHECK capsules-layout-bar-pas-de-traits-parasites PASS
+CHECK layout-bar-right-aligned-compact PASS
+NOVARA-SHOT layout-bar-fond-reel
+CHECK switch-center-grp PASS
+CHECK switch-center-grp-style-saved PASS
+CHECK switch-center-grp-pinned-kept PASS
+=====DIAGNOSTIC BARRE (layout-center-grp)=====
+DIAG plasmarc Theme: novara
+DIAG themes utilisateur: novara-tint-a novara-tint-b 
+DIAG svg système: floating-center=1 floating-hint-top-margin=1
+DIAG svg novara-tint-a: floating-center=1
+DIAG svg novara-tint-b: floating-center=1
+DIAG plasmashell vivant: 10706  | systemd: inactive
+DIAG   log: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: dbus-update-activation-environment: setting XDG_DATA_DIRS=/usr/share/plasma:/home/testnovara/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DIAG plasmashellrc PlasmaViews:
+DIAG   [PlasmaViews][Panel 101]
+DIAG   alignment=2
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 101][Defaults]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 101][Horizontal1280]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   
+DIAG   [PlasmaViews][Panel 125]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 125][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 125][Horizontal1280]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 128]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 128][Defaults]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 128][Horizontal1280]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 130]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 130][Defaults]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 130][Horizontal1280]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 145]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 145][Defaults]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1026
+DIAG   --
+DIAG comptage panneaux: dbus=4  api=4
+DIAG panneaux (script Plasma):
+DIAG   
+DIAG fenêtres plasmashell (géométrie X11):
+DIAG        0x600031 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x60002f "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600027 "Plasma": ("plasmashell" "plasmashell")  404x458+0+0  +0+0
+DIAG        0x600014 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG              0x600025 "Plasma": ("plasmashell" "plasmashell")  246x58+0+0  +1026+742
+DIAG              0x600023 "Plasma": ("plasmashell" "plasmashell")  234x58+0+0  +792+742
+DIAG              0x600021 "Plasma": ("plasmashell" "plasmashell")  460x58+0+0  +332+742
+DIAG              0x60001f "Plasma": ("plasmashell" "plasmashell")  324x58+0+0  +8+742
+DIAG              0x600011 "Bureau @ QRect(0,0 1280x800)  — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0
+NOVARA-SHOT capsules-fond-uni-layout-center-grp
+MC MEASURE-CAPSULES {"screen": [1280, 800], "wallpaper_rgb": [255, 0, 255], "runs": [{"x0": 19, "x1": 320, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 343, "x1": 780, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 803, "x1": 1014, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 1037, "x1": 1260, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}], "gaps": [22, 22, 22], "seams": 38, "left_gap": 19, "right_gap": 19, "bottom_gap": 10, "checks": {"quatre-capsules": true, "ecarts-entre-capsules>=12px": true, "marge-gauche>=6px": true, "marge-droite>=6px": true, "marge-bas>=6px": true, "pas-de-traits-parasites": true, "marges-laterales-symetriques": true, "coins-arrondis": true}}
+MC CAPSULECHECK quatre-capsules PASS
+MC CAPSULECHECK ecarts-entre-capsules>=12px PASS
+MC CAPSULECHECK marge-gauche>=6px PASS
+MC CAPSULECHECK marge-droite>=6px PASS
+MC CAPSULECHECK marge-bas>=6px PASS
+MC CAPSULECHECK pas-de-traits-parasites PASS
+MC CAPSULECHECK marges-laterales-symetriques PASS
+MC CAPSULECHECK coins-arrondis PASS
+KNOWN-DEFECT layout-center-grp traits-parasites: 1 (0 = défaut présent, "seams": 38)
+CHECK capsules-layout-center-grp-quatre-capsules PASS
+CHECK capsules-layout-center-grp-ecarts-entre-capsules>=12px PASS
+CHECK capsules-layout-center-grp-marge-gauche>=6px PASS
+CHECK capsules-layout-center-grp-marge-droite>=6px PASS
+CHECK capsules-layout-center-grp-marge-bas>=6px PASS
+CHECK capsules-layout-center-grp-coins-arrondis PASS
+CHECK capsules-layout-center-grp-pas-de-traits-parasites PASS
+CHECK capsules-layout-center-grp-marges-laterales-symetriques PASS
+CHECK layout-center-grouped PASS
+NOVARA-SHOT layout-center-grp-fond-reel
+CHECK switch-capsules-spread PASS
+CHECK switch-capsules-spread-style-saved PASS
+CHECK switch-capsules-spread-pinned-kept PASS
+=====DIAGNOSTIC BARRE (layout-capsules-spread)=====
+DIAG plasmarc Theme: novara
+DIAG themes utilisateur: novara-tint-a novara-tint-b 
+DIAG svg système: floating-center=1 floating-hint-top-margin=1
+DIAG svg novara-tint-a: floating-center=1
+DIAG svg novara-tint-b: floating-center=1
+DIAG plasmashell vivant: 11336  | systemd: inactive
+DIAG   log: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: dbus-update-activation-environment: setting XDG_DATA_DIRS=/usr/share/plasma:/home/testnovara/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DIAG plasmashellrc PlasmaViews:
+DIAG   [PlasmaViews][Panel 101]
+DIAG   alignment=2
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 101][Defaults]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 101][Horizontal1280]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   
+DIAG   [PlasmaViews][Panel 125]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 125][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 125][Horizontal1280]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 128]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 128][Defaults]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 128][Horizontal1280]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 130]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 130][Defaults]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 130][Horizontal1280]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 145]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 145][Defaults]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1026
+DIAG   --
+DIAG comptage panneaux: dbus=4  api=4
+DIAG panneaux (script Plasma):
+DIAG   
+DIAG fenêtres plasmashell (géométrie X11):
+DIAG        0x600031 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x60002f "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600027 "Plasma": ("plasmashell" "plasmashell")  404x458+0+0  +0+0
+DIAG        0x600014 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG              0x600025 "Plasma": ("plasmashell" "plasmashell")  246x58+0+0  +1034+742
+DIAG              0x600023 "Plasma": ("plasmashell" "plasmashell")  234x58+0+0  +800+742
+DIAG              0x600021 "Plasma": ("plasmashell" "plasmashell")  460x58+0+0  +340+742
+DIAG              0x60001f "Plasma": ("plasmashell" "plasmashell")  324x58+0+0  +0+742
+DIAG              0x600011 "Bureau @ QRect(0,0 1280x800)  — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0
+NOVARA-SHOT capsules-fond-uni-layout-capsules-spread
+MC MEASURE-CAPSULES {"screen": [1280, 800], "wallpaper_rgb": [255, 0, 255], "runs": [{"x0": 11, "x1": 312, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 351, "x1": 788, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 811, "x1": 1022, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 1045, "x1": 1268, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}], "gaps": [38, 22, 22], "seams": 38, "left_gap": 11, "right_gap": 11, "bottom_gap": 10, "checks": {"quatre-capsules": true, "ecarts-entre-capsules>=12px": true, "marge-gauche>=6px": true, "marge-droite>=6px": true, "marge-bas>=6px": true, "pas-de-traits-parasites": true, "marges-laterales-symetriques": true, "coins-arrondis": true}}
+MC CAPSULECHECK quatre-capsules PASS
+MC CAPSULECHECK ecarts-entre-capsules>=12px PASS
+MC CAPSULECHECK marge-gauche>=6px PASS
+MC CAPSULECHECK marge-droite>=6px PASS
+MC CAPSULECHECK marge-bas>=6px PASS
+MC CAPSULECHECK pas-de-traits-parasites PASS
+MC CAPSULECHECK marges-laterales-symetriques PASS
+MC CAPSULECHECK coins-arrondis PASS
+KNOWN-DEFECT layout-capsules-spread traits-parasites: 1 (0 = défaut présent, "seams": 38)
+CHECK capsules-layout-capsules-spread-quatre-capsules PASS
+CHECK capsules-layout-capsules-spread-ecarts-entre-capsules>=12px PASS
+CHECK capsules-layout-capsules-spread-marge-gauche>=6px PASS
+CHECK capsules-layout-capsules-spread-marge-droite>=6px PASS
+CHECK capsules-layout-capsules-spread-marge-bas>=6px PASS
+CHECK capsules-layout-capsules-spread-coins-arrondis PASS
+CHECK capsules-layout-capsules-spread-pas-de-traits-parasites PASS
+CHECK capsules-layout-capsules-spread-marges-laterales-symetriques PASS
+NOVARA-SHOT layout-capsules-spread-fond-reel
+CHECK capsules-float-under-window FAIL :: PROBE x=100 bord-bas=(251, 0, 251) capsule=(78, 45, 70) PROBE x=250 bord-bas=(251, 0, 251) capsule=(78, 45, 70) PROBE x=440 bord-bas=(251, 0, 251) capsule=(198, 204, 207) 
+NOVARA-SHOT capsules-flottantes-sous-fenetre
+NOVARA-SHOT reglages-barre-1-capsules
+CHECK settings-card2-real-bar-single PASS
+NOVARA-SHOT reglages-barre-2-une-barre
+CHECK settings-card3-real-bar-right-aligned PASS
+NOVARA-SHOT reglages-barre-3-barre-droite
+=====BARRE : CHANGEMENTS RÉPÉTÉS, RESTAURATION, RÉCUPÉRATION=====
+CHECK taskbar-repeated-switches-10 PASS
+NOVARA-SHOT barre-apres-changements-repetes
+CHECK taskbar-failed-layout-reports-error-and-restores PASS
+CHECK taskbar-restored-shell-has-panels PASS
+CHECK taskbar-restored-pins-kept PASS
+CHECK taskbar-shell-journal-written PASS
+CHECK taskbar-watch-running PASS
+=====DIAG-KILL avant la première panne=====
+DIAGKILL ps:    1869    1596    1029 Ssl  /usr/bin/ksmserver
+DIAGKILL ps:    2129    1596    1027 Ss   /usr/bin/python3 /usr/bin/novara-shell-guard
+DIAGKILL ps:   14829       1       3 Sl   plasmashell
+DIAGKILL ps:   14857       1       3 Sl   /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-linux-gnu/qt5/plugins/kf5/kio/desktop.so desktop  local:/run/user/1000/plasmashellqEtZvu.1.kioworker.socket
+DIAGKILL dbus:  org.kde.plasmashell.accentColor
+DIAGKILL dbus:  org.kde.ksmserver
+DIAGKILL dbus:  org.kde.plasmashell
+DIAGKILL dmesg: [    5.155102] audit: type=1400 audit(1798906513.636:49): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell" pid=645 comm="apparmor_parser"
+DIAGKILL dmesg: [    5.155430] audit: type=1400 audit(1798906513.636:50): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell//QtWebEngineProcess" pid=645 comm="apparmor_parser"
+DIAGKILL journal: janv. 02 17:19:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.159' (uid=1000 pid=5039 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:20:58 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.170' (uid=1000 pid=5575 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:30:41 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.290' (uid=1000 pid=12214 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:31:50 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=12705 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:34:28 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.418' (uid=1000 pid=14829 comm="plasmashell" label="plasmashe
+DIAGKILL shelllog: 2027-01-02 17:32:45 application : style=capsules layout=spread
+DIAGKILL shelllog: 2027-01-02 17:32:45 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:32:48 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:32:49 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:32:51 application vérifiée : 4 panneau(x)
+DIAGKILL shelllog: 2027-01-02 17:32:59 application : style=single layout=single
+DIAGKILL shelllog: 2027-01-02 17:32:59 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:33:24 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:25 panneaux attendus : 1, vus : 0
+DIAGKILL shelllog: 2027-01-02 17:34:25 ÉCHEC de la disposition single : le nombre de panneaux attendu n'est pas atteint
+DIAGKILL shelllog: 2027-01-02 17:34:25 restauration (dernière disposition fonctionnelle) après l'échec de single : style=capsules layout=spread
+DIAGKILL shelllog: 2027-01-02 17:34:25 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:28 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:29 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+CHECK taskbar-kill9-1-shell-returns-by-itself PASS
+NOTE panne 1 : bureau revenu en 5 s
+CHECK taskbar-kill9-1-single-shell PASS
+CHECK taskbar-kill9-1-pins-kept PASS
+CHECK taskbar-kill9-1-settings-kept PASS
+=====DIAG-KILL après la panne 1=====
+DIAGKILL ps:    1869    1596    1040 Ssl  /usr/bin/ksmserver
+DIAGKILL ps:    2129    1596    1038 Ss   /usr/bin/python3 /usr/bin/novara-shell-guard
+DIAGKILL ps:   15053    2129       7 Ssl  plasmashell
+DIAGKILL ps:   15071    1596       6 Sl   /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-linux-gnu/qt5/plugins/kf5/kio/desktop.so desktop  local:/run/user/1000/plasmashellfHStYl.1.kioworker.socket
+DIAGKILL dbus:  org.kde.plasmashell.accentColor
+DIAGKILL dbus:  org.kde.ksmserver
+DIAGKILL dbus:  org.kde.plasmashell
+DIAGKILL dmesg: [    5.155102] audit: type=1400 audit(1798906513.636:49): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell" pid=645 comm="apparmor_parser"
+DIAGKILL dmesg: [    5.155430] audit: type=1400 audit(1798906513.636:50): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell//QtWebEngineProcess" pid=645 comm="apparmor_parser"
+DIAGKILL journal: janv. 02 17:19:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.159' (uid=1000 pid=5039 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:20:58 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.170' (uid=1000 pid=5575 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:30:41 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.290' (uid=1000 pid=12214 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:31:50 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=12705 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:34:28 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.418' (uid=1000 pid=14829 comm="plasmashell" label="plasmashe
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: QFont::setPointSizeF: Point size <= 0 (0.000000), must be greater than 0
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/main.qml:95: TypeError: Cannot read property 'airplaneModeAvailable' of null
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/CompactRepresentation.qml:61:17: Unable to assign [undefined] to int
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shelllog: 2027-01-02 17:32:51 application vérifiée : 4 panneau(x)
+DIAGKILL shelllog: 2027-01-02 17:32:59 application : style=single layout=single
+DIAGKILL shelllog: 2027-01-02 17:32:59 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:33:24 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:25 panneaux attendus : 1, vus : 0
+DIAGKILL shelllog: 2027-01-02 17:34:25 ÉCHEC de la disposition single : le nombre de panneaux attendu n'est pas atteint
+DIAGKILL shelllog: 2027-01-02 17:34:25 restauration (dernière disposition fonctionnelle) après l'échec de single : style=capsules layout=spread
+DIAGKILL shelllog: 2027-01-02 17:34:25 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:28 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:29 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:35 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:34:35 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+CHECK taskbar-kill9-2-shell-returns-by-itself PASS
+NOTE panne 2 : bureau revenu en 7 s
+CHECK taskbar-kill9-2-single-shell PASS
+CHECK taskbar-kill9-2-pins-kept PASS
+CHECK taskbar-kill9-2-settings-kept PASS
+=====DIAG-KILL après la panne 2=====
+DIAGKILL ps:    1869    1596    1053 Ssl  /usr/bin/ksmserver
+DIAGKILL ps:    2129    1596    1051 Ss   /usr/bin/python3 /usr/bin/novara-shell-guard
+DIAGKILL ps:   15385    2129       7 Ssl  plasmashell
+DIAGKILL ps:   15402    1596       6 Sl   /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-linux-gnu/qt5/plugins/kf5/kio/desktop.so desktop  local:/run/user/1000/plasmashelltmbgkV.1.kioworker.socket
+DIAGKILL dbus:  org.kde.plasmashell.accentColor
+DIAGKILL dbus:  org.kde.ksmserver
+DIAGKILL dbus:  org.kde.plasmashell
+DIAGKILL dmesg: [    5.155102] audit: type=1400 audit(1798906513.636:49): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell" pid=645 comm="apparmor_parser"
+DIAGKILL dmesg: [    5.155430] audit: type=1400 audit(1798906513.636:50): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell//QtWebEngineProcess" pid=645 comm="apparmor_parser"
+DIAGKILL journal: janv. 02 17:19:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.159' (uid=1000 pid=5039 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:20:58 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.170' (uid=1000 pid=5575 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:30:41 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.290' (uid=1000 pid=12214 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:31:50 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=12705 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:34:28 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.418' (uid=1000 pid=14829 comm="plasmashell" label="plasmashe
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: QFont::setPointSizeF: Point size <= 0 (0.000000), must be greater than 0
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/main.qml:95: TypeError: Cannot read property 'airplaneModeAvailable' of null
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/CompactRepresentation.qml:61:17: Unable to assign [undefined] to int
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shelllog: 2027-01-02 17:34:25 panneaux attendus : 1, vus : 0
+DIAGKILL shelllog: 2027-01-02 17:34:25 ÉCHEC de la disposition single : le nombre de panneaux attendu n'est pas atteint
+DIAGKILL shelllog: 2027-01-02 17:34:25 restauration (dernière disposition fonctionnelle) après l'échec de single : style=capsules layout=spread
+DIAGKILL shelllog: 2027-01-02 17:34:25 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:28 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:29 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:35 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:34:35 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:48 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:34:48 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:34:50 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:50 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+CHECK taskbar-kill9-3-shell-returns-by-itself PASS
+NOTE panne 3 : bureau revenu en 7 s
+CHECK taskbar-kill9-3-single-shell PASS
+CHECK taskbar-kill9-3-pins-kept PASS
+CHECK taskbar-kill9-3-settings-kept PASS
+=====DIAG-KILL après la panne 3=====
+DIAGKILL ps:    1869    1596    1066 Ssl  /usr/bin/ksmserver
+DIAGKILL ps:    2129    1596    1064 Ss   /usr/bin/python3 /usr/bin/novara-shell-guard
+DIAGKILL ps:   15721    2129       7 Ssl  plasmashell
+DIAGKILL ps:   15738    1596       6 Sl   /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-linux-gnu/qt5/plugins/kf5/kio/desktop.so desktop  local:/run/user/1000/plasmashellxIAoVK.1.kioworker.socket
+DIAGKILL dbus:  org.kde.plasmashell.accentColor
+DIAGKILL dbus:  org.kde.ksmserver
+DIAGKILL dbus:  org.kde.plasmashell
+DIAGKILL dmesg: [    5.155102] audit: type=1400 audit(1798906513.636:49): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell" pid=645 comm="apparmor_parser"
+DIAGKILL dmesg: [    5.155430] audit: type=1400 audit(1798906513.636:50): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell//QtWebEngineProcess" pid=645 comm="apparmor_parser"
+DIAGKILL journal: janv. 02 17:19:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.159' (uid=1000 pid=5039 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:20:58 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.170' (uid=1000 pid=5575 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:30:41 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.290' (uid=1000 pid=12214 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:31:50 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=12705 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:34:28 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.418' (uid=1000 pid=14829 comm="plasmashell" label="plasmashe
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: QFont::setPointSizeF: Point size <= 0 (0.000000), must be greater than 0
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/main.qml:95: TypeError: Cannot read property 'airplaneModeAvailable' of null
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/CompactRepresentation.qml:61:17: Unable to assign [undefined] to int
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shelllog: 2027-01-02 17:34:28 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:29 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:35 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:34:35 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:48 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:34:48 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:34:50 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:34:50 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:01 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:35:01 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:35:03 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:03 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+NOVARA-SHOT barre-apres-kill9-capsules
+CHECK taskbar-guard-concurrent-one-shell PASS
+=====DIAG-KILL après quatre gardes simultanés=====
+DIAGKILL ps:    1869    1596    1082 Ssl  /usr/bin/ksmserver
+DIAGKILL ps:    2129    1596    1081 Ss   /usr/bin/python3 /usr/bin/novara-shell-guard
+DIAGKILL ps:   16197    2129       7 Ssl  plasmashell
+DIAGKILL ps:   16227    1596       7 Sl   /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-linux-gnu/qt5/plugins/kf5/kio/desktop.so desktop  local:/run/user/1000/plasmashellxchqFn.1.kioworker.socket
+DIAGKILL dbus:  org.kde.plasmashell.accentColor
+DIAGKILL dbus:  org.kde.ksmserver
+DIAGKILL dbus:  org.kde.plasmashell
+DIAGKILL dmesg: [    5.155102] audit: type=1400 audit(1798906513.636:49): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell" pid=645 comm="apparmor_parser"
+DIAGKILL dmesg: [    5.155430] audit: type=1400 audit(1798906513.636:50): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell//QtWebEngineProcess" pid=645 comm="apparmor_parser"
+DIAGKILL journal: janv. 02 17:19:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.159' (uid=1000 pid=5039 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:20:58 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.170' (uid=1000 pid=5575 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:30:41 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.290' (uid=1000 pid=12214 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:31:50 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=12705 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:34:28 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.418' (uid=1000 pid=14829 comm="plasmashell" label="plasmashe
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: QFont::setPointSizeF: Point size <= 0 (0.000000), must be greater than 0
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/main.qml:95: TypeError: Cannot read property 'airplaneModeAvailable' of null
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/CompactRepresentation.qml:61:17: Unable to assign [undefined] to int
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shelllog: 2027-01-02 17:35:15 shell_ready : processus=False nom-dbus=False DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:15 shell_ready : processus=False nom-dbus=False DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:17 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:35:17 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:19 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:35:19 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+CHECK taskbar-prepare-single PASS
+CHECK taskbar-single-before-kill-ok PASS
+CHECK taskbar-kill9-single-restores-single PASS
+CHECK taskbar-kill9-single-single-shell PASS
+CHECK taskbar-kill9-single-pins-kept PASS
+CHECK taskbar-kill9-single-settings-kept PASS
+NOVARA-SHOT barre-apres-kill9-single
+CHECK taskbar-prepare-bar PASS
+CHECK taskbar-bar-before-kill-ok PASS
+CHECK taskbar-kill9-bar-restores-bar PASS
+CHECK taskbar-kill9-bar-single-shell PASS
+CHECK taskbar-kill9-bar-pins-kept PASS
+CHECK taskbar-kill9-bar-settings-kept PASS
+NOVARA-SHOT barre-apres-kill9-bar
+CHECK taskbar-prepare-capsules-for-corruption PASS
+CHECK taskbar-corrupted-config-recovered PASS
+CHECK taskbar-corrupted-config-pins-kept PASS
+CHECK taskbar-corrupted-config-wallpaper-kept PASS
+CHECK taskbar-corrupted-config-copy-kept PASS
+NOVARA-SHOT barre-apres-configuration-abimee
+=====DIAG-KILL fin des tests de récupération=====
+DIAGKILL ps:    1869    1596    1156 Ssl  /usr/bin/ksmserver
+DIAGKILL ps:    2129    1596    1154 Ss   /usr/bin/python3 /usr/bin/novara-shell-guard
+DIAGKILL ps:   17525    2129       4 Ssl  plasmashell
+DIAGKILL ps:   17542    1596       3 Sl   /lib/x86_64-linux-gnu/libexec/kf5/kioslave5 /usr/lib/x86_64-linux-gnu/qt5/plugins/kf5/kio/desktop.so desktop  local:/run/user/1000/plasmashellVENPhn.1.kioworker.socket
+DIAGKILL dbus:  org.kde.plasmashell.accentColor
+DIAGKILL dbus:  org.kde.ksmserver
+DIAGKILL dbus:  org.kde.plasmashell
+DIAGKILL dmesg: [    5.155102] audit: type=1400 audit(1798906513.636:49): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell" pid=645 comm="apparmor_parser"
+DIAGKILL dmesg: [    5.155430] audit: type=1400 audit(1798906513.636:50): apparmor="STATUS" operation="profile_load" profile="unconfined" name="plasmashell//QtWebEngineProcess" pid=645 comm="apparmor_parser"
+DIAGKILL journal: janv. 02 17:26:21 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.207' (uid=1000 pid=8684 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashel
+DIAGKILL journal: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:30:41 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.290' (uid=1000 pid=12214 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:31:50 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=12705 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:34:28 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.418' (uid=1000 pid=14829 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:35:29 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.501' (uid=1000 pid=16460 comm="plasmashell" label="plasmashe
+DIAGKILL journal: janv. 02 17:36:35 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.551' (uid=1000 pid=17525 comm="plasmashell" label="plasmashe
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+DIAGKILL shellerr: QFont::setPointSizeF: Point size <= 0 (0.000000), must be greater than 0
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/main.qml:95: TypeError: Cannot read property 'airplaneModeAvailable' of null
+DIAGKILL shellerr: file:///usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/CompactRepresentation.qml:61:17: Unable to assign [undefined] to int
+DIAGKILL shellerr: file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+DIAGKILL shelllog: 2027-01-02 17:36:12 configuration restaurée : plasmashellrc
+DIAGKILL shelllog: 2027-01-02 17:36:12 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:36:14 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:36:14 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:36:23 application : style=capsules layout=spread
+DIAGKILL shelllog: 2027-01-02 17:36:23 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:36:26 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:36:27 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:36:31 application vérifiée : 4 panneau(x)
+DIAGKILL shelllog: 2027-01-02 17:36:34 remise en état (plasmashell absent)
+DIAGKILL shelllog: 2027-01-02 17:36:34 configuration des panneaux illisible : dernière configuration vérifiée restaurée avant le lancement du shell
+DIAGKILL shelllog: 2027-01-02 17:36:34 plasmashell relancé
+DIAGKILL shelllog: 2027-01-02 17:36:36 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+DIAGKILL shelllog: 2027-01-02 17:36:36 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+=====JOURNAL DU SHELL (novara-shell.log)=====
+SHELLLOG 2027-01-02 17:32:45 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:32:48 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:32:49 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:32:51 application vérifiée : 4 panneau(x)
+SHELLLOG 2027-01-02 17:32:59 application : style=single layout=single
+SHELLLOG 2027-01-02 17:32:59 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:33:24 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:34:25 panneaux attendus : 1, vus : 0
+SHELLLOG 2027-01-02 17:34:25 ÉCHEC de la disposition single : le nombre de panneaux attendu n'est pas atteint
+SHELLLOG 2027-01-02 17:34:25 restauration (dernière disposition fonctionnelle) après l'échec de single : style=capsules layout=spread
+SHELLLOG 2027-01-02 17:34:25 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:34:28 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:34:29 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:34:35 remise en état (plasmashell absent)
+SHELLLOG 2027-01-02 17:34:35 plasmashell relancé
+SHELLLOG 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:34:37 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:34:48 remise en état (plasmashell absent)
+SHELLLOG 2027-01-02 17:34:48 plasmashell relancé
+SHELLLOG 2027-01-02 17:34:50 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:34:50 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:01 remise en état (plasmashell absent)
+SHELLLOG 2027-01-02 17:35:01 plasmashell relancé
+SHELLLOG 2027-01-02 17:35:03 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:03 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:12 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:12 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:12 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:12 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:15 shell_ready : processus=False nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:15 shell_ready : processus=False nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:15 shell_ready : processus=False nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:15 shell_ready : processus=False nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:17 remise en état (plasmashell absent)
+SHELLLOG 2027-01-02 17:35:17 plasmashell relancé
+SHELLLOG 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:17 shell_ready : processus=True nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:18 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:19 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:19 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:25 application : style=single layout=single
+SHELLLOG 2027-01-02 17:35:25 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:29 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:29 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:33 application vérifiée : 1 panneau(x)
+SHELLLOG 2027-01-02 17:35:39 remise en état (plasmashell absent)
+SHELLLOG 2027-01-02 17:35:39 plasmashell relancé
+SHELLLOG 2027-01-02 17:35:41 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:41 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:50 application : style=bar layout=bar
+SHELLLOG 2027-01-02 17:35:50 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:54 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:54 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:35:58 application vérifiée : 1 panneau(x)
+SHELLLOG 2027-01-02 17:36:05 remise en état (plasmashell absent)
+SHELLLOG 2027-01-02 17:36:05 plasmashell absent mais 5 relances en 10 min : abandon (problème persistant)
+SHELLLOG 2027-01-02 17:36:05 shell_ready : processus=False nom-dbus=False DISPLAY=:0
+SHELLLOG 2027-01-02 17:36:10 plasmashell absent mais 5 relances en 10 min : abandon (problème persistant)
+SHELLLOG 2027-01-02 17:36:10 le shell ne répond pas après la relance : récupération complète
+SHELLLOG 2027-01-02 17:36:10 récupération complète : arrêt du shell et retour à la dernière configuration vérifiée
+SHELLLOG 2027-01-02 17:36:12 configuration restaurée : plasma-org.kde.plasma.desktop-appletsrc
+SHELLLOG 2027-01-02 17:36:12 configuration restaurée : plasmashellrc
+SHELLLOG 2027-01-02 17:36:12 plasmashell relancé
+SHELLLOG 2027-01-02 17:36:14 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:36:14 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:36:23 application : style=capsules layout=spread
+SHELLLOG 2027-01-02 17:36:23 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:36:26 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:36:27 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:36:31 application vérifiée : 4 panneau(x)
+SHELLLOG 2027-01-02 17:36:34 remise en état (plasmashell absent)
+SHELLLOG 2027-01-02 17:36:34 configuration des panneaux illisible : dernière configuration vérifiée restaurée avant le lancement du shell
+SHELLLOG 2027-01-02 17:36:34 plasmashell relancé
+SHELLLOG 2027-01-02 17:36:36 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+SHELLLOG 2027-01-02 17:36:36 shell_ready : processus=True nom-dbus=True DISPLAY=:0
+=====JOURNAL plasmashell relancé=====
+SHELLERR org.kde.plasma.pulseaudio: No object for name "alsa_output.pci-0000_00_04.0.analog-stereo"
+SHELLERR org.kde.plasma.pulseaudio: No object for name "alsa_output.pci-0000_00_04.0.analog-stereo"
+SHELLERR org.kde.plasma.pulseaudio: No object for name "alsa_input.pci-0000_00_04.0.analog-stereo"
+SHELLERR Checking screens: available: (QScreen(0x5c7a7c4d71c0, name="Virtual-1")) redundant: QHash() fake: QSet() all: (QScreen(0x5c7a7c4d71c0, name="Virtual-1"))
+SHELLERR Checking screens: available: (QScreen(0x5c7a7c4d71c0, name="Virtual-1")) redundant: QHash() fake: QSet() all: (QScreen(0x5c7a7c4d71c0, name="Virtual-1"))
+SHELLERR kf.plasma.quick: Applet preload policy set to 1
+SHELLERR file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/kirigami.2/templates/InlineMessage.qml:265:13: QML SelectableLabel: Binding loop detected for property "implicitWidth"
+SHELLERR org.kde.plasma.containmentlayoutmanager: Error: cannot change the containment to AppletsLayout
+SHELLERR QObject::connect: No such slot DesktopProtocol::_k_slotRedirection(KIO::Job *, QUrl)
+SHELLERR QObject::connect: No such slot DesktopProtocol::_k_slotRedirection(KIO::Job *, QUrl)
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:48: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:49: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:50: TypeError: Cannot read property 'location' of null
+SHELLERR file:///usr/share/plasma/shells/org.kde.plasma.desktop/contents/views/Panel.qml:47: TypeError: Cannot read property 'location' of null
+SHELLERR QFont::setPointSizeF: Point size <= 0 (0.000000), must be greater than 0
+SHELLERR file:///usr/share/plasma/plasmoids/org.kde.plasma.networkmanagement/contents/ui/main.qml:95: TypeError: Cannot read property 'airplaneModeAvailable' of null
+SHELLERR file:///usr/share/plasma/plasmoids/org.kde.plasma.battery/contents/ui/CompactRepresentation.qml:61:17: Unable to assign [undefined] to int
+SHELLERR file:///usr/lib/x86_64-linux-gnu/qt5/qml/org/kde/plasma/extras/PlaceholderMessage.qml:238:5: QML Heading: Binding loop detected for property "verticalAlignment"
+=====DIAGNOSTIC BARRE (final-apres-robustesse)=====
+DIAG plasmarc Theme: novara
+DIAG themes utilisateur: novara-tint-a novara-tint-b 
+DIAG svg système: floating-center=1 floating-hint-top-margin=1
+DIAG svg novara-tint-a: floating-center=1
+DIAG svg novara-tint-b: floating-center=1
+DIAG plasmashell vivant: 17845  | systemd: inactive
+DIAG   log: janv. 02 17:27:40 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.224' (uid=1000 pid=9471 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:28:51 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.255' (uid=1000 pid=10706 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:30:41 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.290' (uid=1000 pid=12214 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:31:50 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.311' (uid=1000 pid=12705 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:34:28 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.418' (uid=1000 pid=14829 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:35:29 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.501' (uid=1000 pid=16460 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: janv. 02 17:36:35 test-standardpc dbus-daemon[1615]: [session uid=1000 pid=1615] Activating service name='org.kde.KSplash' requested by ':1.551' (uid=1000 pid=17525 comm="plasmashell" label="plasmashell (enforce)")
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:17: TypeError: Cannot read property 'formFactor' of null
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:100: TypeError: Cannot read property 'editMode' of null
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:45: TypeError: Cannot read property 'editMode' of null
+DIAG   log: file:///usr/share/plasma/packages/org.kde.paneltoolbox/contents/ui/main.qml:34: TypeError: Cannot read property 'editMode' of null
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: file:///usr/share/plasma/plasmoids/org.kde.panel/contents/ui/main.qml: Writing to "applet" broke the binding to the underlying model
+DIAG   log: org.kde.plasma.pulseaudio: No object for name "alsa_output.pci-0000_00_04.0.analog-stereo"
+DIAG   log: org.kde.plasma.pulseaudio: No object for name "alsa_output.pci-0000_00_04.0.analog-stereo"
+DIAG   log: org.kde.plasma.pulseaudio: No object for name "alsa_input.pci-0000_00_04.0.analog-stereo"
+DIAG   log: dbus-update-activation-environment: setting XDG_DATA_DIRS=/usr/share/plasma:/home/testnovara/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share:/var/lib/snapd/desktop
+DIAG plasmashellrc PlasmaViews:
+DIAG   [PlasmaViews][Panel 101]
+DIAG   alignment=2
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 101][Defaults]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   offset=0
+DIAG   --
+DIAG   [PlasmaViews][Panel 101][Horizontal1280]
+DIAG   maxLength=854
+DIAG   minLength=854
+DIAG   
+DIAG   [PlasmaViews][Panel 125]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 125][Defaults]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 125][Horizontal1280]
+DIAG   maxLength=324
+DIAG   minLength=324
+DIAG   offset=8
+DIAG   --
+DIAG   [PlasmaViews][Panel 128]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 128][Defaults]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 128][Horizontal1280]
+DIAG   maxLength=460
+DIAG   minLength=460
+DIAG   offset=332
+DIAG   --
+DIAG   [PlasmaViews][Panel 130]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 130][Defaults]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 130][Horizontal1280]
+DIAG   maxLength=234
+DIAG   minLength=234
+DIAG   offset=792
+DIAG   --
+DIAG   [PlasmaViews][Panel 145]
+DIAG   floating=1
+DIAG   
+DIAG   [PlasmaViews][Panel 145][Defaults]
+DIAG   maxLength=246
+DIAG   minLength=246
+DIAG   offset=1026
+DIAG   --
+DIAG comptage panneaux: dbus=4  api=4
+DIAG panneaux (script Plasma):
+DIAG   
+DIAG fenêtres plasmashell (géométrie X11):
+DIAG        0x600031 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x60002f "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600027 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG        0x600014 "Plasma": ("plasmashell" "plasmashell")  160x160+0+0  +0+0
+DIAG              0x600025 "Plasma": ("plasmashell" "plasmashell")  246x58+0+0  +1034+742
+DIAG              0x600023 "Plasma": ("plasmashell" "plasmashell")  234x58+0+0  +800+742
+DIAG              0x600021 "Plasma": ("plasmashell" "plasmashell")  460x58+0+0  +340+742
+DIAG              0x60001f "Plasma": ("plasmashell" "plasmashell")  324x58+0+0  +0+742
+DIAG              0x600011 "Bureau @ QRect(0,0 1280x800)  — Plasma": ("plasmashell" "plasmashell")  1280x800+0+0  +0+0
+NOVARA-SHOT capsules-fond-uni-final-apres-robustesse
+MC MEASURE-CAPSULES {"screen": [1280, 800], "wallpaper_rgb": [255, 0, 255], "runs": [{"x0": 11, "x1": 312, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 351, "x1": 788, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 811, "x1": 1022, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}, {"x0": 1045, "x1": 1268, "top": 742, "bottom": 789, "tl_wp": true, "tr_wp": true, "bl_wp": true, "br_wp": true, "left_corner_depth": 11}], "gaps": [38, 22, 22], "seams": 38, "left_gap": 11, "right_gap": 11, "bottom_gap": 10, "checks": {"quatre-capsules": true, "ecarts-entre-capsules>=12px": true, "marge-gauche>=6px": true, "marge-droite>=6px": true, "marge-bas>=6px": true, "pas-de-traits-parasites": true, "marges-laterales-symetriques": true, "coins-arrondis": true}}
+MC CAPSULECHECK quatre-capsules PASS
+MC CAPSULECHECK ecarts-entre-capsules>=12px PASS
+MC CAPSULECHECK marge-gauche>=6px PASS
+MC CAPSULECHECK marge-droite>=6px PASS
+MC CAPSULECHECK marge-bas>=6px PASS
+MC CAPSULECHECK pas-de-traits-parasites PASS
+MC CAPSULECHECK marges-laterales-symetriques PASS
+MC CAPSULECHECK coins-arrondis PASS
+KNOWN-DEFECT final-apres-robustesse traits-parasites: 1 (0 = défaut présent, "seams": 38)
+CHECK capsules-final-apres-robustesse-quatre-capsules PASS
+CHECK capsules-final-apres-robustesse-ecarts-entre-capsules>=12px PASS
+CHECK capsules-final-apres-robustesse-marge-gauche>=6px PASS
+CHECK capsules-final-apres-robustesse-marge-droite>=6px PASS
+CHECK capsules-final-apres-robustesse-marge-bas>=6px PASS
+CHECK capsules-final-apres-robustesse-coins-arrondis PASS
+CHECK capsules-final-apres-robustesse-pas-de-traits-parasites PASS
+CHECK capsules-final-apres-robustesse-marges-laterales-symetriques PASS
+CHECK shell-guard-autostart-installed PASS
+CHECK shell-guard-executable PASS
+CHECK launcher-plasmoid-installed PASS
+NOTE lockrc: file:///usr/share/wallpapers/Novara/contents/images/1920x1080.png | -rw-r--r-- 1 root root 651648 janv.  2 16:44 /usr/share/wallpapers/Novara/contents/images/1920x1080.png
+NOVARA-SHOT lockscreen
+NOVARA-SHOT lockscreen-interaction
+CHECK lock-greeter-running PASS
+NOTE profils : powerprofilesctl est refusé par polkit au compte de test (pas de session logind active pour runuser) ; la partie KDE/KWin des profils est vérifiée, le mode power-profiles-daemon ne l'est pas dans cette VM
+MEASURE systemd_analyze_time 
+MEASURE services_running 23
+MEASURE processes_total 170
+MEASURE top_mem_processes plasmashell=379MiB kded5=334MiB kwin_x11=231MiB novara-notifica=155MiB kdeconnectd=130MiB Xorg=126MiB 
+BLAME 9.890s snapd.seeded.service
+BLAME 2.721s apparmor.service
+BLAME 2.399s snapd.apparmor.service
+BLAME 1.101s NetworkManager.service
+BLAME  864ms systemd-udev-settle.service
+BLAME  845ms ssl-cert.service
+BLAME  797ms snapd.service
+BLAME  606ms dev-loop8.device
+BLAME  487ms dev-vda2.device
+BLAME  479ms accounts-daemon.service
+BLAME  459ms udisks2.service
+BLAME  409ms ufw.service
+CHECK anim-effects-enabled PASS
+CHECK sound-player-present PASS
+=====NOVARA UPDATE (OTA)=====
+CHECK ota-build-info PASS
+CHECK ota-pubkey-shipped PASS
+CHECK ota-refuses-garbage PASS
+CHECK ota-refuses-unsigned PASS
+CHECK ota-check-api-or-network-unavailable PASS
+=====NOVARA UPDATE : mise à jour réelle sur le système installé (clés JETABLES du disque de test)=====
+CHECK ota-cryptography-available PASS
+CHECK ota-e2e-product-key-refuses PASS
+CHECK ota-e2e-tampered-refused PASS
+CHECK ota-e2e-apply PASS
+CHECK ota-e2e-build-updated PASS
+CHECK ota-e2e-marker-present PASS
+CHECK ota-e2e-apps-still-import PASS
+CHECK ota-e2e-user-data-kept PASS
+CHECK ota-e2e-rollback PASS
+CHECK ota-e2e-rollback-build-restored PASS
+CHECK ota-e2e-rollback-marker-removed PASS
+CHECK ota-e2e-user-data-kept-after-rollback PASS
+CHECK ota-e2e-product-key-restored PASS
+=====SECRETS : aucune clé privée de signature Novara dans le système installé=====
+CHECK secrets-no-signing-private-key PASS
+CHECK secrets-enc-key-root-only PASS
+CHECK secrets-no-debug-pin-in-system PASS
+=====NOVARA OS SERVER : publication signée de bout en bout (clé jetable, dépôt simulé)=====
+CHECK server-desktop-has-no-publisher PASS
+CHECK server-cli-refused-on-desktop PASS
+CHECK server-install PASS
+CHECK server-edition-file PASS
+CHECK server-keydir-private PASS
+CHECK server-keygen PASS
+CHECK server-key-encrypted PASS
+CHECK server-key-mode-600 PASS
+CHECK server-key-not-the-product-key PASS
+CHECK server-publish-wrong-passphrase PASS
+CHECK server-publish-dry-run PASS
+CHECK server-publish PASS
+CHECK server-publish-assets PASS
+CHECK server-history-recorded PASS
+CHECK server-publish-downgrade-refused PASS
+CHECK server-client-verifies-publication PASS
+CHECK server-gui-window-running PASS
+NOVARA-SHOT guest-publisher
+CHECK server-cleanup-back-to-desktop PASS
+CHECK installer-no-kde-ubuntu-in-slides PASS
+=====NOTIFICATIONS (système complet : niveaux, 20 s, doublons, historique, compteur, sons, menus)=====
+CHECK notif-daemon-restarted PASS
+CHECK notif-count-zero-state PASS
+CHECK notif-dbus-count PASS
+CHECK notif-held-while-menu-open PASS
+NOVARA-SHOT notif-menu-ouvert-sans-toast
+CHECK notif-released-after-menu PASS
+CHECK notif-held-while-quick-open PASS
+NOVARA-SHOT notif-quick-ouvert-sans-toast
+CHECK notif-released-after-quick PASS
+CHECK notif-count-after-popups PASS
+NOVARA-SHOT notif-liberees-apres-menus
+CHECK notif-auto-dismissed-after-20s PASS
+CHECK notif-kept-in-history-after-20s PASS
+CHECK notif-antispam-history-keeps-all PASS
+CHECK notif-antispam-limits-toasts PASS
+NOVARA-SHOT notif-antispam-actif
+CHECK notif-antispam-off-shows-all PASS
+CHECK notif-antispam-cleanup-count PASS
+CHECK notif-send-info PASS
+CHECK notif-send-normal PASS
+CHECK notif-send-success PASS
+CHECK notif-send-warning PASS
+CHECK notif-send-urgent PASS
+CHECK notif-send-critical PASS
+CHECK notif-count-8 PASS
+CHECK notif-no-duplicate-count PASS
+CHECK notif-duplicate-counter-x2 PASS
+NOVARA-SHOT notif-6-niveaux-et-pastille
+CHECK notif-toast-windows-visible PASS
+CHECK notif-persist-across-daemon-restart PASS
+CHECK notif-single-toast-before-click PASS
+NOVARA-SHOT notif-avant-clic-trait
+NOVARA-SHOT notif-clic-trait
+CHECK notif-bar-click-closes-toast PASS
+CHECK notif-bar-click-keeps-history PASS
+CHECK notif-timed-appears PASS
+CHECK notif-timed-disappears PASS
+CHECK notif-timed-kept-in-history PASS
+CHECK notif-sound-files-and-player PASS
+CHECK notif-sound-off-setting PASS
+CHECK notif-ui-behaviour PASS
+CHECK notif-count-zero-after-clear PASS
+NOTE historique attendu après redémarrage : 3 entrées : Mise à jour|Sécurité|Doublon
+NOVARA-SHOT notif-avant-redemarrage
+CHECK reboot-style-apply PASS
+CHECK reboot-style-panels PASS
+NOVARA-SHOT layout-avant-redemarrage-single
+=====BILAN=====
+MEASURE checks_pass 318
+MEASURE checks_fail 1
+NOVARA-REBOOTING
