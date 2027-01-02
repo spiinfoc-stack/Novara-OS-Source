@@ -585,7 +585,7 @@ def bg(fn, cb, *a):                       # exécuteur synchrone : le vrai code 
     cb(r)
 p = taskbar_panel.TaskbarPanel(conf, bg)
 p.setWindowTitle("Novara - Barre des taches (test)")
-p.resize(700, 640)
+p.resize(700, 728)
 p.move(8, 8)
 p.show()
 import os

@@ -245,6 +245,7 @@ class TaskbarPanel(QWidget):
             row.addWidget(c)
         row.setSpacing(12)
         root.addLayout(row)
+        root.addSpacing(10)
 
         # --- réglages propres à chaque disposition
         self.stack = QStackedWidget()
