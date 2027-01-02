@@ -688,11 +688,12 @@ app = QGuiApplication([])
 im = QGuiApplication.primaryScreen().grabWindow(0).toImage()
 H = im.height()
 def c(x, y): return QColor(im.pixel(x, y)).getRgb()[:3]
+def magenta(p): return max(abs(p[0] - 255), abs(p[1]), abs(p[2] - 255)) <= 12     # la capture écarte légèrement la couleur (251, 0, 251)
 bad = []
 for x in map(int, sys.argv[1:]):
     bas, haut = c(x, H - 3), c(x, H - 36)
     print("PROBE x=%d bord-bas=%s capsule=%s" % (x, bas, haut))
-    if bas != (255, 0, 255) or haut == (255, 0, 255):
+    if not magenta(bas) or magenta(haut):
         bad.append(x)
 sys.exit(1 if bad else 0)
 PYEOF
