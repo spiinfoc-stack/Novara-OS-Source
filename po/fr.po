@@ -1306,8 +1306,8 @@ msgstr "Couper le son"
 msgid "One floating bar"
 msgstr "Une seule barre flottante"
 
-msgid "Straight bar (ChromeOS style)"
-msgstr "Barre droite (style ChromeOS)"
+msgid "Right-aligned bar (ChromeOS style)"
+msgstr "Barre alignée à droite (style ChromeOS)"
 
 msgid "A classic full-width bar attached to the screen edge."
 msgstr "Une barre classique pleine largeur, collée au bord de l'écran."
@@ -1327,8 +1327,8 @@ msgstr "Barre des tâches mise à jour."
 msgid "The Novara design: Start, applications, system and information in four separate capsules."
 msgstr "Le design Novara : Démarrer, applications, système et informations dans quatre capsules séparées."
 
-msgid "Straight bar"
-msgstr "Barre droite"
+msgid "Right-aligned bar"
+msgstr "Barre alignée à droite"
 
-msgid "ChromeOS style: a classic full-width bar attached to the screen edge."
-msgstr "Style ChromeOS : une barre classique pleine largeur, collée au bord de l'écran."
+msgid "ChromeOS style: a compact floating bar on the right with your applications and system indicators together."
+msgstr "Style ChromeOS : une barre flottante compacte à droite, qui regroupe vos applications et les indicateurs système."

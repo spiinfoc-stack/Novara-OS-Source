@@ -65,20 +65,27 @@ if ("@LAYOUT@" == "center") {
   if (xApps + wApps > xSys) { xApps = xSys - wApps; }
 }
 
-// modes de secours : « single » = UNE grande barre flottante ; « bar » = barre droite classique pleine largeur (style ChromeOS)
+// « single » = UNE grande barre flottante centrée ; « bar » = barre compacte FLOTTANTE alignée à droite (style ChromeOS) : applications et indicateurs regroupés, jamais pleine largeur
 var single = ("@LAYOUT@" == "single"), classic = ("@LAYOUT@" == "bar");
 function newOne() {
   var b = new Panel;
   b.location = "@LOCATION@";
   b.height = H;
   b.hiding = "@HIDING@";
-  b.alignment = "left";
+  var w1 = Math.min(sw, 1400 + 2 * P);      // fenêtre = capsule + 2P
+  var off = Math.round((sw - w1) / 2);
   if (classic) {
-    try { b.lengthMode = "fill"; } catch (e) {}
+    var nw = showLabel ? 304 : 2 * cell + 16;             // logo + recherche (pastille ou icône)
+    var aw = slots * cell + 16;                           // applications épinglées / ouvertes
+    var yw = compact ? 150 : 170;                         // système
+    var iw = (@DATE@ ? 200 : 150);                        // informations
+    w1 = Math.min(sw, nw + aw + yw + iw + 2 * P);
+    off = 0;                                              // décalage depuis le bord droit
+    b.alignment = "right";
   } else {
-    var w1 = Math.min(sw, 1400 + 2 * P);      // fenêtre = capsule + 2P
-    try { b.lengthMode = "custom"; b.minimumLength = w1; b.maximumLength = w1; b.length = w1; b.offset = Math.round((sw - w1) / 2); } catch (e) {}
+    b.alignment = "left";
   }
+  try { b.lengthMode = "custom"; b.minimumLength = w1; b.maximumLength = w1; b.length = w1; b.offset = off; } catch (e) {}
   try { b.opacity = "@OPACITY@"; } catch (e) {}
   return b;
 }

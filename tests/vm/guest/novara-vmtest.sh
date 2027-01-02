@@ -159,7 +159,7 @@ capsule_check() {   # $1 = étiquette
   sed 's/^/MC /' /tmp/capsules-$1.txt | cut -c1-1500
   LIST='quatre-capsules ecarts-entre-capsules>=12px marge-gauche>=6px marge-droite>=6px marge-bas>=6px coins-arrondis pas-de-traits-parasites marges-laterales-symetriques'
   echo "KNOWN-DEFECT $1 traits-parasites: $(grep -c 'CAPSULECHECK pas-de-traits-parasites PASS' /tmp/capsules-$1.txt) (0 = défaut présent, $(grep -o '"seams": [0-9]*' /tmp/capsules-$1.txt))"   # défaut connu, suivi à part (voir rapport) : n'interrompt pas les tests d'installation
-  case "$1" in layout-bar*) LIST='quatre-capsules' ;; esac   # barre droite classique : pas de flottement attendu
+  case "$1" in layout-bar*) LIST='quatre-capsules marge-droite>=6px marge-bas>=6px coins-arrondis pas-de-traits-parasites' ;; esac   # barre compacte alignée à droite : une seule barre flottante (pas de symétrie ni d'écart entre capsules)
   for c in $LIST; do
     chk "capsules-$1-$c" grep -q "CAPSULECHECK $c PASS" /tmp/capsules-$1.txt
   done
@@ -658,9 +658,53 @@ import json, re
 d = json.loads(re.search(r'MEASURE-CAPSULES (.*)', open('/tmp/capsules-$lab.txt').read()).group(1))
 assert abs(d['left_gap'] - d['right_gap']) <= 6 and len(d['gaps']) == 3 and max(d['gaps']) - min(d['gaps']) <= 2, d   # regroupées au centre : espaces égaux, marges symétriques"
   fi
+  if [ "$st" = bar ]; then
+    chk layout-bar-right-aligned-compact python3 -c "
+import json, re
+d = json.loads(re.search(r'MEASURE-CAPSULES (.*)', open('/tmp/capsules-$lab.txt').read()).group(1))
+W = d['screen'][0]; r = d['runs'][0]
+assert len(d['runs']) == 1 and 6 <= d['right_gap'] <= 30, d          # collée à droite avec l'espace flottant
+assert d['left_gap'] > 0.25 * W and (r['x1'] - r['x0']) < 0.85 * W, d   # compacte : ne couvre pas la largeur de l'écran"
+  fi
   shot "layout-$tag-fond-reel" 3
 done
-# aperçu de la section Réglages > Barre des tâches (fenêtre réelle) : disposition par défaut, puis sélection de « une barre », puis « barre droite »
+# les capsules restent TOUTES flottantes même quand une fenêtre recouvre leur zone (Plasma les recollait au bord : Panel.qml corrigé à la construction)
+cat > /usr/local/lib/novara-vmtest/cover-window.py <<'PYEOF'
+from PyQt5.QtCore import QTimer
+from PyQt5.QtWidgets import QApplication, QWidget
+app = QApplication([])
+w = QWidget()
+w.setWindowTitle("Novara - fenetre sur la barre (test)")
+w.setStyleSheet("background:#204020")
+w.setGeometry(0, 0, 560, 748)
+w.show()
+QTimer.singleShot(80000, app.quit)
+app.exec_()
+PYEOF
+cat > /usr/local/lib/novara-vmtest/bottom-probe.py <<'PYEOF'
+import sys
+from PyQt5.QtGui import QGuiApplication, QColor
+app = QGuiApplication([])
+im = QGuiApplication.primaryScreen().grabWindow(0).toImage()
+H = im.height()
+def c(x, y): return QColor(im.pixel(x, y)).getRgb()[:3]
+bad = []
+for x in map(int, sys.argv[1:]):
+    bas, haut = c(x, H - 3), c(x, H - 36)
+    print("PROBE x=%d bord-bas=%s capsule=%s" % (x, bas, haut))
+    if bas != (255, 0, 255) or haut == (255, 0, 255):
+        bad.append(x)
+sys.exit(1 if bad else 0)
+PYEOF
+chmod 644 /usr/local/lib/novara-vmtest/cover-window.py /usr/local/lib/novara-vmtest/bottom-probe.py
+set_wall file:///tmp/solid-magenta.png; sleep 8
+U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/cover-window.py >/tmp/coverwin.log 2>&1 &
+sleep 10
+chk capsules-float-under-window U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/bottom-probe.py 100 250 440 700 1000
+shot "capsules-flottantes-sous-fenetre" 3
+pkill -u "$USER_NAME" -f cover-window.py; sleep 4
+set_wall file:///usr/share/wallpapers/Novara; sleep 4
+# aperçu de la section Réglages > Barre des tâches (fenêtre réelle) : disposition par défaut, puis sélection de « une barre », puis « barre alignée à droite »
 rm -f /tmp/panel-select /tmp/panel-quit
 U env QT_QPA_PLATFORM=xcb python3 /usr/local/lib/novara-vmtest/show-panel.py >/tmp/showpanel.log 2>&1 &
 sleep 6
@@ -671,7 +715,7 @@ from novara import taskbar, settings
 assert settings.load()['taskbar']['style'] == 'single' and taskbar.panel_count() == 1, (settings.load()['taskbar']['style'], taskbar.panel_count())"
 shot "reglages-barre-2-une-barre" 3
 echo bar > /tmp/panel-select; chmod 666 /tmp/panel-select; sleep 30
-chk settings-card3-real-bar-straight U python3 -c "
+chk settings-card3-real-bar-right-aligned U python3 -c "
 from novara import taskbar, settings
 assert settings.load()['taskbar']['style'] == 'bar' and taskbar.panel_count() == 1, (settings.load()['taskbar']['style'], taskbar.panel_count())"
 shot "reglages-barre-3-barre-droite" 3
@@ -1072,7 +1116,7 @@ echo "NOTE historique attendu après redémarrage : $(cat /var/lib/novara-vmtest
 shot notif-avant-redemarrage 8
 close_all_gui
 
-# disposition choisie AVANT le redémarrage réel (une barre flottante ou barre droite selon l'installation) : doit être conservée
+# disposition choisie AVANT le redémarrage réel (une barre flottante ou barre alignée à droite selon l'installation) : doit être conservée
 RS="$(cat /usr/local/lib/novara-vmtest/reboot-style 2>/dev/null || echo single)"
 chk reboot-style-apply switch_style "$RS"
 sleep 20

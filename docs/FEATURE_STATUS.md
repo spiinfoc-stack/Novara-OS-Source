@@ -114,7 +114,7 @@ Non vérifié : le son n'est pas audible dans la VM (on vérifie fichiers, lecte
 
 | Élément | État | Vérification |
 |---|---|---|
-| Quatre capsules flottantes (défaut), une barre flottante, barre droite style ChromeOS | Implémentées | Mesure automatique sur fond uni (capsules, écarts, marges, coins, traits) en CI |
+| Quatre capsules flottantes (défaut), une barre flottante, barre compacte flottante alignée à droite (style ChromeOS) | Implémentées | Mesure automatique sur fond uni (capsules, écarts, marges, coins, traits) en CI |
 | Section « Barre des tâches » des Réglages : cartes d'aperçu, sélection, application immédiate | Implémentée | Test hors écran (`taskbar-panel-ui`) + capture de la fenêtre réelle ; changement réel via le même code (`switch-*`) |
 | Réglages propres à chaque disposition (taille, arrangement, emplacements, libellé, date) | Implémentés, conservés au changement | Tests unitaires |
 | Applications épinglées conservées (y compris épinglées par clic droit) | Implémentées | Test guest `switch-*-pinned-kept` |
@@ -132,3 +132,7 @@ Non vérifié : le son n'est pas audible dans la VM (on vérifie fichiers, lecte
 - `novara-shell-guard` (autostart) reste actif toute la session : plasmashell absent plus de 6 s → relance contrôlée (verrou unique, 5 relances max / 10 min) → si le shell ne répond pas, récupération complète (dernière configuration vérifiée `~/.config/novara/lastgood/`, à défaut configuration des panneaux écartée en `.broken`) → retour à la dernière disposition vérifiée si la disposition affichée diffère. Épinglages et réglages jamais supprimés.
 - L'état du shell se lit sans appel de méthode D-Bus (un appel peut provoquer l'activation automatique de plasmashell par le bus).
 - Preuves attendues : tests VM `taskbar-kill9-*`, `taskbar-guard-concurrent-one-shell`, `taskbar-corrupted-config-recovered` (non réalisés tant que le run n'est pas vert).
+
+## Troisième disposition « Right-aligned bar » et capsules toujours flottantes (02/01/2027)
+- « Straight bar » (pleine largeur, collée au bord) est remplacée par « Right-aligned bar » : une barre flottante compacte alignée à droite (logo + recherche, applications épinglées, système, date/heure), même thème, mêmes réglages, même récupération (un seul panneau). État : code écrit, tests unitaires OK, validation VM en cours.
+- Cause des capsules « collées » : Plasma 5.27 retire le flottement d'un panneau dès qu'une fenêtre visible chevauche sa zone (`screenCovered` dans `views/Panel.qml`). Correctif appliqué à la construction (`build/lib/patch-panel-floating.py`, détournement dpkg). Limite : en transparence « Adaptative », la barre ne devient plus opaque sous une fenêtre.

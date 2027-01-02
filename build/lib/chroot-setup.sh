@@ -43,6 +43,9 @@ printf '[Daemon]\nTheme=novara\nShowDelay=0\nDeviceTimeout=8\n' > /etc/plymouth/
 [[ -f /usr/share/plymouth/ubuntu-logo.png ]] && cp -f /usr/share/novara/branding/plymouth-watermark.png /usr/share/plymouth/ubuntu-logo.png 2>/dev/null || true
 # L'initrd live d'origine (qui démarre) est conservé ; 50-repack.sh y AJOUTE une archive cpio avec le thème Plymouth Novara.
 
+echo "== Plasma : un panneau flottant reste flottant sous une fenêtre =="
+python3 /tmp/patch-panel-floating.py
+
 echo "== SDDM : thème Novara via /etc/sddm.conf.d/zz-novara.conf (overlay) =="
 rm -f /etc/sddm.conf.d/10-novara.conf
 

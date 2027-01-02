@@ -10,7 +10,7 @@ Référence commune de la barre (4 capsules), du Centre de contrôle (Quick Sett
 
 ## Grille et rayons
 - Unité : 8 px. Espacements : 4 / 8 / 12 / 16 / 24.
-- Capsule de barre : hauteur 48 px (réglable 40–64), coins de 20 px (quasi pilule), espace flottant de 10 px ajouté par Plasma (10 px sous la capsule, 20 px entre deux capsules). Dispositions de secours : une seule barre flottante, ou barre droite classique (style ChromeOS).
+- Capsule de barre : hauteur 48 px (réglable 40–64), coins de 20 px (quasi pilule), espace flottant de 10 px ajouté par Plasma (10 px sous la capsule, 20 px entre deux capsules). Dispositions de secours : une seule barre flottante, ou barre compacte flottante alignée à droite (style ChromeOS, plus jamais pleine largeur).
 - Cartes et fenêtres flottantes : rayon 20 px ; tuiles et boutons : 14 px ; pastilles : cercle.
 
 ## Couleurs (issues du thème actif)

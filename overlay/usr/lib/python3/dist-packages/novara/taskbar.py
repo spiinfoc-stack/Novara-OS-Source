@@ -419,13 +419,13 @@ def _apply_raw(tb: dict, template_path: str) -> Result:
         res = run(resolve(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "evaluateScript", script]))
     if not res.ok:
         _log(f"evaluateScript : code {res.returncode} stderr={res.stderr.strip()[:300]!r} stdout={res.stdout.strip()[:300]!r}")
-    if res.ok and tb.get("layout") != "bar" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+    if res.ok and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         enable_floating(expected=expected_panels(tb))
     return res
 
 
 def _restore(failed: str, template_path: str = LAYOUT_TEMPLATE) -> str:
-    """Remet la dernière disposition fonctionnelle (puis, à défaut, la barre droite, la plus simple). Les épinglages actuels sont conservés."""
+    """Remet la dernière disposition fonctionnelle (puis, à défaut, la barre alignée à droite, la plus simple : un seul panneau). Les épinglages actuels sont conservés."""
     conf = settings.load()
     pins = list(conf["taskbar"].get("pinned", []))
     cands = []
@@ -434,7 +434,7 @@ def _restore(failed: str, template_path: str = LAYOUT_TEMPLATE) -> str:
         cands.append(("dernière disposition fonctionnelle", good))
     fallback = dict(conf["taskbar"])
     fallback["style"] = "bar"
-    cands.append(("barre droite de secours", fallback))
+    cands.append(("barre alignée à droite de secours", fallback))
     for label, tb in cands:
         tb = dict(tb)
         tb["pinned"] = pins

@@ -77,6 +77,7 @@ else
   log "ATTENTION : aucun paquet Calamares patché (installation non plein écran)"
 fi
 install -m 0755 "${REPO_ROOT}/build/lib/chroot-setup.sh" "${ROOTFS}/tmp/chroot-setup.sh"
+install -m 0755 "${REPO_ROOT}/build/lib/patch-panel-floating.py" "${ROOTFS}/tmp/patch-panel-floating.py"
 
 # Version du noyau réellement utilisé au démarrage live (celui de casper/vmlinuz).
 KVER="$(file -b "${WORK}/iso/casper/vmlinuz" 2>/dev/null | grep -oE 'version [^ ,]+' | head -1 | cut -d' ' -f2 || true)"
@@ -93,5 +94,5 @@ chroot "${ROOTFS}" /usr/bin/env -i HOME=/root PATH=/usr/sbin:/usr/bin:/sbin:/bin
 [[ ${PIPESTATUS[0]} -eq 0 ]] || die "chroot-setup.sh a échoué (voir ${LOGS}/chroot-setup.log)"
 
 rm -rf "${ROOTFS}/tmp/novara-debs"
-rm -f "${ROOTFS}/tmp/iso-packages.txt" "${ROOTFS}/tmp/iso-remove-packages.txt" "${ROOTFS}/tmp/chroot-setup.sh"
+rm -f "${ROOTFS}/tmp/iso-packages.txt" "${ROOTFS}/tmp/iso-remove-packages.txt" "${ROOTFS}/tmp/chroot-setup.sh" "${ROOTFS}/tmp/patch-panel-floating.py"
 log "Personnalisation terminée"

@@ -464,7 +464,7 @@ def main():
         return 1
 
     # ---------- Injection des tests fonctionnels dans le disque de TEST (jamais dans le produit) ----------
-    inject_guest_tests(disk, a.user, "bar" if a.manual else "single")   # installation auto : « une barre » ; manuelle : « barre droite »
+    inject_guest_tests(disk, a.user, "bar" if a.manual else "single")   # installation auto : « une barre » ; manuelle : « barre alignée à droite »
 
     # ---------- Phase B : premier démarrage du disque installé + tests fonctionnels dans la VM ----------
     t1 = time.time()

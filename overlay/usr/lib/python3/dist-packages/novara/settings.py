@@ -14,7 +14,7 @@ LEVEL_ALIASES = {"important": "warning"}   # ancien nom du niveau « avertisseme
 TASKBAR_ALIGN = ("center", "left")      # ancien réglage (une seule barre) : conservé pour la compatibilité
 TASKBAR_LAYOUT = ("spread", "center", "single", "bar")   # capsules réparties sur la largeur ou groupées au centre
 TASKBAR_POSITION = ("bottom", "top")
-TASKBAR_STYLES = ("capsules", "single", "bar")     # les trois dispositions : quatre capsules (défaut), une barre flottante, barre droite
+TASKBAR_STYLES = ("capsules", "single", "bar")     # les trois dispositions : quatre capsules (défaut), une barre flottante, barre compacte alignée à droite
 TASKBAR_ARRANGE = ("spread", "center")             # propre aux capsules
 TASKBAR_HIDING = ("none", "autohide")
 TASKBAR_OPACITY = ("adaptive", "translucent", "opaque")
@@ -41,7 +41,7 @@ DEFAULTS: dict[str, Any] = {
                 # réglages propres à chaque disposition : changer de disposition ne les perd jamais
                 "styles": {"capsules": {"height": 48, "slots": 8, "arrange": "spread", "search_label": True, "show_date": True},
                            "single": {"height": 48, "slots": 8, "arrange": "spread", "search_label": True, "show_date": True},
-                           "bar": {"height": 48, "slots": 8, "arrange": "spread", "search_label": True, "show_date": True}}},
+                           "bar": {"height": 48, "slots": 6, "arrange": "spread", "search_label": False, "show_date": True}}},
 }
 
 

@@ -16,17 +16,18 @@ ACCENT = QColor("#c01445")
 
 
 def style_title(style: str) -> str:
-    return {"capsules": _("Four floating capsules"), "single": _("One floating bar"), "bar": _("Straight bar")}[style]
+    return {"capsules": _("Four floating capsules"), "single": _("One floating bar"), "bar": _("Right-aligned bar")}[style]
 
 
 def style_desc(style: str) -> str:
     return {"capsules": _("The Novara design: Start, applications, system and information in four separate capsules."),
             "single": _("Everything in a single rounded bar that floats above the screen edge."),
-            "bar": _("ChromeOS style: a classic full-width bar attached to the screen edge.")}[style]
+            "bar": _("ChromeOS style: a compact floating bar on the right with your applications and system indicators together.")}[style]
 
 
 # Proportions réelles de novara-layout.js (écran de référence 1366 x 768, capsule = largeur annoncée, espace flottant P = 10)
 REF_W, REF_H, REF_P = 1366.0, 768.0, 10.0
+REF_BAR_NOV, REF_BAR_APPS, REF_BAR_SYS, REF_BAR_INFO = 2 * 54.0 + 16, 6 * 54.0 + 16, 170.0, 200.0   # barre alignée à droite (mêmes valeurs que novara-layout.js)
 REF_CAPS = (304.0, 8 * 54.0 + 40.0, 214.0, 226.0)       # Novara, Applications (8 emplacements), Système, Informations
 
 
@@ -164,17 +165,17 @@ class LayoutCard(QWidget):
             for kind, x0, x1 in (("novara", 0.0, 0.2), ("apps", 0.21, 0.6), ("system", 0.76, 0.9), ("info", 0.9, 1.0)):
                 self._capsule(p, QRectF(rect.left() + w * x0, y, w * (x1 - x0), h), kind, s, left=True)
         else:
-            yb = r.bottom() - h - 0.5 if self.position == "bottom" else r.top()
-            rect = QRectF(r.left(), yb, r.width(), h + 0.5)
+            parts = [(REF_BAR_NOV, "novara"), (REF_BAR_APPS, "apps"), (REF_BAR_SYS, "system"), (REF_BAR_INFO, "info")]
+            w = sum(x for x, _k in parts) * s
+            rect = QRectF(r.right() - pad - w, y, w, h)                 # compacte, flottante, alignée à droite
             p.setBrush(bar)
-            p.drawRect(rect)
             p.setPen(QPen(rim, 0.8))
-            edge = rect.top() if self.position == "bottom" else rect.bottom()
-            p.drawLine(QPointF(rect.left(), edge), QPointF(rect.right(), edge))
+            p.drawRoundedRect(rect, h / 2, h / 2)
             p.setPen(Qt.NoPen)
-            w = rect.width()
-            for kind, a, b in (("novara", 0.0, 0.2), ("apps", 0.21, 0.6), ("system", 0.76, 0.9), ("info", 0.9, 1.0)):
-                self._capsule(p, QRectF(rect.left() + w * a, yb, w * (b - a), h), kind, s, left=True)
+            x = rect.left()
+            for wd, kind in parts:
+                self._capsule(p, QRectF(x, y, wd * s, h), kind, s, left=True)
+                x += wd * s
         p.restore()
 
     def paintEvent(self, _e):

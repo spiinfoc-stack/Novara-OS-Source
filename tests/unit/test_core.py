@@ -762,6 +762,24 @@ class Phase3Tests(unittest.TestCase):
         old = settings.validate({"taskbar": {"layout": "single", "height": 52, "slots": 6}})["taskbar"]
         self.assertEqual((old["style"], old["styles"]["single"]["height"], old["styles"]["capsules"]["height"]), ("single", 52, 48))
 
+    def test_right_aligned_bar_is_compact_floating_and_right(self):
+        tpl = open(os.path.join(REPO, "overlay/usr/share/novara/layout/novara-layout.js"), encoding="utf-8").read()
+        tb = settings.validate({})["taskbar"]
+        tb["style"] = "bar"
+        tb = settings.validate({"taskbar": tb})["taskbar"]
+        out = taskbar.render(tpl, tb)
+        self.assertIn('b.alignment = "right"', out)
+        self.assertNotIn('lengthMode = "fill"', out)          # plus de barre pleine largeur
+        self.assertEqual(tb["slots"], 6)
+        self.assertFalse(tb["search_label"])
+
+    def test_panel_patch_script_targets_screen_covered(self):
+        import re
+        src = "    readonly property bool screenCovered:\n        !kwindowsystem.showingDesktop && touchingWindow &&\n        panel.visibilityMode == Panel.Global.NormalPanel\n"
+        m = re.search(r"readonly property bool screenCovered:[^\n]*(?:\n[^\n]*?){0,3}?NormalPanel", src)
+        self.assertTrue(m and m.group(0).count("touchingWindow") == 1)
+        self.assertIn("screenCovered", open(os.path.join(REPO, "build/lib/patch-panel-floating.py"), encoding="utf-8").read())
+
     def test_render_each_style(self):
         tpl = open(os.path.join(REPO, "overlay/usr/share/novara/layout/novara-layout.js"), encoding="utf-8").read()
         for style, expect in (("capsules", "spread"), ("single", "single"), ("bar", "bar")):
