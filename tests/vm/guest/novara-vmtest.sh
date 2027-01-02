@@ -159,7 +159,7 @@ capsule_check() {   # $1 = étiquette
   sed 's/^/MC /' /tmp/capsules-$1.txt | cut -c1-1500
   LIST='quatre-capsules ecarts-entre-capsules>=12px marge-gauche>=6px marge-droite>=6px marge-bas>=6px coins-arrondis pas-de-traits-parasites marges-laterales-symetriques'
   echo "KNOWN-DEFECT $1 traits-parasites: $(grep -c 'CAPSULECHECK pas-de-traits-parasites PASS' /tmp/capsules-$1.txt) (0 = défaut présent, $(grep -o '"seams": [0-9]*' /tmp/capsules-$1.txt))"   # défaut connu, suivi à part (voir rapport) : n'interrompt pas les tests d'installation
-  [ "$1" = "layout-bar" ] && LIST='quatre-capsules'   # barre droite classique : pas de flottement attendu
+  case "$1" in layout-bar*) LIST='quatre-capsules' ;; esac   # barre droite classique : pas de flottement attendu
   for c in $LIST; do
     chk "capsules-$1-$c" grep -q "CAPSULECHECK $c PASS" /tmp/capsules-$1.txt
   done
@@ -243,7 +243,7 @@ t = open('/home/$USER_NAME/.config/plasma-org.kde.plasma.desktop-appletsrc').rea
 assert '\$(cat /var/lib/novara-vmtest/reboot-pin-expected)' in (taskbar.pinned_from_appletsrc(t) or [])\""
   chk reboot-layout-single-shell bash -c 'one_shell'
   shot "layout-apres-redemarrage-$RSX" 6
-  capsule_check apres-redemarrage 1
+  capsule_check "layout-$RSX-apres-redemarrage" 1
   echo "=====BILAN====="
   echo "MEASURE checks_pass_stage2 $PF"
   echo "MEASURE checks_fail_stage2 $FF"
